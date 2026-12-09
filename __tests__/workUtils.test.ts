@@ -1,6 +1,13 @@
-import type { INoiLamViec } from '../src/features/Work/services/Work.type';
+import { ELOAI_LUONG } from '../src/features/Work/services/Work.enum';
+import type { IMucLuong, INoiLamViec } from '../src/features/Work/services/Work.type';
 import {
+  formatLuong,
+  formatPhanTram,
   formatSoThang,
+  formatTienKhiGo,
+  phanTramSoVoiMucTruoc,
+  tienSangSo,
+  tomTatLuong,
   formatThangKhiGo,
   nhomTheoCongTy,
   tomTatCongViec,
@@ -25,6 +32,14 @@ const viTri = (
   taoLuc: '',
   capNhatLuc: '',
 });
+
+const luong = (
+  id: number,
+  noiLamViecId: number,
+  tuThang: string,
+  soTien: number,
+  loai = ELOAI_LUONG.GROSS
+): IMucLuong => ({ id, noiLamViecId, tuThang, soTien, loai, ghiChu: null, taoLuc: '' });
 
 describe('features/Work/utils', () => {
   it('formatThangKhiGo tự chèn "/"', () => {
@@ -94,5 +109,48 @@ describe('features/Work/utils', () => {
     expect(tomTat.soCongTy).toBe(2);
     expect(tomTat.lauNhat).toEqual({ tenCongTy: 'ABC', soThang: 36 });
     expect(tomTat.hienTai).toEqual([]);
+  });
+
+  it('formatTienKhiGo / tienSangSo / formatLuong', () => {
+    expect(formatTienKhiGo('0025000000')).toBe('25.000.000');
+    expect(formatTienKhiGo('25.000.0001')).toBe('250.000.001');
+    expect(formatTienKhiGo('')).toBe('');
+    expect(tienSangSo('25.000.000')).toBe(25000000);
+    expect(tienSangSo('')).toBe(0);
+    expect(formatLuong(25000000, true)).toBe('25.000.000đ');
+    expect(formatLuong(25000000, false)).toBe('••••••đ');
+    expect(formatPhanTram(25)).toBe('+25%');
+    expect(formatPhanTram(-5)).toBe('-5%');
+  });
+
+  it('phanTramSoVoiMucTruoc chỉ so với mức trước cùng loại', () => {
+    const ds = [
+      luong(4, 1, '2024-06', 30000000),
+      luong(3, 1, '2024-01', 22000000, ELOAI_LUONG.NET),
+      luong(2, 1, '2023-06', 24000000),
+      luong(1, 1, '2023-01', 20000000),
+    ];
+    const kq = phanTramSoVoiMucTruoc(ds);
+    expect(kq.get(4)).toBe(25); // 24tr => 30tr (bỏ qua mức net)
+    expect(kq.has(3)).toBe(false); // net đầu tiên
+    expect(kq.get(2)).toBe(20);
+    expect(kq.has(1)).toBe(false);
+  });
+
+  it('tomTatLuong: lương vị trí đang làm + % so với mức đầu tiên cùng loại', () => {
+    const dsViTri = [viTri(2, 'ABC', '2023-01', null), viTri(1, 'XYZ', '2020-01', '2022-12')];
+    const dsLuong = [
+      luong(3, 2, '2024-01', 30000000),
+      luong(2, 2, '2023-01', 25000000),
+      luong(1, 1, '2020-01', 15000000),
+    ];
+    expect(tomTatLuong(dsViTri, dsLuong)).toEqual({ hienTai: dsLuong[0], phanTramTang: 100 });
+    // Đã nghỉ hết => không có lương hiện tại
+    expect(tomTatLuong([viTri(1, 'XYZ', '2020-01', '2022-12')], dsLuong)).toEqual({
+      hienTai: null,
+      phanTramTang: null,
+    });
+    // Chỉ có 1 mức => không có %
+    expect(tomTatLuong(dsViTri, [dsLuong[0]]).phanTramTang).toBeNull();
   });
 });

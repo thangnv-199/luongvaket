@@ -25,6 +25,7 @@ export type RootStackParamList = {
   PersonalInfo: undefined; //Thông tin cá nhân
   WorkplaceList: undefined; //Nơi làm việc
   WorkplaceForm: { noiLamViecId?: number } | undefined; //Thêm (không có id) / sửa nơi làm việc
+  SalaryForm: { noiLamViecId: number; mucLuongId?: number }; //Thêm (không có mucLuongId) / sửa mức lương
 
   //Ví dụ - xoá khi đã có feature thật
   ExampleList: undefined; //Danh sách ví dụ

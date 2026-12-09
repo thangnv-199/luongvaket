@@ -1,3 +1,4 @@
+import { useAtomValue } from 'jotai';
 import { useCallback, useMemo } from 'react';
 import { FlatList } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,12 +11,18 @@ import { useAppNavigation } from 'src/configs/navigation';
 import { SCREENS_NAME } from 'src/constants';
 import CompanyTimelineItem from '../../components/CompanyTimelineItem';
 import WorkplaceSummary from '../../components/WorkplaceSummary';
-import { INoiLamViec, useGetDanhSachNoiLamViec } from '../../services';
-import { nhomTheoCongTy, tomTatCongViec } from '../../utils';
+import {
+  hienLuongAtom,
+  INoiLamViec,
+  useGetDanhSachMucLuong,
+  useGetDanhSachNoiLamViec,
+} from '../../services';
+import { nhomLuongTheoViTri, nhomTheoCongTy, tomTatCongViec, tomTatLuong } from '../../utils';
 
 /**
  * @screen
- * @description Nơi làm việc: tóm tắt + dòng thời gian các công ty (SQLite). Mở từ tab Công việc
+ * @description Nơi làm việc: tóm tắt + dòng thời gian các công ty kèm lương (SQLite).
+ * Mở từ tab Công việc, nút mắt ở header hiện/ẩn số tiền lương
  * @author thangnv
  * @createdAt 09/12/2026
  */
@@ -23,10 +30,17 @@ export default function WorkplaceList() {
   const navigation = useAppNavigation();
   const insets = useSafeAreaInsets();
 
+  const hienLuong = useAtomValue(hienLuongAtom);
   const { data: danhSach, isLoading } = useGetDanhSachNoiLamViec();
+  const { data: dsLuong, isLoading: isLoadingLuong } = useGetDanhSachMucLuong();
 
   const nhomCongTy = useMemo(() => nhomTheoCongTy(danhSach ?? []), [danhSach]);
   const tomTat = useMemo(() => (danhSach?.length ? tomTatCongViec(danhSach) : null), [danhSach]);
+  const luongTheoViTri = useMemo(() => nhomLuongTheoViTri(dsLuong ?? []), [dsLuong]);
+  const tomTatLuongData = useMemo(
+    () => tomTatLuong(danhSach ?? [], dsLuong ?? []),
+    [danhSach, dsLuong]
+  );
 
   const handlePressViTri = useCallback(
     (item: INoiLamViec) =>
@@ -34,7 +48,7 @@ export default function WorkplaceList() {
     [navigation]
   );
 
-  if (isLoading) return <LoadingScreen />;
+  if (isLoading || isLoadingLuong) return <LoadingScreen />;
 
   return (
     <Box className="flex-1 bg-background">
@@ -46,13 +60,17 @@ export default function WorkplaceList() {
             data={item}
             isFirst={index === 0}
             isLast={index === nhomCongTy.length - 1}
+            luongTheoViTri={luongTheoViTri}
+            hienLuong={hienLuong}
             onPressViTri={handlePressViTri}
           />
         )}
+        // Đổi ẩn/hiện lương hoặc dữ liệu lương => vẽ lại các mục
+        extraData={[hienLuong, luongTheoViTri]}
         ListHeaderComponent={
           tomTat ? (
             <Box className="mb-5">
-              <WorkplaceSummary tomTat={tomTat} />
+              <WorkplaceSummary tomTat={tomTat} tomTatLuong={tomTatLuongData} />
             </Box>
           ) : undefined
         }

@@ -21,6 +21,7 @@ import { VStack } from 'src/components/ui/vstack';
 import { useAppNavigation, useAppRoute } from 'src/configs/navigation';
 import { useAppTheme } from 'src/configs/theme';
 import * as Yup from 'yup';
+import SalarySection from '../../components/SalarySection';
 import {
   EHINH_THUC_LAM_VIEC,
   HINH_THUC_LAM_VIEC_LABEL,
@@ -368,6 +369,13 @@ export default function WorkplaceForm() {
               )}
             </VStack>
           </HStack>
+
+          {/* Lương lưu riêng (màn SalaryForm), chỉ có khi vị trí đã được lưu */}
+          {!!noiLamViec && (
+            <VStack className="mt-2">
+              <SalarySection noiLamViecId={noiLamViec.id} />
+            </VStack>
+          )}
 
           <Text className="mt-2 font-semibold text-muted-foreground">Thêm</Text>
           <FormTextarea

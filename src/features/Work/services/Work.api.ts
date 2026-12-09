@@ -1,5 +1,5 @@
 import { db, queryRows } from 'src/configs/database';
-import { ILuuNoiLamViecPayload, INoiLamViec } from './Work.type';
+import { ILuuMucLuongPayload, ILuuNoiLamViecPayload, IMucLuong, INoiLamViec } from './Work.type';
 
 /**
  * Dữ liệu lưu cục bộ bằng SQLite (src/configs/database.ts), không gọi server.
@@ -58,7 +58,47 @@ export const luuNoiLamViec = async ({ id, ...payload }: ILuuNoiLamViecPayload): 
   );
 };
 
-//Xoá nơi làm việc
+//Xoá nơi làm việc (kèm các mức lương của vị trí đó)
 export const xoaNoiLamViec = async (id: number): Promise<void> => {
-  await db.execute('DELETE FROM noi_lam_viec WHERE id = ?', [id]);
+  await db.transaction(async (tx) => {
+    await tx.execute('DELETE FROM muc_luong WHERE noiLamViecId = ?', [id]);
+    await tx.execute('DELETE FROM noi_lam_viec WHERE id = ?', [id]);
+  });
+};
+
+const COLUMNS_LUONG = 'id, noiLamViecId, tuThang, soTien, loai, ghiChu, taoLuc';
+
+//Toàn bộ mức lương (ít dữ liệu nên lấy hết 1 lần), mới nhất trước
+export const getDanhSachMucLuongKey = 'getDanhSachMucLuong';
+export const getDanhSachMucLuong = (): Promise<IMucLuong[]> =>
+  queryRows<IMucLuong>(`SELECT ${COLUMNS_LUONG} FROM muc_luong ORDER BY tuThang DESC, id DESC`);
+
+//Chi tiết 1 mức lương. Không có => null
+export const getMucLuongKey = 'getMucLuong';
+export const getMucLuong = async (id: number): Promise<IMucLuong | null> => {
+  const rows = await queryRows<IMucLuong>(`SELECT ${COLUMNS_LUONG} FROM muc_luong WHERE id = ?`, [
+    id,
+  ]);
+  return rows[0] ?? null;
+};
+
+//Thêm (không có id) hoặc sửa (có id) mức lương
+export const luuMucLuong = async ({ id, ...payload }: ILuuMucLuongPayload): Promise<void> => {
+  if (id) {
+    await db.execute(
+      'UPDATE muc_luong SET tuThang = ?, soTien = ?, loai = ?, ghiChu = ? WHERE id = ?',
+      [payload.tuThang, payload.soTien, payload.loai, payload.ghiChu, id]
+    );
+    return;
+  }
+
+  await db.execute(
+    'INSERT INTO muc_luong (noiLamViecId, tuThang, soTien, loai, ghiChu) VALUES (?, ?, ?, ?, ?)',
+    [payload.noiLamViecId, payload.tuThang, payload.soTien, payload.loai, payload.ghiChu]
+  );
+};
+
+//Xoá mức lương
+export const xoaMucLuong = async (id: number): Promise<void> => {
+  await db.execute('DELETE FROM muc_luong WHERE id = ?', [id]);
 };

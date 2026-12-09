@@ -1,15 +1,24 @@
 import { QueryClient, useMutation, useQueryClient } from '@tanstack/react-query';
 import Toast from 'react-native-toast-message';
 import {
+  getDanhSachMucLuongKey,
   getDanhSachNoiLamViecKey,
+  getMucLuongKey,
   getNoiLamViecKey,
+  luuMucLuong,
   luuNoiLamViec,
+  xoaMucLuong,
   xoaNoiLamViec,
 } from './Work.api';
 
 const lamMoiNoiLamViec = (queryClient: QueryClient) => {
   queryClient.invalidateQueries({ queryKey: [getDanhSachNoiLamViecKey] });
   queryClient.invalidateQueries({ queryKey: [getNoiLamViecKey] });
+};
+
+const lamMoiMucLuong = (queryClient: QueryClient) => {
+  queryClient.invalidateQueries({ queryKey: [getDanhSachMucLuongKey] });
+  queryClient.invalidateQueries({ queryKey: [getMucLuongKey] });
 };
 
 /**
@@ -30,16 +39,51 @@ export const useLuuNoiLamViec = () => {
 
 /**
  * @mutation
- * @description Xoá nơi làm việc
+ * @description Xoá nơi làm việc (kèm các mức lương của vị trí đó)
  */
 export const useXoaNoiLamViec = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: xoaNoiLamViec,
-    onSuccess: () => lamMoiNoiLamViec(queryClient),
+    onSuccess: () => {
+      lamMoiNoiLamViec(queryClient);
+      lamMoiMucLuong(queryClient);
+    },
     onError: (error) => {
       Toast.show({ type: 'error', text1: 'Không xoá được nơi làm việc', text2: String(error) });
+    },
+  });
+};
+
+/**
+ * @mutation
+ * @description Thêm/sửa mức lương
+ */
+export const useLuuMucLuong = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: luuMucLuong,
+    onSuccess: () => lamMoiMucLuong(queryClient),
+    onError: (error) => {
+      Toast.show({ type: 'error', text1: 'Không lưu được mức lương', text2: String(error) });
+    },
+  });
+};
+
+/**
+ * @mutation
+ * @description Xoá mức lương
+ */
+export const useXoaMucLuong = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: xoaMucLuong,
+    onSuccess: () => lamMoiMucLuong(queryClient),
+    onError: (error) => {
+      Toast.show({ type: 'error', text1: 'Không xoá được mức lương', text2: String(error) });
     },
   });
 };

@@ -60,6 +60,20 @@ const MIGRATIONS: string[][] = [
     )`,
     'CREATE INDEX idx_noi_lam_viec_bat_dau ON noi_lam_viec (batDau)',
   ],
+  // v3: Lịch sử lương của từng vị trí (noi_lam_viec). Mỗi dòng áp dụng từ tuThang tới lần đổi
+  // lương sau / tới khi nghỉ. Xoá vị trí => xoá lương trong cùng transaction (Work.api.ts)
+  [
+    `CREATE TABLE muc_luong (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      noiLamViecId INTEGER NOT NULL REFERENCES noi_lam_viec(id),
+      tuThang TEXT NOT NULL,         -- YYYY-MM
+      soTien INTEGER NOT NULL,       -- VNĐ/tháng
+      loai TEXT NOT NULL,            -- gross | net
+      ghiChu TEXT,
+      taoLuc TEXT NOT NULL DEFAULT (datetime('now'))
+    )`,
+    'CREATE INDEX idx_muc_luong_noi_lam_viec ON muc_luong (noiLamViecId, tuThang)',
+  ],
 ];
 
 /** Chạy các migration chưa chạy. Gọi 1 lần khi mở app (src/Main.tsx), trước khi render. */

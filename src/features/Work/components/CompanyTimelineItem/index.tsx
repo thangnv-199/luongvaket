@@ -1,12 +1,20 @@
 import { Fragment } from 'react';
+import { Ionicon } from 'src/components/Icons';
 import { Box } from 'src/components/ui/box';
 import { Divider } from 'src/components/ui/divider';
 import { HStack } from 'src/components/ui/hstack';
 import { Pressable } from 'src/components/ui/pressable';
 import { Text } from 'src/components/ui/text';
 import { VStack } from 'src/components/ui/vstack';
-import { HINH_THUC_LAM_VIEC_LABEL, INhomCongTy, INoiLamViec } from '../../services';
-import { formatKhoangThoiGian, formatSoThang, tongSoThang } from '../../utils';
+import { useAppTheme } from 'src/configs/theme';
+import {
+  HINH_THUC_LAM_VIEC_LABEL,
+  IMucLuong,
+  INhomCongTy,
+  INoiLamViec,
+  LOAI_LUONG_LABEL,
+} from '../../services';
+import { formatKhoangThoiGian, formatLuong, formatSoThang, tongSoThang } from '../../utils';
 
 interface ICompanyTimelineItemProps {
   data: INhomCongTy;
@@ -14,6 +22,9 @@ interface ICompanyTimelineItemProps {
   isFirst: boolean;
   /** Mục cuối => không vẽ đường nối phía dưới chấm */
   isLast: boolean;
+  /** Lương theo vị trí (mới nhất trước), hiện mức gần nhất dưới mỗi vị trí */
+  luongTheoViTri: Map<number, IMucLuong[]>;
+  hienLuong: boolean;
   onPressViTri: (item: INoiLamViec) => void;
 }
 
@@ -25,8 +36,11 @@ export default function CompanyTimelineItem({
   data,
   isFirst,
   isLast,
+  luongTheoViTri,
+  hienLuong,
   onPressViTri,
 }: ICompanyTimelineItemProps) {
+  const theme = useAppTheme();
   const diaDiem = data.viTri.find((item) => item.diaDiem)?.diaDiem;
   const nhieuViTri = data.viTri.length > 1;
 
@@ -62,30 +76,44 @@ export default function CompanyTimelineItem({
           {diaDiem ? ` · ${diaDiem}` : ''}
         </Text>
 
-        {data.viTri.map((item, index) => (
-          <Fragment key={item.id}>
-            <Divider className={index === 0 ? 'my-2.5' : 'my-2 opacity-50'} />
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`Sửa ${item.chucDanh} tại ${item.tenCongTy}`}
-              onPress={() => onPressViTri(item)}
-              className="active:opacity-60"
-            >
-              <Text className="font-medium">{item.chucDanh}</Text>
-              <Text size="sm" className="text-muted-foreground">
-                {formatKhoangThoiGian(item)}
-                {/* 1 vị trí thì thời gian đã có ở dòng công ty */}
-                {nhieuViTri ? ` · ${formatSoThang(tongSoThang([item]))}` : ''}
-                {item.hinhThuc ? ` · ${HINH_THUC_LAM_VIEC_LABEL[item.hinhThuc]}` : ''}
-              </Text>
-              {!!item.moTa && (
-                <Text size="sm" numberOfLines={2} className="mt-1">
-                  {item.moTa}
+        {data.viTri.map((item, index) => {
+          const luongGanNhat = luongTheoViTri.get(item.id)?.[0];
+          return (
+            <Fragment key={item.id}>
+              <Divider className={index === 0 ? 'my-2.5' : 'my-2 opacity-50'} />
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Sửa ${item.chucDanh} tại ${item.tenCongTy}`}
+                onPress={() => onPressViTri(item)}
+                className="active:opacity-60"
+              >
+                <Text className="font-medium">{item.chucDanh}</Text>
+                <Text size="sm" className="text-muted-foreground">
+                  {formatKhoangThoiGian(item)}
+                  {/* 1 vị trí thì thời gian đã có ở dòng công ty */}
+                  {nhieuViTri ? ` · ${formatSoThang(tongSoThang([item]))}` : ''}
+                  {item.hinhThuc ? ` · ${HINH_THUC_LAM_VIEC_LABEL[item.hinhThuc]}` : ''}
                 </Text>
-              )}
-            </Pressable>
-          </Fragment>
-        ))}
+                {!!luongGanNhat && (
+                  <HStack className="mt-1 items-center gap-1.5">
+                    <Ionicon name="cash-outline" size={16} color={theme.SUCCESS_GREEN} />
+                    <Text size="sm" className="font-medium">
+                      {formatLuong(luongGanNhat.soTien, hienLuong)}
+                    </Text>
+                    <Text size="sm" className="text-muted-foreground">
+                      {LOAI_LUONG_LABEL[luongGanNhat.loai]}
+                    </Text>
+                  </HStack>
+                )}
+                {!!item.moTa && (
+                  <Text size="sm" numberOfLines={2} className="mt-1">
+                    {item.moTa}
+                  </Text>
+                )}
+              </Pressable>
+            </Fragment>
+          );
+        })}
       </VStack>
     </HStack>
   );

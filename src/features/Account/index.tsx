@@ -9,8 +9,10 @@ import { SCREENS_NAME } from 'src/constants';
 import AccountMenuItem from './components/AccountMenuItem';
 import AppLockSetting from './components/AppLockSetting';
 import ProfileHeader from './components/ProfileHeader';
+import SalaryVisibilitySetting from './components/SalaryVisibilitySetting';
 import ThemeModeSelector from './components/ThemeModeSelector';
 import { useGetThongTinCaNhan } from './services';
+import { Text } from 'src/components/ui/text';
 // import { useAppTheme } from 'src/configs/theme';
 // import { useLogout } from 'src/features/Login/services';
 
@@ -31,10 +33,12 @@ export default function Account() {
           Tài khoản
         </Heading>
 
-        <VStack space="xl">
+        <VStack space="lg">
           <ProfileHeader thongTin={thongTin} />
 
           <ThemeModeSelector />
+
+          <Text className="font-medium text-muted-foreground">Thông tin</Text>
 
           <AccountMenuItem
             icon="person-circle-outline"
@@ -42,7 +46,11 @@ export default function Account() {
             onPress={() => navigation.navigate(SCREENS_NAME.PERSONAL_INFO)}
           />
 
+          <Text className="font-medium text-muted-foreground">Cài đặt</Text>
+
           <AppLockSetting />
+
+          <SalaryVisibilitySetting />
         </VStack>
       </Box>
     </SafeAreaViewCustom>

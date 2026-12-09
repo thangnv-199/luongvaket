@@ -1,6 +1,12 @@
 import moment from 'moment';
 // Chỉ import type (không kéo theo SQLite) để test được thuần JS
-import type { INhomCongTy, INoiLamViec, ITomTatCongViec } from '../services/Work.type';
+import type {
+  IMucLuong,
+  INhomCongTy,
+  INoiLamViec,
+  ITomTatCongViec,
+  ITomTatLuong,
+} from '../services/Work.type';
 
 export const THANG_FORMAT = 'MM/YYYY';
 const THANG_ISO = 'YYYY-MM';
@@ -128,5 +134,72 @@ export const tomTatCongViec = (list: INoiLamViec[]): ITomTatCongViec => {
     soCongTy: theoCongTy.size,
     lauNhat,
     hienTai: list.filter((item) => !item.ketThuc),
+  };
+};
+
+/* ---------------------------------- Lương --------------------------------- */
+
+/** Thêm dấu chấm phân cách hàng nghìn: 25000000 => "25.000.000" */
+const themDauCham = (so: string) => so.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
+/** Gõ số tiền: chỉ giữ số, bỏ số 0 đầu, tự chèn dấu chấm => "25.000.000" */
+export const formatTienKhiGo = (text: string) =>
+  themDauCham(text.replace(/\D/g, '').replace(/^0+/, '').slice(0, 12));
+
+/** "25.000.000" => 25000000 (rỗng => 0) */
+export const tienSangSo = (text: string) => Number(text.replace(/\D/g, '') || 0);
+
+/** Số tiền hiển thị, ẩn => "••••••đ" */
+export const formatLuong = (soTien: number, hien: boolean) =>
+  hien ? `${themDauCham(String(Math.round(soTien)))}đ` : '••••••đ';
+
+/** % thay đổi từ cũ sang mới, làm tròn số nguyên: 20tr => 25tr = 25 */
+export const phanTramThayDoi = (moi: number, cu: number) =>
+  cu ? Math.round(((moi - cu) / cu) * 100) : 0;
+
+/** "+25%", "-5%", "0%" */
+export const formatPhanTram = (phanTram: number) => `${phanTram > 0 ? '+' : ''}${phanTram}%`;
+
+/** Gom mức lương theo vị trí (giữ thứ tự mới nhất trước như danh sách đầu vào) */
+export const nhomLuongTheoViTri = (dsLuong: IMucLuong[]) => {
+  const map = new Map<number, IMucLuong[]>();
+  dsLuong.forEach((item) => {
+    map.set(item.noiLamViecId, [...(map.get(item.noiLamViecId) ?? []), item]);
+  });
+  return map;
+};
+
+/**
+ * % thay đổi của từng mức lương so với mức liền trước CÙNG loại (gross/net) của cùng vị trí.
+ * dsLuongViTri: mới nhất trước. Không có mức trước cùng loại => không có key
+ */
+export const phanTramSoVoiMucTruoc = (dsLuongViTri: IMucLuong[]) => {
+  const ketQua = new Map<number, number>();
+  dsLuongViTri.forEach((item, index) => {
+    const truoc = dsLuongViTri.slice(index + 1).find((cu) => cu.loai === item.loai);
+    if (truoc) ketQua.set(item.id, phanTramThayDoi(item.soTien, truoc.soTien));
+  });
+  return ketQua;
+};
+
+/**
+ * Lương hiện tại = mức mới nhất của vị trí đang làm (vị trí bắt đầu gần nhất có nhập lương).
+ * % tăng = so với mức lương đầu tiên từng nhập cùng loại (gross/net). Đã nghỉ hết => null
+ */
+export const tomTatLuong = (dsNoiLamViec: INoiLamViec[], dsLuong: IMucLuong[]): ITomTatLuong => {
+  const luongTheoViTri = nhomLuongTheoViTri(dsLuong);
+  const hienTai =
+    dsNoiLamViec
+      .filter((item) => !item.ketThuc)
+      .map((item) => luongTheoViTri.get(item.id)?.[0])
+      .find(Boolean) ?? null;
+
+  if (!hienTai) return { hienTai: null, phanTramTang: null };
+
+  const dauTien = [...dsLuong].reverse().find((item) => item.loai === hienTai.loai);
+  return {
+    hienTai,
+    phanTramTang:
+      dauTien && dauTien.id !== hienTai.id ? phanTramThayDoi(hienTai.soTien, dauTien.soTien) : null,
   };
 };

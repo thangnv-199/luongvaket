@@ -3,3 +3,5 @@ export const EXAMPLE_LAYOUT = 'myappmylife_example_layout';
 // Chế độ giao diện: light | dark | system. Lưu ở storage native (src/utils/themeModeStorage.ts),
 // KHÔNG phải AsyncStorage; native đọc cùng key này (MainApplication.kt/ThemeModeModule.kt, SceneDelegate.swift)
 export const THEME_MODE = 'myappmylife_theme_mode';
+// Mặc định hiện số tiền lương (tab Công việc > Nơi làm việc): boolean, bật/tắt ở tab Tài khoản
+export const HIEN_LUONG_MAC_DINH = 'myappmylife_hien_luong_mac_dinh';

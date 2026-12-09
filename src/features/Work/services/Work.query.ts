@@ -1,12 +1,16 @@
 import { useQuery, UseQueryResult } from '@tanstack/react-query';
 import { IQueryParams } from 'src/services/types';
 import {
+  getDanhSachMucLuong,
+  getDanhSachMucLuongKey,
   getDanhSachNoiLamViec,
   getDanhSachNoiLamViecKey,
+  getMucLuong,
+  getMucLuongKey,
   getNoiLamViec,
   getNoiLamViecKey,
 } from './Work.api';
-import { INoiLamViec } from './Work.type';
+import { IMucLuong, INoiLamViec } from './Work.type';
 
 /**
  * @query
@@ -33,6 +37,36 @@ export const useGetNoiLamViec = ({
   return useQuery({
     queryKey: [getNoiLamViecKey, params],
     queryFn: () => getNoiLamViec(params!),
+    enabled: !!params,
+    ...options,
+  });
+};
+
+/**
+ * @query
+ * @description Toàn bộ mức lương (SQLite), mới nhất trước. Lọc theo vị trí ở utils
+ */
+export const useGetDanhSachMucLuong = ({ options }: IQueryParams<undefined> = {}): UseQueryResult<
+  IMucLuong[]
+> => {
+  return useQuery({
+    queryKey: [getDanhSachMucLuongKey],
+    queryFn: getDanhSachMucLuong,
+    ...options,
+  });
+};
+
+/**
+ * @query
+ * @description Chi tiết 1 mức lương. Không truyền id (thêm mới) thì không chạy
+ */
+export const useGetMucLuong = ({
+  params,
+  options,
+}: IQueryParams<number | undefined> = {}): UseQueryResult<IMucLuong | null> => {
+  return useQuery({
+    queryKey: [getMucLuongKey, params],
+    queryFn: () => getMucLuong(params!),
     enabled: !!params,
     ...options,
   });
