@@ -1,7 +1,5 @@
 import SafeAreaViewCustom from 'src/components/SafeAreaViewCustom';
 import { Box } from 'src/components/ui/box';
-// TODO: tạm tắt đăng nhập, mở lại khi bật lại login
-// import { Button, ButtonSpinner, ButtonText } from 'src/components/ui/button';
 import { Heading } from 'src/components/ui/heading';
 import { VStack } from 'src/components/ui/vstack';
 import { useAppNavigation } from 'src/configs/navigation';
@@ -14,11 +12,10 @@ import ThemeModeSelector from './components/ThemeModeSelector';
 import { useGetThongTinCaNhan } from './services';
 import { Text } from 'src/components/ui/text';
 // import { useAppTheme } from 'src/configs/theme';
-// import { useLogout } from 'src/features/Login/services';
 
 /**
  * @screen
- * @description Màn hình tài khoản (tab): thông tin cá nhân (SQLite), chọn giao diện sáng/tối, đăng xuất
+ * @description Màn hình tài khoản (tab): thông tin cá nhân (SQLite), chọn giao diện sáng/tối
  * @author thangnv
  * @createdAt 16/11/2026
  */

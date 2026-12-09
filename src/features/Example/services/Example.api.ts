@@ -7,7 +7,7 @@ import { ICreateExamplePayload, IExample, IExampleFilter } from './Example.type'
  * Quy ước:
  * - Mỗi hàm 1 comment tiếng Việt mô tả API
  * - Hàm dùng cho query có hằng query key `<tenHam>Key` đặt ngay trên
- * - GET trả thẳng data (Promise<T>), POST/PUT/DELETE trả envelope (Promise<IResponse<T>>)
+ * - Mọi method trả thẳng body response (Promise<T>, T là kiểu body)
  * TODO: thay endpoint thật
  */
 

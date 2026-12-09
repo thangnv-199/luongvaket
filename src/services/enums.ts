@@ -3,11 +3,4 @@
  * Enum chỉ dùng trong 1 feature thì đặt ở features/<Feature>/services/<Feature>.enum.ts
  */
 
-/**
- * @enum
- * @description Vai trò người dùng
- */
-export enum EROLES {
-  USER = 'user',
-  ADMIN = 'admin',
-}
+export {};

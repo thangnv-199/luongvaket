@@ -1,7 +1,7 @@
 import * as Keychain from 'react-native-keychain';
 
 /**
- * Lưu dữ liệu nhạy cảm (token, thông tin đăng nhập) vào Keychain (iOS) / Keystore (Android).
+ * Lưu dữ liệu nhạy cảm vào Keychain (iOS) / Keystore (Android).
  * Mỗi key là 1 service riêng của react-native-keychain.
  */
 const secureStorage = {

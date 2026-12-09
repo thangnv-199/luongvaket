@@ -1,5 +1,4 @@
 import { UseInfiniteQueryOptions, UseQueryOptions } from '@tanstack/react-query';
-import { EROLES } from './enums';
 
 /** Tham số chung của mọi hook query: useGetXxx({ params, options }) */
 export interface IQueryParams<TParams = any, TOptions = Partial<UseQueryOptions<any, any, any>>> {
@@ -40,15 +39,4 @@ export interface IBaseFilter {
 export interface IBaseModalRef {
   open: () => void;
   close: () => void;
-}
-
-/** Thông tin người dùng đăng nhập. TODO: chỉnh theo backend */
-export interface IUser {
-  id: number;
-  hoTen: string;
-  tenDangNhap: string;
-  email?: string;
-  soDienThoai?: string;
-  anhDaiDien?: string;
-  vaiTro?: EROLES;
 }

@@ -7,7 +7,6 @@ export const prefix = 'myappmylife://';
 
 const getLinking = (url: string) => prefix + url;
 
-export const LOGIN = getLinking(SCREENS_NAME.LOGIN); //Đăng nhập
 export const EXAMPLE_DETAIL = getLinking(`${SCREENS_NAME.EXAMPLE_DETAIL}`); //Chi tiết ví dụ (?exampleId=)
 
 /**
@@ -28,7 +27,6 @@ const LINKING: LinkingOptions<RootStackParamList> = {
   prefixes: [prefix],
   config: {
     screens: {
-      [SCREENS_NAME.LOGIN]: SCREENS_NAME.LOGIN, //Đăng nhập
       [SCREENS_NAME.HOME_BOTTOMS_TABS]: SCREENS_NAME.HOME_BOTTOMS_TABS, //Tab chính
       [SCREENS_NAME.EXAMPLE_DETAIL]: SCREENS_NAME.EXAMPLE_DETAIL, //Chi tiết ví dụ
     },

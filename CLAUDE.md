@@ -28,7 +28,7 @@ MyAppMyLife là app mobile React Native 0.88 (New Architecture, React 19) + Type
 
 Tên biến, field API, comment phần lớn bằng tiếng Việt không dấu (vd. `tenDangNhap`, `trangThai`) — giữ nguyên quy ước này.
 
-TODO: mô tả nghiệp vụ, backend, cách đăng nhập của dự án.
+App không có backend riêng và không có đăng nhập (đã gỡ feature Login, token, `ProtectedScreen`).
 
 ## Lệnh thường dùng
 
@@ -56,7 +56,7 @@ yarn format                # prettier
 - `src/Main.tsx`: cây provider (Jotai → React Query → styled-components theme → SafeArea → GluestackUIProvider → ErrorBoundary → NavigationContainer có deep link). `src/App.tsx`: một root stack duy nhất.
 - Màn hình khai báo dạng mảng `RootScreenConfig[]` trong `src/screens/<Group>Screen.tsx`, gộp ở `src/screens/RootStackScreens.tsx`. Thêm màn hình: `SCREENS_NAME` (`src/constants/screenName.ts`) + `RootStackParamList` (`src/configs/navigation.ts`) + mảng screen config.
 - Feature: `src/features/<Feature>/` gồm `screens/`, `components/`, `hooks/`, `utils/`, `services/` (`<Feature>.api.ts`, `.query.ts`, `.mutation.ts`, `.type.ts`, `.enum.ts`, `.atom.ts`, `index.ts`).
-- API (`src/configs/axios.ts`): GET trả thẳng `response.data.data`, method khác trả `response.data`; 401 tự refresh token (`src/utils/refreshToken.ts`), thất bại về Login; lỗi khác tự hiện Toast.
+- API (`src/configs/axios.ts`, không có baseURL vì app không có backend riêng, gọi API bên thứ 3 bằng URL đầy đủ): mọi method trả thẳng body `response.data`; lỗi tự hiện Toast.
 - QueryClient: `staleTime: Infinity`, không tự refetch — dùng `useRefreshQueryOnScreenFocus` / `invalidateQueries`.
 - Không dùng i18n: app chỉ có tiếng Việt, viết chuỗi hiển thị trực tiếp trong code (không tạo `src/i18n`, không cài i18next).
 - Deep link `myappmylife://` (`src/configs/linking.ts`).

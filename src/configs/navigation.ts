@@ -17,7 +17,6 @@ import type { IGoiYQuaTrinhDong } from 'src/features/Work/services/SocialInsuran
  * 3. Khai báo trong mảng RootScreenConfig[] tương ứng (src/screens/*Screen.tsx)
  */
 export type RootStackParamList = {
-  Login: undefined; //Đăng nhập
   HomeBottomTabs: undefined; //Tab chính
   Home: undefined; //Trang chủ (tab)
   Game: undefined; //Trò chơi (tab)
