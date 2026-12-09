@@ -1,0 +1,4 @@
+<resources>
+    <!-- [myappmylife] BACKGROUND_PRIMARY trong src/configs/theme.dark.ts -->
+    <color name="app_background">#0F1419</color>
+</resources>

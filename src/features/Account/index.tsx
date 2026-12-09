@@ -4,6 +4,7 @@ import { Box } from 'src/components/ui/box';
 // import { Button, ButtonSpinner, ButtonText } from 'src/components/ui/button';
 import { Heading } from 'src/components/ui/heading';
 import { VStack } from 'src/components/ui/vstack';
+import ThemeModeSelector from './components/ThemeModeSelector';
 // import { useAppNavigation } from 'src/configs/navigation';
 // import { useAppTheme } from 'src/configs/theme';
 // import { SCREENS_NAME } from 'src/constants';
@@ -11,7 +12,7 @@ import { VStack } from 'src/components/ui/vstack';
 
 /**
  * @screen
- * @description Màn hình tài khoản (tab): thông tin user, đăng xuất
+ * @description Màn hình tài khoản (tab): thông tin user, chọn giao diện sáng/tối, đăng xuất
  * @author thangnv
  * @createdAt 16/11/2026
  */
@@ -37,6 +38,8 @@ export default function Account() {
         </Heading>
 
         <VStack space="lg">
+          <ThemeModeSelector />
+
           {/* <VStack>
             <Text size="lg" bold>
               {user?.hoTen || 'Chưa có tên'}

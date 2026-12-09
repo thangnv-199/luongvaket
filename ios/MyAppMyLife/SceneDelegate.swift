@@ -19,6 +19,14 @@ class SceneDelegate: RCTDefaultReactNativeFactoryDelegate, UIWindowSceneDelegate
     dependencyProvider = RCTAppDependencyProvider()
     reactNativeFactory = RCTReactNativeFactory(delegate: self)
     window = UIWindow(windowScene: windowScene)
+
+    // [myappmylife] Áp dụng chế độ sáng/tối đã lưu (src/utils/themeModeStorage.ts, Settings => UserDefaults)
+    // trước khi JS chạy => không bị nháy sáng
+    switch UserDefaults.standard.string(forKey: "myappmylife_theme_mode") {
+    case "light": window?.overrideUserInterfaceStyle = .light
+    case "dark": window?.overrideUserInterfaceStyle = .dark
+    default: break
+    }
     
     #if DEBUG
     let devMenuConfiguration = RCTDevMenuConfiguration(

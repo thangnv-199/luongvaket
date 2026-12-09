@@ -1388,6 +1388,11 @@
     "@nodelib/fs.scandir" "2.1.5"
     fastq "^1.6.0"
 
+"@op-engineering/op-sqlite@^19.0.7":
+  version "19.0.7"
+  resolved "https://registry.yarnpkg.com/@op-engineering/op-sqlite/-/op-sqlite-19.0.7.tgz#7c58c3d26b2669b1c6f74f547d3e04703f5e3e92"
+  integrity sha512-gQttkc4LYtRDnoXXeGUJWTDIrA+cyh+E8YkyYHK+3z9BEDGzXKLysZbknBYH9IFQcN4Zn69ERjYMIFz9d73adA==
+
 "@react-aria/checkbox@^3.17.1":
   version "3.17.1"
   resolved "https://registry.yarnpkg.com/@react-aria/checkbox/-/checkbox-3.17.1.tgz#ce184c1a52f4484ee509d381dbcf0c47bbcc74e0"

@@ -28,6 +28,7 @@
     "@gluestack-ui/core": "^4.0.0-alpha.0",
     "@gluestack-ui/utils": "^4.0.0-alpha.0",
     "@legendapp/motion": "^2.5.3",
+    "@op-engineering/op-sqlite": "^19.0.7",
     "@react-aria/checkbox": "^3.17.1",
     "@react-aria/dialog": "^3.6.1",
     "@react-aria/focus": "^3.22.1",

@@ -1,13 +1,11 @@
 // TODO: Thay bảng màu theo design của dự án. Không hard-code màu trong component,
 // luôn lấy từ đây (theme.colors.XXX trong JSX, props.theme.XXX trong styled-components).
+// Màu chế độ sáng; CÙNG tên biến với theme.dark.ts. Màu dùng chung 2 chế độ: theme.common.ts
 export const PRIMARY = '#217CD9';
 export const SUCCESS = '#34C759';
 export const WARNING = '#FF9500';
 export const ERROR = '#E63232';
 export const INFO = '#178FE2';
-
-export const WHITE = '#FFFFFF';
-export const BLACK = '#000000';
 
 export const BACKGROUND_PRIMARY = '#FFFFFF';
 export const BACKGROUND_SECONDARY = '#F2F2F2';

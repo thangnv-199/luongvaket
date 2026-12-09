@@ -28,7 +28,7 @@ const TAB_CONFIG: Record<string, ITabConfig> = {
     renderIcon: ({ color }) => <Ionicon name="home" color={color} />,
   },
   [SCREENS_NAME.GAME]: {
-    label: 'Tài chính',
+    label: 'Thị trường',
     // Icon lệch phải 3px so với tâm (Figma: left calc(50% + 3px))
     renderIcon: ({ color }) => <MaterialCommunityIcon color={color} name="finance" />,
   },
@@ -54,7 +54,7 @@ export default function TabBar({ state, navigation }: BottomTabBarProps) {
     <View
       style={[
         styles.container,
-        { backgroundColor: theme.WHITE, paddingBottom: Math.max(insets.bottom, 12) },
+        { backgroundColor: theme.BACKGROUND_PRIMARY, paddingBottom: Math.max(insets.bottom, 12) },
       ]}
     >
       {state.routes.map((route, index) => {

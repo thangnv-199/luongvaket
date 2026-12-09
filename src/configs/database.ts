@@ -1,0 +1,52 @@
+import { open, type DB, type Scalar } from '@op-engineering/op-sqlite';
+
+/**
+ * Database SQLite cục bộ (op-sqlite). Dữ liệu chỉ nằm trên máy: gỡ app là mất.
+ *
+ * Dùng trong services/<Feature>.api.ts thay cho axios, ví dụ:
+ *   const rows = await queryRows<IGiaoDich>('SELECT * FROM giao_dich WHERE ngay >= ?', [tuNgay]);
+ *   await db.execute('INSERT INTO giao_dich (soTien, ngay) VALUES (?, ?)', [soTien, ngay]);
+ * rồi .query.ts/.mutation.ts (TanStack Query) giữ nguyên, sau khi ghi gọi invalidateQueries.
+ */
+export const db: DB = open({ name: 'myappmylife.sqlite' });
+
+/**
+ * Migration: mỗi phần tử là 1 version, chạy theo thứ tự, CHỈ THÊM VÀO CUỐI, không sửa/xoá
+ * phần tử đã phát hành (máy người dùng đã chạy rồi). Version hiện tại lưu ở PRAGMA user_version.
+ * Thêm bảng/cột mới: thêm 1 phần tử mới, ví dụ:
+ *   [
+ *     `CREATE TABLE giao_dich (
+ *        id INTEGER PRIMARY KEY AUTOINCREMENT,
+ *        soTien INTEGER NOT NULL,
+ *        ngay TEXT NOT NULL,          -- ISO 8601: 2026-12-09
+ *        ghiChu TEXT,
+ *        taoLuc TEXT NOT NULL DEFAULT (datetime('now'))
+ *      )`,
+ *     'CREATE INDEX idx_giao_dich_ngay ON giao_dich (ngay)',
+ *   ],
+ */
+const MIGRATIONS: string[][] = [];
+
+/** Chạy các migration chưa chạy. Gọi 1 lần khi mở app (src/Main.tsx), trước khi render. */
+export const migrateDatabase = () => {
+  const currentVersion = Number(db.executeSync('PRAGMA user_version').rows[0]?.user_version ?? 0);
+
+  MIGRATIONS.slice(currentVersion).forEach((statements, index) => {
+    const version = currentVersion + index + 1;
+    db.executeSync('BEGIN TRANSACTION');
+    try {
+      statements.forEach((sql) => db.executeSync(sql));
+      db.executeSync(`PRAGMA user_version = ${version}`);
+      db.executeSync('COMMIT');
+    } catch (error) {
+      db.executeSync('ROLLBACK');
+      throw new Error(`Migration database version ${version} lỗi: ${String(error)}`);
+    }
+  });
+};
+
+/** SELECT trả về mảng object có kiểu */
+export const queryRows = async <T>(sql: string, params?: Scalar[]): Promise<T[]> => {
+  const result = await db.execute(sql, params);
+  return result.rows as T[];
+};
