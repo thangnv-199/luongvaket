@@ -10,6 +10,7 @@ import Toast from 'react-native-toast-message';
 import { ThemeProvider } from 'styled-components/native';
 import App from './App';
 import ErrorBoundary from './components/ErrorBoundary';
+import AppLockGate from './features/AppLock';
 import { GluestackUIProvider } from './components/ui/gluestack-ui-provider';
 import linking from './configs/linking';
 import queryClient from './configs/react-query';
@@ -63,9 +64,12 @@ const ThemedApp = () => {
         <GluestackUIProvider mode={colorScheme}>
           <ErrorBoundary>
             <GestureHandlerRootView style={{ flex: 1 }}>
-              <NavigationContainer linking={linking} theme={NAVIGATION_THEME[colorScheme]}>
-                <App />
-              </NavigationContainer>
+              {/* Khoá bằng vân tay: phủ màn khoá lên toàn app khi cần (src/features/AppLock) */}
+              <AppLockGate>
+                <NavigationContainer linking={linking} theme={NAVIGATION_THEME[colorScheme]}>
+                  <App />
+                </NavigationContainer>
+              </AppLockGate>
               <Toast />
             </GestureHandlerRootView>
           </ErrorBoundary>

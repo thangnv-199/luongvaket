@@ -1,0 +1,70 @@
+import { Platform } from 'react-native';
+import * as Keychain from 'react-native-keychain';
+import { APP_NAME } from 'src/constants';
+
+/**
+ * Khoá app bằng vân tay/khuôn mặt (cho phép dùng mã PIN của máy thay thế), dùng react-native-keychain:
+ * lưu 1 giá trị đánh dấu có accessControl sinh trắc học => đọc lại phải xác thực (hệ thống tự hiện hộp thoại).
+ * Có giá trị đánh dấu = đang bật khoá.
+ */
+const SERVICE = 'myappmylife_app_lock';
+const ACCESS_CONTROL = Keychain.ACCESS_CONTROL.BIOMETRY_ANY_OR_DEVICE_PASSCODE;
+
+/** Kết quả xác thực: unavailable = máy không còn khoá màn hình/khoá bị vô hiệu => không thể xác thực nữa */
+export type AppLockAuthResult = 'success' | 'cancel' | 'unavailable';
+
+//Đang bật khoá app không (không hiện hộp thoại)
+export const isAppLockEnabled = () => Keychain.hasGenericPassword({ service: SERVICE });
+
+//Máy có đặt khoá màn hình (PIN/mật khẩu/hình vẽ) không: bắt buộc để bật khoá app
+export const isAppLockAvailable = () => Keychain.isPasscodeAuthAvailable();
+
+//Loại sinh trắc học máy hỗ trợ (vân tay, khuôn mặt...), null nếu không có/chưa đăng ký
+export const getBiometryType = () => Keychain.getSupportedBiometryType();
+
+//Xác thực: hiện hộp thoại vân tay/khuôn mặt/mã PIN của hệ thống
+export const authenticateAppLock = async (
+  title = `Mở khoá ${APP_NAME}`
+): Promise<AppLockAuthResult> => {
+  try {
+    const result = await Keychain.getGenericPassword({
+      service: SERVICE,
+      accessControl: ACCESS_CONTROL,
+      authenticationPrompt: { title, cancel: 'Huỷ' },
+    });
+    return result ? 'success' : 'unavailable';
+  } catch (error: any) {
+    const code = error?.code;
+    if (
+      code === Keychain.ERROR_CODE.PASSCODE_NOT_SET ||
+      code === Keychain.ERROR_CODE.AUTH_INVALIDATED
+    ) {
+      return 'unavailable';
+    }
+    return 'cancel';
+  }
+};
+
+//Bật khoá: lưu giá trị đánh dấu, người dùng phải xác thực được 1 lần (huỷ => không bật)
+export const enableAppLock = async (): Promise<boolean> => {
+  try {
+    // Android: ghi với khoá có xác thực => hệ thống tự hiện hộp thoại ngay lúc ghi
+    await Keychain.setGenericPassword('appLock', '1', {
+      service: SERVICE,
+      accessControl: ACCESS_CONTROL,
+      accessible: Keychain.ACCESSIBLE.WHEN_PASSCODE_SET_THIS_DEVICE_ONLY, //iOS: tự xoá khi bỏ mã khoá máy
+      authenticationPrompt: { title: 'Xác nhận bật khoá', cancel: 'Huỷ' },
+    });
+  } catch {
+    return false;
+  }
+  if (Platform.OS === 'android') return true;
+
+  // iOS: ghi không hỏi xác thực => xác thực thử 1 lần
+  const result = await authenticateAppLock('Xác nhận bật khoá');
+  if (result !== 'success') await disableAppLock();
+  return result === 'success';
+};
+
+//Tắt khoá: không cần xác thực ở đây (UI gọi authenticateAppLock trước)
+export const disableAppLock = () => Keychain.resetGenericPassword({ service: SERVICE });

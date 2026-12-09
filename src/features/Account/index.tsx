@@ -7,6 +7,7 @@ import { VStack } from 'src/components/ui/vstack';
 import { useAppNavigation } from 'src/configs/navigation';
 import { SCREENS_NAME } from 'src/constants';
 import AccountMenuItem from './components/AccountMenuItem';
+import AppLockSetting from './components/AppLockSetting';
 import ProfileHeader from './components/ProfileHeader';
 import ThemeModeSelector from './components/ThemeModeSelector';
 import { useGetThongTinCaNhan } from './services';
@@ -22,16 +23,6 @@ import { useGetThongTinCaNhan } from './services';
 export default function Account() {
   const navigation = useAppNavigation();
   const { data: thongTin } = useGetThongTinCaNhan();
-
-  // TODO: tạm tắt đăng nhập, mở lại khi bật lại login
-  // const theme = useAppTheme();
-  // const { mutate: logout, isPending } = useLogout();
-
-  // const handleLogout = () => {
-  //   logout(undefined, {
-  //     onSettled: () => navigation.reset({ index: 0, routes: [{ name: SCREENS_NAME.LOGIN }] }),
-  //   });
-  // };
 
   return (
     <SafeAreaViewCustom>
@@ -51,25 +42,7 @@ export default function Account() {
             onPress={() => navigation.navigate(SCREENS_NAME.PERSONAL_INFO)}
           />
 
-          {/* <VStack>
-            <Text size="lg" bold>
-              {user?.hoTen || 'Chưa có tên'}
-            </Text>
-            <Text className="text-muted-foreground">{user?.tenDangNhap}</Text>
-          </VStack>
-
-          <Divider /> */}
-
-          {/* TODO: tạm tắt đăng nhập, mở lại nút Đăng xuất khi bật lại login */}
-          {/* <Button
-            variant="outline"
-            className="border-destructive"
-            isDisabled={isPending}
-            onPress={handleLogout}
-          >
-            {isPending && <ButtonSpinner color={theme.ERROR} />}
-            <ButtonText className="text-destructive">Đăng xuất</ButtonText>
-          </Button> */}
+          <AppLockSetting />
         </VStack>
       </Box>
     </SafeAreaViewCustom>

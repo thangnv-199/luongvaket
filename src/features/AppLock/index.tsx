@@ -1,0 +1,106 @@
+import { ReactNode, useEffect, useRef, useState } from 'react';
+import { AppState, BackHandler, StyleSheet, View } from 'react-native';
+import { Ionicon } from 'src/components/Icons';
+import { Button, ButtonText } from 'src/components/ui/button';
+import { Heading } from 'src/components/ui/heading';
+import { Text } from 'src/components/ui/text';
+import { useAppTheme } from 'src/configs/theme';
+import { APP_NAME } from 'src/constants';
+import useAppLock, { SKIP_APP_LOCK } from './hooks/useAppLock';
+import { isAppLockEnabled } from './services';
+
+/** Rời app quá thời gian này thì khoá lại khi quay về */
+const LOCK_AFTER_MS = 30 * 1000;
+
+/**
+ * @component
+ * @description Khoá app bằng vân tay (src/features/AppLock). Bọc toàn bộ app ở src/Main.tsx:
+ * nội dung vẫn render bên dưới (giữ state điều hướng), khi khoá thì phủ màn khoá lên trên.
+ * Khoá khi mở app và khi quay lại sau khi rời app quá LOCK_AFTER_MS.
+ */
+export default function AppLockGate({ children }: { children: ReactNode }) {
+  if (SKIP_APP_LOCK) return <>{children}</>;
+  return <AppLockGateInner>{children}</AppLockGateInner>;
+}
+
+function AppLockGateInner({ children }: { children: ReactNode }) {
+  const theme = useAppTheme();
+  const { enabled, locked, setEnabled, setLocked, unlock } = useAppLock();
+  const [failed, setFailed] = useState(false);
+  const backgroundAtRef = useRef<number | null>(null);
+
+  // Mở app: đọc trạng thái bật khoá
+  useEffect(() => {
+    isAppLockEnabled()
+      .catch(() => false)
+      .then((value) => {
+        setEnabled(value);
+        if (!value) setLocked(false);
+      });
+  }, [setEnabled, setLocked]);
+
+  // Rời app quá lâu => khoá lại
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'background') {
+        backgroundAtRef.current = Date.now();
+      } else if (state === 'active' && backgroundAtRef.current) {
+        if (enabled && Date.now() - backgroundAtRef.current > LOCK_AFTER_MS) setLocked(true);
+        backgroundAtRef.current = null;
+      }
+    });
+    return () => subscription.remove();
+  }, [enabled, setLocked]);
+
+  const isLocked = enabled === null || (enabled && locked);
+
+  // Đang khoá: tự hiện hộp thoại xác thực
+  useEffect(() => {
+    if (!enabled || !locked) return;
+    setFailed(false);
+    unlock().then((ok) => setFailed(!ok));
+  }, [enabled, locked, unlock]);
+
+  // Đang khoá: nút Back thoát app thay vì điều hướng phía dưới
+  useEffect(() => {
+    if (!isLocked) return;
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      BackHandler.exitApp();
+      return true;
+    });
+    return () => subscription.remove();
+  }, [isLocked]);
+
+  return (
+    <>
+      {children}
+      {isLocked && (
+        <View
+          style={StyleSheet.absoluteFill}
+          className="items-center justify-center bg-background px-8"
+        >
+          {/* enabled === null: đang đọc trạng thái, chỉ che nội dung */}
+          {enabled && (
+            <>
+              <Ionicon name="finger-print" size={72} color={theme.PRIMARY} />
+              <Heading size="xl" className="mt-6">
+                {APP_NAME} đang khoá
+              </Heading>
+              <Text className="mt-2 text-center text-muted-foreground">
+                {failed
+                  ? 'Chưa xác thực được. Bấm Mở khoá để thử lại.'
+                  : 'Xác thực bằng vân tay hoặc mã PIN của máy để tiếp tục.'}
+              </Text>
+              <Button
+                className="mt-8 h-12 w-full"
+                onPress={() => unlock().then((ok) => setFailed(!ok))}
+              >
+                <ButtonText>Mở khoá</ButtonText>
+              </Button>
+            </>
+          )}
+        </View>
+      )}
+    </>
+  );
+}

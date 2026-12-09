@@ -4,5 +4,6 @@ declare namespace NodeJS {
   interface ProcessEnv {
     SERVER_URL?: string;
     RESOURCE_URL?: string;
+    SKIP_APP_LOCK?: string; // 'true' = bỏ qua khoá vân tay khi chạy dev
   }
 }
