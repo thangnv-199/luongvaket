@@ -74,6 +74,48 @@ const MIGRATIONS: string[][] = [
     )`,
     'CREATE INDEX idx_muc_luong_noi_lam_viec ON muc_luong (noiLamViecId, tuThang)',
   ],
+  // v4: Bảo hiểm xã hội (tab Công việc). Thông tin sổ/thẻ chỉ có 1 dòng id = 1; quá trình đóng
+  // mỗi dòng = 1 giai đoạn đóng ở 1 đơn vị, liên kết tuỳ chọn tới noi_lam_viec (xoá nơi làm việc
+  // => noiLamViecId = NULL, Work.api.ts)
+  [
+    `CREATE TABLE bao_hiem_xa_hoi (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      maSoBhxh TEXT,
+      noiKcbBanDau TEXT,
+      hanTheBhyt TEXT,               -- YYYY-MM-DD
+      ghiChu TEXT,
+      capNhatLuc TEXT NOT NULL DEFAULT (datetime('now'))
+    )`,
+    `CREATE TABLE qua_trinh_dong_bhxh (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      noiLamViecId INTEGER REFERENCES noi_lam_viec(id),
+      donVi TEXT NOT NULL,
+      batDau TEXT NOT NULL,          -- YYYY-MM
+      ketThuc TEXT,                  -- YYYY-MM, NULL = đang đóng
+      mucLuongDong INTEGER,          -- VNĐ/tháng
+      ghiChu TEXT,
+      taoLuc TEXT NOT NULL DEFAULT (datetime('now')),
+      capNhatLuc TEXT NOT NULL DEFAULT (datetime('now'))
+    )`,
+    'CREATE INDEX idx_qua_trinh_dong_bhxh_bat_dau ON qua_trinh_dong_bhxh (batDau)',
+  ],
+  // v5: 1 giai đoạn đóng BHXH có nhiều mức lương đóng theo thời gian (giống muc_luong). Chuyển
+  // mucLuongDong cũ thành mức áp dụng từ tháng bắt đầu rồi bỏ cột. Xoá giai đoạn => xoá các mức
+  // trong cùng transaction (SocialInsurance.api.ts)
+  [
+    `CREATE TABLE muc_dong_bhxh (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      quaTrinhDongId INTEGER NOT NULL REFERENCES qua_trinh_dong_bhxh(id),
+      tuThang TEXT NOT NULL,         -- YYYY-MM
+      soTien INTEGER NOT NULL,       -- VNĐ/tháng
+      ghiChu TEXT,
+      taoLuc TEXT NOT NULL DEFAULT (datetime('now'))
+    )`,
+    'CREATE INDEX idx_muc_dong_bhxh_qua_trinh ON muc_dong_bhxh (quaTrinhDongId, tuThang)',
+    `INSERT INTO muc_dong_bhxh (quaTrinhDongId, tuThang, soTien)
+     SELECT id, batDau, mucLuongDong FROM qua_trinh_dong_bhxh WHERE mucLuongDong IS NOT NULL`,
+    'ALTER TABLE qua_trinh_dong_bhxh DROP COLUMN mucLuongDong',
+  ],
 ];
 
 /** Chạy các migration chưa chạy. Gọi 1 lần khi mở app (src/Main.tsx), trước khi render. */

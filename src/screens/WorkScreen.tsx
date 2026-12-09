@@ -2,6 +2,10 @@ import { RootScreenConfig, ScreenOptions } from 'src/configs/navigation';
 import { SCREENS_NAME } from 'src/constants';
 import ToggleSalaryButton from 'src/features/Work/components/ToggleSalaryButton';
 import SalaryForm from 'src/features/Work/screens/SalaryForm';
+import SocialInsurance from 'src/features/Work/screens/SocialInsurance';
+import SocialInsuranceLevelForm from 'src/features/Work/screens/SocialInsuranceLevelForm';
+import SocialInsuranceInfoForm from 'src/features/Work/screens/SocialInsuranceInfoForm';
+import SocialInsurancePeriodForm from 'src/features/Work/screens/SocialInsurancePeriodForm';
 import WorkplaceForm from 'src/features/Work/screens/WorkplaceForm';
 import WorkplaceList from 'src/features/Work/screens/WorkplaceList';
 
@@ -35,6 +39,44 @@ export const WORK_SCREEN: RootScreenConfig[] = [
       headerTitle: (route.params as { mucLuongId?: number } | undefined)?.mucLuongId
         ? 'Sửa mức lương'
         : 'Thêm mức lương',
+    }),
+  },
+  {
+    //Bảo hiểm xã hội
+    name: SCREENS_NAME.SOCIAL_INSURANCE,
+    component: SocialInsurance,
+    options: () => ({
+      headerTitle: 'Bảo hiểm xã hội',
+      // Dùng chung nút mắt với lương: ẩn/hiện mã số BHXH + mức lương đóng
+      headerRight: () => <ToggleSalaryButton />,
+    }),
+  },
+  {
+    //Sửa thông tin sổ BHXH / thẻ BHYT
+    name: SCREENS_NAME.SOCIAL_INSURANCE_INFO_FORM,
+    component: SocialInsuranceInfoForm,
+    options: () => ({ presentation: 'modal', headerTitle: 'Thông tin sổ & thẻ' }),
+  },
+  {
+    //Thêm/sửa quá trình đóng BHXH
+    name: SCREENS_NAME.SOCIAL_INSURANCE_PERIOD_FORM,
+    component: SocialInsurancePeriodForm,
+    options: ({ route }: ScreenOptions) => ({
+      presentation: 'modal',
+      headerTitle: (route.params as { quaTrinhDongId?: number } | undefined)?.quaTrinhDongId
+        ? 'Sửa quá trình đóng'
+        : 'Thêm quá trình đóng',
+    }),
+  },
+  {
+    //Thêm/sửa mức lương đóng BHXH
+    name: SCREENS_NAME.SOCIAL_INSURANCE_LEVEL_FORM,
+    component: SocialInsuranceLevelForm,
+    options: ({ route }: ScreenOptions) => ({
+      presentation: 'modal',
+      headerTitle: (route.params as { mucDongId?: number } | undefined)?.mucDongId
+        ? 'Sửa mức đóng'
+        : 'Thêm mức đóng',
     }),
   },
 ];

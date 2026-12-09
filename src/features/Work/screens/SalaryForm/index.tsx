@@ -20,6 +20,7 @@ import { Textarea, TextareaInput } from 'src/components/ui/textarea';
 import { VStack } from 'src/components/ui/vstack';
 import { useAppNavigation, useAppRoute } from 'src/configs/navigation';
 import { useAppTheme } from 'src/configs/theme';
+import { MONTH_FORMAT } from 'src/constants';
 import * as Yup from 'yup';
 import {
   ELOAI_LUONG,
@@ -35,7 +36,6 @@ import {
   formatTienKhiGo,
   isoSangThangHienThi,
   isThangHopLe,
-  THANG_FORMAT,
   thangHienTaiIso,
   thangHienThiSangIso,
   tienSangSo,
@@ -85,7 +85,7 @@ export default function SalaryForm() {
     return Yup.object({
       tuThang: Yup.string()
         .required('Vui lòng nhập tháng áp dụng')
-        .test('thang-hop-le', `Tháng không hợp lệ (${THANG_FORMAT})`, (v) => isThangHopLe(v))
+        .test('thang-hop-le', `Tháng không hợp lệ (${MONTH_FORMAT})`, (v) => isThangHopLe(v))
         .test(
           'trong-thoi-gian-lam',
           `Phải trong thời gian làm (${isoSangThangHienThi(tuIso)} – ${isoSangThangHienThi(
@@ -207,7 +207,7 @@ export default function SalaryForm() {
             name="tuThang"
             label="Áp dụng từ tháng"
             isRequired
-            placeholder={THANG_FORMAT}
+            placeholder={MONTH_FORMAT}
             keyboardType="number-pad"
             maxLength={7}
             formatValue={formatThangKhiGo}

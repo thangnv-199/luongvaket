@@ -31,6 +31,7 @@ export default function WorkCard({ icon, title, children, onPress }: IWorkCardPr
       <Box className="h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
         <Ionicon name={icon} size={24} color={theme.PRIMARY} />
       </Box>
+
       <VStack className="flex-1 gap-0.5">
         <Text size="lg" className="font-semibold">
           {title}

@@ -20,6 +20,7 @@ import { Textarea, TextareaInput } from 'src/components/ui/textarea';
 import { VStack } from 'src/components/ui/vstack';
 import { useAppNavigation, useAppRoute } from 'src/configs/navigation';
 import { useAppTheme } from 'src/configs/theme';
+import { MONTH_FORMAT } from 'src/constants';
 import * as Yup from 'yup';
 import SalarySection from '../../components/SalarySection';
 import {
@@ -33,7 +34,6 @@ import {
   formatThangKhiGo,
   isoSangThangHienThi,
   isThangHopLe,
-  THANG_FORMAT,
   thangHienTaiIso,
   thangHienThiSangIso,
 } from '../../utils';
@@ -63,7 +63,7 @@ const DEFAULT_VALUES: IFormValues = {
   ghiChu: '',
 };
 
-const THANG_KHONG_HOP_LE = `Tháng không hợp lệ (${THANG_FORMAT})`;
+const THANG_KHONG_HOP_LE = `Tháng không hợp lệ (${MONTH_FORMAT})`;
 
 /** Tháng (MM/YYYY hợp lệ) không ở tương lai */
 const khongTuongLai = (v?: string) =>
@@ -339,7 +339,7 @@ export default function WorkplaceForm() {
                 name="batDau"
                 label="Bắt đầu"
                 isRequired
-                placeholder={THANG_FORMAT}
+                placeholder={MONTH_FORMAT}
                 keyboardType="number-pad"
                 maxLength={7}
                 formatValue={formatThangKhiGo}
@@ -361,7 +361,7 @@ export default function WorkplaceForm() {
                   name="ketThuc"
                   label="Kết thúc"
                   isRequired
-                  placeholder={THANG_FORMAT}
+                  placeholder={MONTH_FORMAT}
                   keyboardType="number-pad"
                   maxLength={7}
                   formatValue={formatThangKhiGo}

@@ -1,6 +1,7 @@
 import { atom, SetStateAction } from 'jotai';
 import { ASYNC_STORAGE_KEYS } from 'src/constants';
 import asyncStorage from 'src/utils/asyncStorage';
+import { EVUNG_LUONG } from './SocialInsurance.enum';
 
 /** Cài đặt mặc định (lưu AsyncStorage). Chưa đọc xong / chưa cài => ẩn */
 const hienLuongMacDinhBaseAtom = atom(false);
@@ -40,3 +41,24 @@ export const hienLuongAtom = atom(
   }
 );
 hienLuongAtom.debugLabel = 'hienLuongAtom';
+
+const vungLuongBaseAtom = atom<EVUNG_LUONG>(EVUNG_LUONG.I);
+vungLuongBaseAtom.onMount = (set) => {
+  asyncStorage
+    .get<EVUNG_LUONG>(ASYNC_STORAGE_KEYS.VUNG_LUONG)
+    .then((value) => value !== undefined && set(value));
+};
+
+/**
+ * @atom
+ * @description Vùng lương tối thiểu nơi làm việc (tính trần trợ cấp thất nghiệp). Mặc định
+ * Vùng I, chọn trong modal trợ cấp thất nghiệp, lưu AsyncStorage
+ */
+export const vungLuongAtom = atom(
+  (get) => get(vungLuongBaseAtom),
+  (_get, set, value: EVUNG_LUONG) => {
+    set(vungLuongBaseAtom, value);
+    asyncStorage.set(ASYNC_STORAGE_KEYS.VUNG_LUONG, value);
+  }
+);
+vungLuongAtom.debugLabel = 'vungLuongAtom';

@@ -1,4 +1,5 @@
 import moment from 'moment';
+import { MONTH_FORMAT, MONTH_ISO_FORMAT } from 'src/constants';
 // Chỉ import type (không kéo theo SQLite) để test được thuần JS
 import type {
   IMucLuong,
@@ -8,9 +9,6 @@ import type {
   ITomTatLuong,
 } from '../services/Work.type';
 
-export const THANG_FORMAT = 'MM/YYYY';
-const THANG_ISO = 'YYYY-MM';
-
 /** Gõ tháng: chỉ giữ số, tự chèn "/" => MM/YYYY */
 export const formatThangKhiGo = (text: string) => {
   const so = text.replace(/\D/g, '').slice(0, 6);
@@ -18,21 +16,21 @@ export const formatThangKhiGo = (text: string) => {
 };
 
 /** MM/YYYY hợp lệ (strict) */
-export const isThangHopLe = (thang: string) => moment(thang, THANG_FORMAT, true).isValid();
+export const isThangHopLe = (thang: string) => moment(thang, MONTH_FORMAT, true).isValid();
 
 /** MM/YYYY (hiển thị) => YYYY-MM (lưu DB). Rỗng => null */
 export const thangHienThiSangIso = (thang: string) =>
-  thang ? moment(thang, THANG_FORMAT, true).format(THANG_ISO) : null;
+  thang ? moment(thang, MONTH_FORMAT, true).format(MONTH_ISO_FORMAT) : null;
 
 /** YYYY-MM (lưu DB) => MM/YYYY (hiển thị) */
 export const isoSangThangHienThi = (iso?: string | null) =>
-  iso ? moment(iso, THANG_ISO).format(THANG_FORMAT) : '';
+  iso ? moment(iso, MONTH_ISO_FORMAT).format(MONTH_FORMAT) : '';
 
 /** Tháng hiện tại dạng YYYY-MM */
-export const thangHienTaiIso = () => moment().format(THANG_ISO);
+export const thangHienTaiIso = () => moment().format(MONTH_ISO_FORMAT);
 
 /** YYYY-MM => số thứ tự tháng (để so sánh/cộng trừ) */
-const chiSoThang = (iso: string) => {
+export const chiSoThang = (iso: string) => {
   const [nam, thang] = iso.split('-').map(Number);
   return nam * 12 + thang - 1;
 };
@@ -43,7 +41,7 @@ const chiSoThang = (iso: string) => {
  * - Đang làm: tháng hiện tại chưa trọn nên chỉ tính tới hết tháng trước
  *   (03/2022 – nay, hôm nay 12/2026 => 4 năm 9 tháng)
  */
-const khoangThang = (item: Pick<INoiLamViec, 'batDau' | 'ketThuc'>): [number, number] => [
+export const khoangThang = (item: Pick<INoiLamViec, 'batDau' | 'ketThuc'>): [number, number] => [
   chiSoThang(item.batDau),
   item.ketThuc ? chiSoThang(item.ketThuc) : chiSoThang(thangHienTaiIso()) - 1,
 ];
@@ -88,7 +86,7 @@ export const formatKhoangThoiGian = (item: Pick<INoiLamViec, 'batDau' | 'ketThuc
   }`;
 
 /** Tên công ty để so sánh: bỏ khoảng trắng thừa, không phân biệt hoa thường */
-const chuanHoaTen = (ten: string) => ten.trim().replace(/\s+/g, ' ').toLocaleLowerCase('vi');
+export const chuanHoaTen = (ten: string) => ten.trim().replace(/\s+/g, ' ').toLocaleLowerCase('vi');
 
 /**
  * Gộp các vị trí liền nhau cùng 1 công ty (danh sách đã sắp xếp mới nhất trước).

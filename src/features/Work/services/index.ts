@@ -4,3 +4,8 @@ export * from './Work.enum';
 export * from './Work.mutation';
 export * from './Work.query';
 export * from './Work.type';
+export * from './SocialInsurance.api';
+export * from './SocialInsurance.enum';
+export * from './SocialInsurance.mutation';
+export * from './SocialInsurance.query';
+export * from './SocialInsurance.type';

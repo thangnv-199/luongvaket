@@ -9,6 +9,10 @@ export const PERSONAL_INFO = 'PersonalInfo'; //Thông tin cá nhân
 export const WORKPLACE_LIST = 'WorkplaceList'; //Nơi làm việc
 export const WORKPLACE_FORM = 'WorkplaceForm'; //Thêm/sửa nơi làm việc
 export const SALARY_FORM = 'SalaryForm'; //Thêm/sửa mức lương
+export const SOCIAL_INSURANCE = 'SocialInsurance'; //Bảo hiểm xã hội
+export const SOCIAL_INSURANCE_INFO_FORM = 'SocialInsuranceInfoForm'; //Sửa thông tin sổ BHXH / thẻ BHYT
+export const SOCIAL_INSURANCE_PERIOD_FORM = 'SocialInsurancePeriodForm'; //Thêm/sửa quá trình đóng BHXH
+export const SOCIAL_INSURANCE_LEVEL_FORM = 'SocialInsuranceLevelForm'; //Thêm/sửa mức lương đóng BHXH
 
 //Ví dụ - xoá khi đã có feature thật
 export const EXAMPLE_LIST = 'ExampleList'; //Danh sách ví dụ

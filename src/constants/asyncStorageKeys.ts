@@ -5,3 +5,5 @@ export const EXAMPLE_LAYOUT = 'myappmylife_example_layout';
 export const THEME_MODE = 'myappmylife_theme_mode';
 // Mặc định hiện số tiền lương (tab Công việc > Nơi làm việc): boolean, bật/tắt ở tab Tài khoản
 export const HIEN_LUONG_MAC_DINH = 'myappmylife_hien_luong_mac_dinh';
+// Vùng lương tối thiểu (1–4) để tính trần trợ cấp thất nghiệp (màn Bảo hiểm xã hội)
+export const VUNG_LUONG = 'myappmylife_vung_luong';

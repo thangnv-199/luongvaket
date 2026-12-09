@@ -1,7 +1,5 @@
 import moment from 'moment';
-import { DATE_FORMAT } from 'src/constants';
-
-const ISO_DATE = 'YYYY-MM-DD';
+import { DATE_FORMAT, DATE_ISO_FORMAT } from 'src/constants';
 
 /** Chữ cái đầu của tên (từ cuối họ tên): "Nguyễn Văn An" => "A" */
 export const getChuCaiDau = (hoTen?: string | null) => {
@@ -22,8 +20,8 @@ export const isNgayHopLe = (ngay: string) => moment(ngay, DATE_FORMAT, true).isV
 
 /** ISO (lưu DB) => DD/MM/YYYY (hiển thị) */
 export const isoSangNgayHienThi = (iso?: string | null) =>
-  iso ? moment(iso, ISO_DATE).format(DATE_FORMAT) : '';
+  iso ? moment(iso, DATE_ISO_FORMAT).format(DATE_FORMAT) : '';
 
 /** DD/MM/YYYY (hiển thị) => ISO (lưu DB). Rỗng => null */
 export const ngayHienThiSangIso = (ngay: string) =>
-  ngay ? moment(ngay, DATE_FORMAT, true).format(ISO_DATE) : null;
+  ngay ? moment(ngay, DATE_FORMAT, true).format(DATE_ISO_FORMAT) : null;

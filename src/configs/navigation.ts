@@ -8,6 +8,7 @@ import {
 } from '@react-navigation/native';
 import { StackNavigationOptions } from '@react-navigation/stack';
 import { IExample } from 'src/features/Example/services';
+import type { IGoiYQuaTrinhDong } from 'src/features/Work/services/SocialInsurance.type';
 
 /**
  * Danh sách màn hình + params. Thêm màn hình mới:
@@ -26,6 +27,11 @@ export type RootStackParamList = {
   WorkplaceList: undefined; //Nơi làm việc
   WorkplaceForm: { noiLamViecId?: number } | undefined; //Thêm (không có id) / sửa nơi làm việc
   SalaryForm: { noiLamViecId: number; mucLuongId?: number }; //Thêm (không có mucLuongId) / sửa mức lương
+  SocialInsurance: undefined; //Bảo hiểm xã hội
+  SocialInsuranceInfoForm: undefined; //Sửa thông tin sổ BHXH / thẻ BHYT
+  //Thêm (không có quaTrinhDongId, goiY = điền sẵn từ nơi làm việc) / sửa quá trình đóng BHXH
+  SocialInsurancePeriodForm: { quaTrinhDongId?: number; goiY?: IGoiYQuaTrinhDong } | undefined;
+  SocialInsuranceLevelForm: { quaTrinhDongId: number; mucDongId?: number }; //Thêm (không có mucDongId) / sửa mức lương đóng BHXH
 
   //Ví dụ - xoá khi đã có feature thật
   ExampleList: undefined; //Danh sách ví dụ
