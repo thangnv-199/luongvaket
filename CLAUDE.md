@@ -1,0 +1,62 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Tổng quan
+
+MyAppMyLife là app mobile React Native 0.88 (New Architecture, React 19) + TypeScript, khởi tạo theo skill `react-native-feature-architecture` (kiến trúc feature folder, styled-components). Khi viết code mới, làm theo quy ước của skill đó; phân vân thì xem feature mẫu `src/features/Example`.
+
+**Stack hiện tại** (nâng cấp 11/2026, skill đã cập nhật theo):
+- `@tanstack/react-query` v5 thay react-query v3: `useMutation({ mutationFn })`, mutation dùng `isPending`, `invalidateQueries({ queryKey })`, infinite query cần `initialPageParam`, `gcTime` thay `cacheTime`.
+- `jotai` thay Recoil: atom ở `<Feature>.atom.ts` (`atom<T>(default)`), cập nhật kiểu immer qua `src/hooks/useAtomImmerState.ts`.
+- UI dùng **gluestack-ui** (NativeWind v4 / Tailwind 3) thay native-base. Component nằm ở `src/components/ui/<ten>` (code được copy vào dự án, sửa trực tiếp được), import `src/components/ui/button`... Style bằng `className` Tailwind (`bg-primary`, `text-muted-foreground`, `p-4`...).
+  - Thêm component: `npx gluestack-ui add <ten> --path src/components/ui -y --use-yarn`. CLI có thể ghi đè `babel.config.js` / `metro.config.js` / `tsconfig.json` / `App.tsx` và hạ version package: kiểm tra lại sau khi chạy.
+  - Màu token Tailwind ở `src/components/ui/gluestack-ui-provider/config.ts`, màu dạng giá trị (icon, tab bar, styled-components `props.theme.XXX`, `useAppTheme()`) ở `src/configs/theme.light.ts`: đổi màu thì sửa cả 2.
+  - Alias `@/` = `src/` (component gluestack import nhau qua `@/components/ui/...`).
+  - `react-aria`/`react-stately` ghim qua `resolutions`; gluestack import các package con `@react-aria/*`, `@react-stately/*` nên chúng được khai báo trực tiếp trong dependencies — đừng xoá.
+- Icon: `@react-native-vector-icons/ionicons`, `@react-native-vector-icons/material-design-icons` (bọc ở `src/components/Icons`), font tự load nên không cần khai báo trong gradle/Info.plist.
+- Secure storage dùng `react-native-keychain` (`src/utils/secureStorage.ts`).
+- Font **Lexend** (Regular/Medium/SemiBold/Bold) cho toàn app: dùng `fontFamily: 'Lexend'` + `fontWeight` (`src/configs/fonts.ts`); Tailwind `font-sans/body/heading` = Lexend. Android: `res/font/lexend.xml` + `ReactFontManager` trong `MainApplication.kt`; iOS: `ios/MyAppMyLife/Fonts` + `UIAppFonts`. Thêm độ đậm mới phải sửa cả 2 nền tảng và build lại native.
+- SVG từ Figma: lưu ở `src/assets/svgs`, import như component. `.svgrrc` bỏ `style`/`overflow`/`preserveAspectRatio` trên thẻ gốc (Figma xuất `display: block` / `preserveAspectRatio="none"` làm react-native-svg Android không vẽ) và đổi màu `#7A8A99`/`#217CD9` → prop `color`, `#46B649` → prop `accentColor`. Sửa `.svgrrc` phải `yarn start --reset-cache`.
+- Đã gỡ i18n (i18next/react-i18next, `src/i18n`, chọn ngôn ngữ): bỏ qua các phần i18n trong skill.
+- iOS là Swift (`AppDelegate.swift` + `SceneDelegate.swift`).
+- Hermes không hỗ trợ regex flag `v`: giữ `query-string` ở 9.x (v10 dùng `/.../gv` → `SyntaxError: Invalid regular expression: Invalid flags` lúc chạy). Nâng cấp package JS thì kiểm tra bằng `node_modules/hermes-compiler/hermesc/linux64-bin/hermesc -emit-binary -out /tmp/x.hbc <bundle>`.
+
+Tên biến, field API, comment phần lớn bằng tiếng Việt không dấu (vd. `tenDangNhap`, `trangThai`) — giữ nguyên quy ước này.
+
+TODO: mô tả nghiệp vụ, backend, cách đăng nhập của dự án.
+
+## Lệnh thường dùng
+
+```bash
+yarn start                 # Metro bundler
+yarn android:dev           # Android flavor development (cũng có android:stag, android:prod)
+yarn android:build:dev     # build APK release (cũng có :stag, :prod)
+yarn ios
+yarn pod:install
+yarn typecheck             # tsc --noEmit
+yarn test                  # jest
+yarn format                # prettier
+```
+
+- Node >= 22.11, Android cần JDK 17+ (Gradle 9.4, AGP 9), compileSdk 37, NDK 27.1.12297006. `run-android` có thể báo `Activity class ... does not exist` vì applicationId theo flavor có hậu tố (`.development`, `.staging`): mở app bằng `adb shell am start -n <applicationId>/<namespace>.MainActivity`.
+
+## Biến môi trường
+
+- `.env.development` (debug) / `.env.production` (release), không commit; mẫu ở `.env.example`.
+- JS đọc qua `process.env.XXX` (babel plugin `react-native-dotenv`, chọn file theo NODE_ENV). Biến mới: thêm vào `.env.example` và `src/types/env.d.ts`. Đổi `.env` cần chạy `yarn start --reset-cache`.
+- Android gradle đọc `VERSION_NAME`, `VERSION_CODE` qua `react-native-config` theo build variant.
+
+## Kiến trúc
+
+- `src/Main.tsx`: cây provider (Jotai → React Query → styled-components theme → SafeArea → GluestackUIProvider → ErrorBoundary → NavigationContainer có deep link). `src/App.tsx`: một root stack duy nhất.
+- Màn hình khai báo dạng mảng `RootScreenConfig[]` trong `src/screens/<Group>Screen.tsx`, gộp ở `src/screens/RootStackScreens.tsx`. Thêm màn hình: `SCREENS_NAME` (`src/constants/screenName.ts`) + `RootStackParamList` (`src/configs/navigation.ts`) + mảng screen config.
+- Feature: `src/features/<Feature>/` gồm `screens/`, `components/`, `hooks/`, `utils/`, `services/` (`<Feature>.api.ts`, `.query.ts`, `.mutation.ts`, `.type.ts`, `.enum.ts`, `.atom.ts`, `index.ts`).
+- API (`src/configs/axios.ts`): GET trả thẳng `response.data.data`, method khác trả `response.data`; 401 tự refresh token (`src/utils/refreshToken.ts`), thất bại về Login; lỗi khác tự hiện Toast.
+- QueryClient: `staleTime: Infinity`, không tự refetch — dùng `useRefreshQueryOnScreenFocus` / `invalidateQueries`.
+- Không dùng i18n: app chỉ có tiếng Việt, viết chuỗi hiển thị trực tiếp trong code (không tạo `src/i18n`, không cài i18next).
+- Deep link `myappmylife://` (`src/configs/linking.ts`).
+
+## Code style
+
+Prettier (`.prettierrc.json`): single quote, `printWidth: 100`, `trailingComma: es5`. TypeScript strict (`noUnusedLocals`, `noUnusedParameters`, `noImplicitReturns`). Import dùng alias `src/...`.

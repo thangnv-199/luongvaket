@@ -1,0 +1,67 @@
+{
+  "extends": "@react-native/typescript-config",
+  "compilerOptions": {
+    "types": [
+      "jest",
+      "node"
+    ],
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "paths": {
+      "src/*": [
+        "./src/*"
+      ],
+      "assets/*": [
+        "./src/assets/*"
+      ],
+      "components/*": [
+        "./src/components/*"
+      ],
+      "configs/*": [
+        "./src/configs/*"
+      ],
+      "constants/*": [
+        "./src/constants/*"
+      ],
+      "features/*": [
+        "./src/features/*"
+      ],
+      "hooks/*": [
+        "./src/hooks/*"
+      ],
+      "screens/*": [
+        "./src/screens/*"
+      ],
+      "services/*": [
+        "./src/services/*"
+      ],
+      "utils/*": [
+        "./src/utils/*"
+      ],
+      "@/*": [
+        "./src/*"
+      ],
+      "tailwind.config": [
+        "./tailwind.config.js"
+      ]
+    }
+  },
+  "include": [
+    "src",
+    "index.js",
+    "__tests__",
+    "nativewind-env.d.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "android",
+    "ios",
+    "src/components/ui/**/*.web.tsx",
+    "src/components/ui/gluestack-ui-provider/script.ts"
+  ]
+}

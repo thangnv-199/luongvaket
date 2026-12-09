@@ -1,0 +1,12 @@
+{
+  "svgProps": {
+    "style": "{props.style}",
+    "overflow": "{undefined}",
+    "preserveAspectRatio": "{undefined}"
+  },
+  "replaceAttrValues": {
+    "#7A8A99": "{props.color}",
+    "#217CD9": "{props.color}",
+    "#46B649": "{props.accentColor}"
+  }
+}

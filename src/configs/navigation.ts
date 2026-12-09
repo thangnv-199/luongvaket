@@ -1,0 +1,54 @@
+import {
+  NavigationProp,
+  NavigationState,
+  RouteConfig,
+  RouteProp,
+  useNavigation,
+  useRoute,
+} from '@react-navigation/native';
+import { StackNavigationOptions } from '@react-navigation/stack';
+import { IExample } from 'src/features/Example/services';
+
+/**
+ * Danh sách màn hình + params. Thêm màn hình mới:
+ * 1. Thêm tên vào SCREENS_NAME (src/constants/screenName.ts)
+ * 2. Thêm params vào đây (undefined nếu không có params), kèm comment tên màn hình
+ * 3. Khai báo trong mảng RootScreenConfig[] tương ứng (src/screens/*Screen.tsx)
+ */
+export type RootStackParamList = {
+  Login: undefined; //Đăng nhập
+  HomeBottomTabs: undefined; //Tab chính
+  Home: undefined; //Trang chủ (tab)
+  Game: undefined; //Trò chơi (tab)
+  News: undefined; //Tin tức & Sự kiện (tab)
+  Account: undefined; //Hồ sơ (tab)
+
+  //Ví dụ - xoá khi đã có feature thật
+  ExampleList: undefined; //Danh sách ví dụ
+  ExampleDetail: { exampleId: IExample['id'] }; //Chi tiết ví dụ
+  ExampleCreate: undefined; //Tạo mới ví dụ
+};
+
+//Dùng cho hook useNavigation
+export type NavigationPropsHook = NavigationProp<RootStackParamList>;
+
+export type RootScreenConfig = RouteConfig<
+  RootStackParamList,
+  keyof RootStackParamList,
+  NavigationState<RootStackParamList>,
+  StackNavigationOptions,
+  any,
+  any
+>;
+
+//Kiểu tham số của options: ({ navigation, route }: ScreenOptions) => ({...})
+export type ScreenOptions = {
+  navigation: ReturnType<typeof useAppNavigation>;
+  route: RouteProp<RootStackParamList>;
+};
+
+export const useAppNavigation = () => useNavigation<NavigationPropsHook>();
+
+//const { params } = useAppRoute<'ExampleDetail'>();
+export const useAppRoute = <T extends keyof RootStackParamList>() =>
+  useRoute<RouteProp<RootStackParamList, T>>();
