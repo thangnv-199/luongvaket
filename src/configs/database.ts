@@ -25,7 +25,24 @@ export const db: DB = open({ name: 'myappmylife.sqlite' });
  *     'CREATE INDEX idx_giao_dich_ngay ON giao_dich (ngay)',
  *   ],
  */
-const MIGRATIONS: string[][] = [];
+const MIGRATIONS: string[][] = [
+  // v1: Thông tin cá nhân (tab Tài khoản). Chỉ có 1 dòng id = 1
+  [
+    `CREATE TABLE thong_tin_ca_nhan (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      hoTen TEXT NOT NULL,
+      bietDanh TEXT,
+      ngaySinh TEXT,
+      gioiTinh TEXT,
+      soDienThoai TEXT,
+      email TEXT,
+      diaChi TEXT,
+      ngheNghiep TEXT,
+      noiLamViec TEXT,
+      capNhatLuc TEXT NOT NULL DEFAULT (datetime('now'))
+    )`,
+  ],
+];
 
 /** Chạy các migration chưa chạy. Gọi 1 lần khi mở app (src/Main.tsx), trước khi render. */
 export const migrateDatabase = () => {

@@ -27,6 +27,8 @@ LogBox.ignoreLogs([
   // react-native-css-interop (NativeWind) tự đăng ký ImageBackground khi khởi động; app không dùng.
   // Banner cảnh báo này che thanh tab ở bản dev.
   'ImageBackground is deprecated',
+  // react-native-css-interop (NativeWind) truyền dependencies cho hook Reanimated, không ảnh hưởng chạy
+  '[Reanimated] Dependencies should only be used on the web',
 ]);
 
 /** Màu cho React Navigation (nền màn hình, header của stack) theo bảng màu của app */

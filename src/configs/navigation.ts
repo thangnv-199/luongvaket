@@ -22,6 +22,7 @@ export type RootStackParamList = {
   Game: undefined; //Trò chơi (tab)
   News: undefined; //Tin tức & Sự kiện (tab)
   Account: undefined; //Hồ sơ (tab)
+  PersonalInfo: undefined; //Thông tin cá nhân
 
   //Ví dụ - xoá khi đã có feature thật
   ExampleList: undefined; //Danh sách ví dụ

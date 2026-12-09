@@ -112,7 +112,7 @@ const formControlLabelTextStyle = tva({
 });
 
 const formControlLabelAstrickStyle = tva({
-  base: 'font-medium text-typography text-base',
+  base: 'font-medium text-destructive text-base', // [myappmylife] text-typography không có màu DEFAULT => chữ đen, không thấy ở dark mode
   variants: {
     isTruncated: {
       true: 'web:truncate',

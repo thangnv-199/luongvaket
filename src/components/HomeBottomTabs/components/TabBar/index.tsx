@@ -37,7 +37,7 @@ const TAB_CONFIG: Record<string, ITabConfig> = {
     renderIcon: ({ color }) => <MaterialCommunityIcon name="facebook-workplace" color={color} />,
   },
   [SCREENS_NAME.ACCOUNT]: {
-    label: 'Hồ sơ',
+    label: 'Tài khoản',
     renderIcon: ({ color }) => <TabProfileIcon color={color} />,
   },
 };

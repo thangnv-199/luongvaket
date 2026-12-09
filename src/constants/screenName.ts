@@ -5,6 +5,7 @@ export const HOME = 'Home'; //Trang chủ
 export const GAME = 'Game'; //Trò chơi
 export const NEWS = 'News'; //Tin tức & Sự kiện
 export const ACCOUNT = 'Account'; //Hồ sơ
+export const PERSONAL_INFO = 'PersonalInfo'; //Thông tin cá nhân
 
 //Ví dụ - xoá khi đã có feature thật
 export const EXAMPLE_LIST = 'ExampleList'; //Danh sách ví dụ

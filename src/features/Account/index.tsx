@@ -4,24 +4,27 @@ import { Box } from 'src/components/ui/box';
 // import { Button, ButtonSpinner, ButtonText } from 'src/components/ui/button';
 import { Heading } from 'src/components/ui/heading';
 import { VStack } from 'src/components/ui/vstack';
+import { useAppNavigation } from 'src/configs/navigation';
+import { SCREENS_NAME } from 'src/constants';
+import AccountMenuItem from './components/AccountMenuItem';
+import ProfileHeader from './components/ProfileHeader';
 import ThemeModeSelector from './components/ThemeModeSelector';
-// import { useAppNavigation } from 'src/configs/navigation';
+import { useGetThongTinCaNhan } from './services';
 // import { useAppTheme } from 'src/configs/theme';
-// import { SCREENS_NAME } from 'src/constants';
 // import { useLogout } from 'src/features/Login/services';
 
 /**
  * @screen
- * @description Màn hình tài khoản (tab): thông tin user, chọn giao diện sáng/tối, đăng xuất
+ * @description Màn hình tài khoản (tab): thông tin cá nhân (SQLite), chọn giao diện sáng/tối, đăng xuất
  * @author thangnv
  * @createdAt 16/11/2026
  */
 export default function Account() {
-  // const { data: user } = useGetUserInfo();
+  const navigation = useAppNavigation();
+  const { data: thongTin } = useGetThongTinCaNhan();
 
   // TODO: tạm tắt đăng nhập, mở lại khi bật lại login
   // const theme = useAppTheme();
-  // const navigation = useAppNavigation();
   // const { mutate: logout, isPending } = useLogout();
 
   // const handleLogout = () => {
@@ -37,8 +40,16 @@ export default function Account() {
           Tài khoản
         </Heading>
 
-        <VStack space="lg">
+        <VStack space="xl">
+          <ProfileHeader thongTin={thongTin} />
+
           <ThemeModeSelector />
+
+          <AccountMenuItem
+            icon="person-circle-outline"
+            label="Thông tin cá nhân"
+            onPress={() => navigation.navigate(SCREENS_NAME.PERSONAL_INFO)}
+          />
 
           {/* <VStack>
             <Text size="lg" bold>
