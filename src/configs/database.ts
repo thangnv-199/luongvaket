@@ -42,6 +42,24 @@ const MIGRATIONS: string[][] = [
       capNhatLuc TEXT NOT NULL DEFAULT (datetime('now'))
     )`,
   ],
+  // v2: Nơi làm việc (tab Công việc). Mỗi dòng = 1 vị trí ở 1 công ty (thăng chức = thêm dòng
+  // cùng tên công ty, giao diện tự gộp)
+  [
+    `CREATE TABLE noi_lam_viec (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      tenCongTy TEXT NOT NULL,
+      chucDanh TEXT NOT NULL,
+      hinhThuc TEXT,
+      diaDiem TEXT,
+      batDau TEXT NOT NULL,          -- YYYY-MM
+      ketThuc TEXT,                  -- YYYY-MM, NULL = đang làm
+      moTa TEXT,
+      ghiChu TEXT,
+      taoLuc TEXT NOT NULL DEFAULT (datetime('now')),
+      capNhatLuc TEXT NOT NULL DEFAULT (datetime('now'))
+    )`,
+    'CREATE INDEX idx_noi_lam_viec_bat_dau ON noi_lam_viec (batDau)',
+  ],
 ];
 
 /** Chạy các migration chưa chạy. Gọi 1 lần khi mở app (src/Main.tsx), trước khi render. */

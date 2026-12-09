@@ -4,6 +4,7 @@ import { SCREENS_NAME } from 'src/constants';
 import Login from 'src/features/Login';
 import { ACCOUNT_SCREEN } from './AccountScreen';
 import { EXAMPLE_SCREEN } from './ExampleScreen';
+import { WORK_SCREEN } from './WorkScreen';
 
 /**
  * Toàn bộ màn hình của root stack. Mỗi nhóm màn hình khai báo trong 1 file
@@ -24,5 +25,6 @@ export const ROOT_STACK_SCREENS: RootScreenConfig[] = [
   },
 
   ...ACCOUNT_SCREEN,
+  ...WORK_SCREEN,
   ...EXAMPLE_SCREEN,
 ];

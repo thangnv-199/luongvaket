@@ -23,6 +23,8 @@ export type RootStackParamList = {
   News: undefined; //Tin tức & Sự kiện (tab)
   Account: undefined; //Hồ sơ (tab)
   PersonalInfo: undefined; //Thông tin cá nhân
+  WorkplaceList: undefined; //Nơi làm việc
+  WorkplaceForm: { noiLamViecId?: number } | undefined; //Thêm (không có id) / sửa nơi làm việc
 
   //Ví dụ - xoá khi đã có feature thật
   ExampleList: undefined; //Danh sách ví dụ

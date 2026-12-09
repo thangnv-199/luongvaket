@@ -6,6 +6,8 @@ export const GAME = 'Game'; //Trò chơi
 export const NEWS = 'News'; //Tin tức & Sự kiện
 export const ACCOUNT = 'Account'; //Hồ sơ
 export const PERSONAL_INFO = 'PersonalInfo'; //Thông tin cá nhân
+export const WORKPLACE_LIST = 'WorkplaceList'; //Nơi làm việc
+export const WORKPLACE_FORM = 'WorkplaceForm'; //Thêm/sửa nơi làm việc
 
 //Ví dụ - xoá khi đã có feature thật
 export const EXAMPLE_LIST = 'ExampleList'; //Danh sách ví dụ

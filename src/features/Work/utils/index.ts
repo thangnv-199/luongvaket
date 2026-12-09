@@ -1,0 +1,132 @@
+import moment from 'moment';
+// Chỉ import type (không kéo theo SQLite) để test được thuần JS
+import type { INhomCongTy, INoiLamViec, ITomTatCongViec } from '../services/Work.type';
+
+export const THANG_FORMAT = 'MM/YYYY';
+const THANG_ISO = 'YYYY-MM';
+
+/** Gõ tháng: chỉ giữ số, tự chèn "/" => MM/YYYY */
+export const formatThangKhiGo = (text: string) => {
+  const so = text.replace(/\D/g, '').slice(0, 6);
+  return so.length <= 2 ? so : `${so.slice(0, 2)}/${so.slice(2)}`;
+};
+
+/** MM/YYYY hợp lệ (strict) */
+export const isThangHopLe = (thang: string) => moment(thang, THANG_FORMAT, true).isValid();
+
+/** MM/YYYY (hiển thị) => YYYY-MM (lưu DB). Rỗng => null */
+export const thangHienThiSangIso = (thang: string) =>
+  thang ? moment(thang, THANG_FORMAT, true).format(THANG_ISO) : null;
+
+/** YYYY-MM (lưu DB) => MM/YYYY (hiển thị) */
+export const isoSangThangHienThi = (iso?: string | null) =>
+  iso ? moment(iso, THANG_ISO).format(THANG_FORMAT) : '';
+
+/** Tháng hiện tại dạng YYYY-MM */
+export const thangHienTaiIso = () => moment().format(THANG_ISO);
+
+/** YYYY-MM => số thứ tự tháng (để so sánh/cộng trừ) */
+const chiSoThang = (iso: string) => {
+  const [nam, thang] = iso.split('-').map(Number);
+  return nam * 12 + thang - 1;
+};
+
+/**
+ * Khoảng tháng đã làm trọn [bắt đầu, kết thúc] (tính cả 2 đầu):
+ * - Đã nghỉ: làm từ đầu tháng bắt đầu tới hết tháng kết thúc
+ * - Đang làm: tháng hiện tại chưa trọn nên chỉ tính tới hết tháng trước
+ *   (03/2022 – nay, hôm nay 12/2026 => 4 năm 9 tháng)
+ */
+const khoangThang = (item: Pick<INoiLamViec, 'batDau' | 'ketThuc'>): [number, number] => [
+  chiSoThang(item.batDau),
+  item.ketThuc ? chiSoThang(item.ketThuc) : chiSoThang(thangHienTaiIso()) - 1,
+];
+
+/**
+ * Tổng số tháng của nhiều khoảng, khoảng chồng nhau (làm song song) chỉ tính 1 lần.
+ * Đã nghỉ tính cả tháng bắt đầu và tháng kết thúc: 03/2022 – 08/2022 = 6 tháng
+ */
+export const tongSoThang = (items: Pick<INoiLamViec, 'batDau' | 'ketThuc'>[]) => {
+  const khoang = items
+    .map(khoangThang)
+    .filter(([dau, cuoi]) => cuoi >= dau) // mới vào làm trong tháng này => chưa đủ 1 tháng
+    .sort((a, b) => a[0] - b[0]);
+  let tong = 0;
+  let hienTai: [number, number] | null = null;
+
+  khoang.forEach(([dau, cuoi]) => {
+    if (hienTai && dau <= hienTai[1] + 1) {
+      hienTai[1] = Math.max(hienTai[1], cuoi);
+      return;
+    }
+    if (hienTai) tong += hienTai[1] - hienTai[0] + 1;
+    hienTai = [dau, cuoi];
+  });
+  if (hienTai) tong += hienTai[1] - hienTai[0] + 1;
+
+  return tong;
+};
+
+/** 29 => "2 năm 5 tháng", 12 => "1 năm", 0 => "0 tháng" */
+export const formatSoThang = (soThang: number) => {
+  const nam = Math.floor(soThang / 12);
+  const thang = soThang % 12;
+  if (!nam) return `${thang} tháng`;
+  return thang ? `${nam} năm ${thang} tháng` : `${nam} năm`;
+};
+
+/** "03/2022 – 08/2024" hoặc "03/2022 – Hiện tại" */
+export const formatKhoangThoiGian = (item: Pick<INoiLamViec, 'batDau' | 'ketThuc'>) =>
+  `${isoSangThangHienThi(item.batDau)} – ${
+    item.ketThuc ? isoSangThangHienThi(item.ketThuc) : 'Hiện tại'
+  }`;
+
+/** Tên công ty để so sánh: bỏ khoảng trắng thừa, không phân biệt hoa thường */
+const chuanHoaTen = (ten: string) => ten.trim().replace(/\s+/g, ' ').toLocaleLowerCase('vi');
+
+/**
+ * Gộp các vị trí liền nhau cùng 1 công ty (danh sách đã sắp xếp mới nhất trước).
+ * Quay lại công ty cũ sau khi làm nơi khác => nhóm riêng, giữ đúng dòng thời gian
+ */
+export const nhomTheoCongTy = (list: INoiLamViec[]): INhomCongTy[] => {
+  const nhom: INoiLamViec[][] = [];
+  list.forEach((item) => {
+    const cuoi = nhom[nhom.length - 1];
+    if (cuoi && chuanHoaTen(cuoi[0].tenCongTy) === chuanHoaTen(item.tenCongTy)) {
+      cuoi.push(item);
+    } else {
+      nhom.push([item]);
+    }
+  });
+
+  return nhom.map((viTri) => ({
+    tenCongTy: viTri[0].tenCongTy,
+    viTri,
+    soThang: tongSoThang(viTri),
+    dangLam: viTri.some((item) => !item.ketThuc),
+  }));
+};
+
+/** Tổng thời gian đi làm, số công ty, nơi làm lâu nhất, nơi đang làm */
+export const tomTatCongViec = (list: INoiLamViec[]): ITomTatCongViec => {
+  const theoCongTy = new Map<string, INoiLamViec[]>();
+  list.forEach((item) => {
+    const key = chuanHoaTen(item.tenCongTy);
+    theoCongTy.set(key, [...(theoCongTy.get(key) ?? []), item]);
+  });
+
+  let lauNhat: ITomTatCongViec['lauNhat'] = null;
+  theoCongTy.forEach((items) => {
+    const soThang = tongSoThang(items);
+    if (!lauNhat || soThang > lauNhat.soThang) {
+      lauNhat = { tenCongTy: items[0].tenCongTy, soThang };
+    }
+  });
+
+  return {
+    tongSoThang: tongSoThang(list),
+    soCongTy: theoCongTy.size,
+    lauNhat,
+    hienTai: list.filter((item) => !item.ketThuc),
+  };
+};
