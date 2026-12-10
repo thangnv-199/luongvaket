@@ -20,7 +20,7 @@ import { useGetThongTinCaNhan } from './services';
  * @screen
  * @description Màn hình tài khoản (tab): thông tin cá nhân (SQLite), chọn giao diện sáng/tối, cài
  * đặt bảo mật (khoá app, che nội dung, hiện lương), cài đặt tính toán dùng chung, sao lưu, quản
- * lý dữ liệu, phiên bản app
+ * lý dữ liệu, trợ giúp, phiên bản app
  * @author thangnv
  * @createdAt 16/11/2026
  */
@@ -65,6 +65,13 @@ export default function Account() {
             icon="server-outline"
             label="Quản lý dữ liệu"
             onPress={() => navigation.navigate(SCREENS_NAME.DATA_MANAGEMENT)}
+          />
+
+          <Text className="font-medium text-muted-foreground">Hỗ trợ</Text>
+          <AccountMenuItem
+            icon="help-circle-outline"
+            label="Trợ giúp"
+            onPress={() => navigation.navigate(SCREENS_NAME.HELP_CENTER)}
           />
 
           <Text size="xs" className="mt-2 text-center text-muted-foreground">

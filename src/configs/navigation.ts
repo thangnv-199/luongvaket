@@ -42,6 +42,8 @@ export type RootStackParamList = {
   SalaryCalculator: { gross?: number } | undefined; //Tính lương Gross <=> Net (gross = điền sẵn)
   DependentList: undefined; //Người phụ thuộc (giảm trừ gia cảnh)
   DependentForm: { nguoiPhuThuocId?: number } | undefined; //Thêm (không có id) / sửa người phụ thuộc
+  HelpCenter: undefined; //Trợ giúp (câu hỏi thường gặp)
+  Changelog: undefined; //Có gì mới
 
   //Ví dụ - xoá khi đã có feature thật
   ExampleList: undefined; //Danh sách ví dụ

@@ -3,6 +3,8 @@ import { SCREENS_NAME } from 'src/constants';
 import BackupRestore from 'src/features/Account/screens/BackupRestore';
 import DataManagement from 'src/features/Account/screens/DataManagement';
 import PersonalInfo from 'src/features/Account/screens/PersonalInfo';
+import Changelog from 'src/features/Help/screens/Changelog';
+import HelpCenter from 'src/features/Help/screens/HelpCenter';
 
 /** Màn hình mở từ tab Tài khoản */
 export const ACCOUNT_SCREEN: RootScreenConfig[] = [
@@ -23,5 +25,17 @@ export const ACCOUNT_SCREEN: RootScreenConfig[] = [
     name: SCREENS_NAME.DATA_MANAGEMENT,
     component: DataManagement,
     options: () => ({ headerTitle: 'Quản lý dữ liệu' }),
+  },
+  {
+    //Trợ giúp (câu hỏi thường gặp)
+    name: SCREENS_NAME.HELP_CENTER,
+    component: HelpCenter,
+    options: () => ({ headerTitle: 'Trợ giúp' }),
+  },
+  {
+    //Có gì mới
+    name: SCREENS_NAME.CHANGELOG,
+    component: Changelog,
+    options: () => ({ headerTitle: 'Có gì mới' }),
   },
 ];

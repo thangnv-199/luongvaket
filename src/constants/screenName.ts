@@ -21,6 +21,8 @@ export const SALARY_CALCULATOR = 'SalaryCalculator'; //Tính lương Gross <=> N
 export const CAREER_MILESTONE_FORM = 'CareerMilestoneForm'; //Thêm/sửa mốc sự nghiệp tự thêm
 export const DEPENDENT_LIST = 'DependentList'; //Người phụ thuộc (giảm trừ gia cảnh)
 export const DEPENDENT_FORM = 'DependentForm'; //Thêm/sửa người phụ thuộc
+export const HELP_CENTER = 'HelpCenter'; //Trợ giúp (câu hỏi thường gặp)
+export const CHANGELOG = 'Changelog'; //Có gì mới
 
 //Ví dụ - xoá khi đã có feature thật
 export const EXAMPLE_LIST = 'ExampleList'; //Danh sách ví dụ

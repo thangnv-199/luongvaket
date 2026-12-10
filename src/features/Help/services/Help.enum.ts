@@ -1,0 +1,112 @@
+import { SCREENS_NAME } from 'src/constants';
+import type { INhomCauHoi, IPhienBan } from './Help.type';
+
+/**
+ * Câu hỏi thường gặp (màn Trợ giúp). Số liệu trong câu trả lời phải khớp hằng số tính toán
+ * (Tax.enum.ts, SocialInsurance.enum.ts): luật đổi thì sửa cả ở đây
+ */
+export const CAU_HOI_THUONG_GAP: INhomCauHoi[] = [
+  {
+    tieuDe: 'Lương & thuế',
+    dsCauHoi: [
+      {
+        id: 'luong-dong-bhxh',
+        cauHoi: 'Lương đóng BHXH khác lương gross thế nào?',
+        traLoi:
+          'Lương gross là tổng lương trên hợp đồng, trước khi trừ bảo hiểm và thuế. Lương đóng BHXH là mức công ty khai với cơ quan BHXH để tính tiền đóng, nhiều công ty khai thấp hơn gross. Đóng thấp thì lương thực nhận cao hơn một chút, nhưng lương hưu, trợ cấp thai sản, ốm đau, thất nghiệp đều tính trên mức đóng nên sẽ thấp hơn. Mức đóng tối đa là 20 lần lương cơ sở (BHXH, BHYT) và 20 lần lương tối thiểu vùng (BHTN).',
+        lienKet: { nhan: 'Thử ở máy tính lương', manHinh: SCREENS_NAME.SALARY_CALCULATOR },
+      },
+      {
+        id: 'chi-nhap-net',
+        cauHoi: 'Vì sao app chỉ cho nhập lương thực nhận?',
+        traLoi:
+          'Lương thực nhận là con số bạn chắc chắn biết (xem trên sao kê ngân hàng). Khi cần lương gross, ví dụ để kiểm tra mức đóng BHXH, app tính ngược từ lương thực nhận, mức đóng BHXH và số người phụ thuộc của từng tháng. Kết quả là ước tính, có thể lệch nếu có phụ cấp không chịu thuế hoặc khoản khấu trừ khác.',
+      },
+      {
+        id: 'nguoi-phu-thuoc',
+        cauHoi: 'Người phụ thuộc được giảm trừ thế nào?',
+        traLoi:
+          'Từ năm 2026, bản thân được giảm trừ 15,5 triệu đồng/tháng, mỗi người phụ thuộc 6,2 triệu đồng/tháng (trước đó là 11 triệu và 4,4 triệu). App lưu tháng bắt đầu và kết thúc giảm trừ của từng người, nên số người phụ thuộc được tính riêng cho từng tháng: con sinh tháng 6 chỉ được tính từ tháng 6.',
+        lienKet: { nhan: 'Mở danh sách người phụ thuộc', manHinh: SCREENS_NAME.DEPENDENT_LIST },
+      },
+      {
+        id: 'vung-luong',
+        cauHoi: 'Vùng lương tối thiểu dùng để làm gì?',
+        traLoi:
+          'Mỗi địa bàn thuộc 1 trong 4 vùng, mỗi vùng có mức lương tối thiểu riêng. App dùng vùng của nơi làm việc để kiểm tra mức đóng BHXH có thấp hơn lương tối thiểu không, tính mức trần đóng BHTN và trần trợ cấp thất nghiệp. Nơi làm việc chưa chọn vùng thì dùng vùng chung ở tab Tài khoản › Tính toán.',
+      },
+    ],
+  },
+  {
+    tieuDe: 'Bảo hiểm xã hội',
+    dsCauHoi: [
+      {
+        id: 'dong-thap',
+        cauHoi: 'Thế nào là đóng BHXH thấp?',
+        traLoi:
+          'Lương đóng BHXH không được thấp hơn lương tối thiểu vùng: app báo "cần xử lý" khi gặp trường hợp này. Ngoài ra, khi mức đóng dưới 70% lương gross ước tính (đã áp mức trần), app nhắc "nên kiểm tra" kèm số tiền bảo hiểm chênh lệch mỗi tháng. Vấn đề nào đã kiểm tra rồi thì có thể đánh dấu bỏ qua.',
+        lienKet: {
+          nhan: 'Mở kiểm tra quyền lợi BHXH',
+          manHinh: SCREENS_NAME.SOCIAL_INSURANCE,
+          params: { tab: 'kiemTra' },
+        },
+      },
+      {
+        id: 'luong-huu',
+        cauHoi: 'Ước tính lương hưu được tính thế nào?',
+        traLoi:
+          'Lương hưu = tỷ lệ hưởng × bình quân tiền lương đóng BHXH. Tỷ lệ hưởng là 45% khi đóng đủ 20 năm (nam) hoặc 15 năm (nữ), mỗi năm thêm được 2%, tối đa 75%; nam đóng từ 15 đến dưới 20 năm được 40% cho 15 năm, mỗi năm thêm 1%. Bình quân tính từ các mức đóng bạn đã nhập, nhân hệ số trượt giá từng năm. Đây chỉ là ước tính, số chính thức do cơ quan BHXH tính khi bạn nghỉ hưu.',
+        lienKet: { nhan: 'Mở ước tính lương hưu', manHinh: SCREENS_NAME.PENSION_ESTIMATE },
+      },
+    ],
+  },
+  {
+    tieuDe: 'Dữ liệu & bảo mật',
+    dsCauHoi: [
+      {
+        id: 'luu-o-dau',
+        cauHoi: 'Dữ liệu của tôi được lưu ở đâu?',
+        traLoi:
+          'Toàn bộ dữ liệu chỉ lưu trên điện thoại này, app không có máy chủ và không gửi dữ liệu đi đâu. Vì vậy gỡ app hoặc mất máy là mất dữ liệu: hãy sao lưu định kỳ và cất file ở nơi an toàn như Google Drive, iCloud Drive.',
+        lienKet: { nhan: 'Mở sao lưu & khôi phục', manHinh: SCREENS_NAME.BACKUP_RESTORE },
+      },
+      {
+        id: 'doi-may',
+        cauHoi: 'Đổi điện thoại thì chuyển dữ liệu thế nào?',
+        traLoi:
+          'Trên máy cũ, vào Sao lưu & khôi phục để tạo file sao lưu rồi lưu lên Google Drive, iCloud Drive hoặc gửi sang máy mới. Trên máy mới, cài app, vào cùng màn đó, chọn file để khôi phục. Cài đặt khoá vân tay không nằm trong file sao lưu, cần bật lại trên máy mới.',
+        lienKet: { nhan: 'Mở sao lưu & khôi phục', manHinh: SCREENS_NAME.BACKUP_RESTORE },
+      },
+      {
+        id: 'quen-mat-khau',
+        cauHoi: 'Quên mật khẩu file sao lưu thì sao?',
+        traLoi:
+          'File sao lưu có mật khẩu được mã hoá AES-256, không có cách nào mở lại khi quên mật khẩu. Nếu máy hiện tại vẫn còn dữ liệu, hãy tạo một bản sao lưu mới với mật khẩu bạn nhớ.',
+      },
+    ],
+  },
+];
+
+/**
+ * Lịch sử phiên bản (màn Có gì mới), mới nhất trước. Phát hành bản mới => thêm phần tử vào ĐẦU
+ * mảng, phienBan trùng VERSION_NAME
+ */
+export const LICH_SU_PHIEN_BAN: IPhienBan[] = [
+  {
+    phienBan: '1.0.0',
+    ngay: '2026-12-10',
+    moi: [
+      'Quản lý nơi làm việc: nhiều vị trí trong cùng công ty, lịch sử lương, thưởng và thu nhập khác',
+      'Timeline sự nghiệp tự tạo từ dữ liệu, thêm mốc riêng như chứng chỉ, khen thưởng, dự án',
+      'Thống kê thu nhập theo năm và theo công ty',
+      'Máy tính lương Gross ⇄ Net theo biểu thuế TNCN và mức giảm trừ mới nhất',
+      'Bảo hiểm xã hội: sổ BHXH, thẻ BHYT, quá trình và mức đóng theo thời gian',
+      'Kiểm tra quyền lợi BHXH: tháng đi làm chưa đóng, đóng dưới tối thiểu, đóng thấp so với lương',
+      'Ước tính lương hưu, trợ cấp thất nghiệp và BHXH một lần',
+      'Người phụ thuộc giảm trừ gia cảnh tính theo từng tháng',
+      'Khoá app bằng vân tay/mã PIN, che nội dung khi chuyển app',
+      'Sao lưu & khôi phục dữ liệu, có thể đặt mật khẩu cho file',
+      'Giao diện sáng/tối',
+    ],
+  },
+];
