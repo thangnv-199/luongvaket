@@ -134,6 +134,8 @@ const MIGRATIONS: string[][] = [
     )`,
     'CREATE INDEX idx_thu_nhap_khac_thang ON thu_nhap_khac (thang)',
   ],
+  // v8: Bỏ giới tính "Khác" (chỉ còn Nam/Nữ, dùng để tính tuổi nghỉ hưu): đã chọn Khác => chưa chọn
+  ["UPDATE thong_tin_ca_nhan SET gioiTinh = NULL WHERE gioiTinh = 'khac'"],
 ];
 
 /** Chạy các migration chưa chạy. Gọi 1 lần khi mở app (src/Main.tsx), trước khi render. */

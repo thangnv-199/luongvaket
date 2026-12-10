@@ -196,6 +196,9 @@ export default function PersonalInfo() {
                     );
                   })}
                 </HStack>
+                <Text size="xs" className="text-muted-foreground">
+                  Dùng để ước tính tuổi nghỉ hưu và lương hưu
+                </Text>
               </VStack>
             )}
           />
