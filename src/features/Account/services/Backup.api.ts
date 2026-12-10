@@ -23,7 +23,7 @@ import { docFileSaoLuu, giaiMaFileSaoLuu, taoFileSaoLuu, tenFileSaoLuu } from '.
 import type { IDongDuLieu, IFileSaoLuuDaDoc, INoiDungSaoLuu } from './Backup.type';
 
 /** Cài đặt (AsyncStorage) đưa vào file sao lưu. Không có: trạng thái khoá app, lần sao lưu */
-const KEY_CAI_DAT = [
+export const KEY_CAI_DAT = [
   ASYNC_STORAGE_KEYS.HIEN_LUONG_MAC_DINH,
   ASYNC_STORAGE_KEYS.VUNG_LUONG,
   ASYNC_STORAGE_KEYS.TANG_LUONG_GIA_DINH,
@@ -32,10 +32,10 @@ const KEY_CAI_DAT = [
 ];
 
 /** Bản dự phòng dữ liệu ngay trước lần khôi phục gần nhất (trong máy), để hoàn tác */
-const FILE_DU_PHONG = `${FS.DocumentDirectoryPath}/truoc_khi_khoi_phuc.mylife`;
+export const FILE_DU_PHONG = `${FS.DocumentDirectoryPath}/truoc_khi_khoi_phuc.mylife`;
 
 /** Các bảng dữ liệu của 1 DB (bỏ bảng hệ thống) */
-const dsBang = (target: DB) =>
+export const dsBang = (target: DB) =>
   target
     .executeSync(
       "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name != 'android_metadata' ORDER BY name"

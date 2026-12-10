@@ -2,8 +2,6 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import moment from 'moment';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Alert } from 'react-native';
-import RNRestart from 'react-native-restart';
 import Toast from 'react-native-toast-message';
 import FormInput from 'src/components/FormInput';
 import { Ionicon } from 'src/components/Icons';
@@ -26,6 +24,7 @@ import {
   xacThucNeuBatKhoa,
 } from '../../services';
 import { giaiMaFileSaoLuu, LoiSaoLuu } from '../../utils/backup';
+import { khoiDongLai, xacNhan } from '../../utils/dialog';
 
 interface IFormValues {
   matKhau: string;
@@ -34,20 +33,6 @@ interface IFormValues {
 const validationSchema: Yup.ObjectSchema<IFormValues> = Yup.object({
   matKhau: Yup.string().defined(),
 });
-
-const xacNhan = (tieuDe: string, noiDung: string, nhanNut: string) =>
-  new Promise<boolean>((resolve) =>
-    Alert.alert(tieuDe, noiDung, [
-      { text: 'Huỷ', style: 'cancel', onPress: () => resolve(false) },
-      { text: nhanNut, style: 'destructive', onPress: () => resolve(true) },
-    ])
-  );
-
-/** Báo xong rồi khởi động lại để mọi màn hình, cài đặt đọc lại dữ liệu mới */
-const khoiDongLai = (thongBao: string) =>
-  Alert.alert(thongBao, 'Ứng dụng sẽ khởi động lại để áp dụng dữ liệu.', [
-    { text: 'OK', onPress: () => RNRestart.restart() },
-  ]);
 
 /**
  * @component

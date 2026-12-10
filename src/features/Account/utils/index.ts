@@ -25,3 +25,16 @@ export const isoSangNgayHienThi = (iso?: string | null) =>
 /** DD/MM/YYYY (hiển thị) => ISO (lưu DB). Rỗng => null */
 export const ngayHienThiSangIso = (ngay: string) =>
   ngay ? moment(ngay, DATE_FORMAT, true).format(DATE_ISO_FORMAT) : null;
+
+/** Dung lượng (byte) => chuỗi dễ đọc: 0 B, 512 B, 12,3 KB, 1,5 MB (dấu phẩy thập phân) */
+export const formatDungLuong = (byte: number) => {
+  const donVi = ['B', 'KB', 'MB', 'GB'];
+  let giaTri = Math.max(0, byte);
+  let i = 0;
+  while (giaTri >= 1024 && i < donVi.length - 1) {
+    giaTri /= 1024;
+    i += 1;
+  }
+  const lamTron = i === 0 ? Math.round(giaTri) : Math.round(giaTri * 10) / 10;
+  return `${String(lamTron).replace('.', ',')} ${donVi[i]}`;
+};

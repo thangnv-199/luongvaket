@@ -6,6 +6,7 @@ export const NEWS = 'News'; //Tin tức & Sự kiện
 export const ACCOUNT = 'Account'; //Hồ sơ
 export const PERSONAL_INFO = 'PersonalInfo'; //Thông tin cá nhân
 export const BACKUP_RESTORE = 'BackupRestore'; //Sao lưu & khôi phục dữ liệu
+export const DATA_MANAGEMENT = 'DataManagement'; //Quản lý dữ liệu & thông tin app
 export const WORKPLACE_LIST = 'WorkplaceList'; //Nơi làm việc
 export const WORKPLACE_FORM = 'WorkplaceForm'; //Thêm/sửa nơi làm việc
 export const SALARY_FORM = 'SalaryForm'; //Thêm/sửa mức lương

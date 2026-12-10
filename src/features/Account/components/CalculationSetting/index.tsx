@@ -67,7 +67,7 @@ export default function CalculationSetting() {
         <VStack className="flex-1">
           <Text className="font-medium">Người phụ thuộc</Text>
           <Text size="sm" className="text-muted-foreground">
-            Giảm trừ gia cảnh (thuế TNCN)
+            Giảm trừ gia cảnh
           </Text>
         </VStack>
         <Pressable

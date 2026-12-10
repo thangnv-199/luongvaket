@@ -7,3 +7,6 @@ export * from './Backup.api';
 export * from './Backup.atom';
 export * from './Backup.enum';
 export * from './Backup.type';
+export * from './Data.api';
+export * from './Data.query';
+export * from './Data.type';
