@@ -4,7 +4,7 @@
 export const PRIMARY = '#F5B400';
 export const PRIMARY_FOREGROUND = '#141311'; // chữ/spinner trên nền PRIMARY (nút chính)
 export const SUCCESS = '#30D158';
-export const WARNING = '#FF9F0A';
+export const WARNING = '#FF7A45'; // = ORANGE: một màu cam cho mọi lưu ý, tách khỏi vàng chủ đạo và đỏ ERROR
 export const ERROR = '#FF453A';
 export const INFO = '#3AA0F0';
 
@@ -18,6 +18,7 @@ export const TEXT_TERNARY = '#8A847C';
 export const TEXT_PLACEHOLDER = '#EBEBF54D';
 export const TEXT_ERROR = '#FF453A';
 export const TEXT_DISABLED = '#65605A';
+export const TEXT_ON_STATUS = '#141311'; // chữ trên nền màu trạng thái: nền cam/đỏ tối sáng nên dùng chữ tối
 
 // Nhóm trung tính xám ấm (hợp màu chủ đạo vàng)
 export const GRAY_1 = '#EDEAE4'; // tiêu đề, chữ đậm

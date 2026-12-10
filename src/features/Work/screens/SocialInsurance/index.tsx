@@ -120,7 +120,7 @@ export default function SocialInsurance() {
                   <Text
                     size="xs"
                     className="min-w-5 rounded-full px-1.5 text-center font-semibold"
-                    style={{ backgroundColor: mauVanDe, color: theme.WHITE, overflow: 'hidden' }}
+                    style={{ backgroundColor: mauVanDe, color: theme.TEXT_ON_STATUS, overflow: 'hidden' }}
                   >
                     {soVanDe}
                   </Text>
