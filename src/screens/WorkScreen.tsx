@@ -3,6 +3,7 @@ import { SCREENS_NAME } from 'src/constants';
 import ToggleSalaryButton from 'src/features/Work/components/ToggleSalaryButton';
 import IncomeStatistics from 'src/features/Work/screens/IncomeStatistics';
 import OtherIncomeForm from 'src/features/Work/screens/OtherIncomeForm';
+import PensionEstimate from 'src/features/Work/screens/PensionEstimate';
 import SalaryForm from 'src/features/Work/screens/SalaryForm';
 import SocialInsurance from 'src/features/Work/screens/SocialInsurance';
 import SocialInsuranceLevelForm from 'src/features/Work/screens/SocialInsuranceLevelForm';
@@ -87,6 +88,15 @@ export const WORK_SCREEN: RootScreenConfig[] = [
     component: IncomeStatistics,
     options: () => ({
       headerTitle: 'Thống kê thu nhập',
+      headerRight: () => <ToggleSalaryButton />,
+    }),
+  },
+  {
+    //Ước tính lương hưu
+    name: SCREENS_NAME.PENSION_ESTIMATE,
+    component: PensionEstimate,
+    options: () => ({
+      headerTitle: 'Ước tính lương hưu',
       headerRight: () => <ToggleSalaryButton />,
     }),
   },

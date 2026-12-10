@@ -35,6 +35,7 @@ export type RootStackParamList = {
   //Thêm (không có thuNhapKhacId) / sửa thu nhập ngoài lương. Thêm: noiLamViecId => thưởng/khác của
   //vị trí đó, không có => thu nhập ngoài công ty; thang = gợi ý tháng nhận (YYYY-MM)
   OtherIncomeForm: { thuNhapKhacId?: number; noiLamViecId?: number; thang?: string } | undefined;
+  PensionEstimate: undefined; //Ước tính lương hưu
 
   //Ví dụ - xoá khi đã có feature thật
   ExampleList: undefined; //Danh sách ví dụ

@@ -4,6 +4,35 @@
  */
 export const SO_NAM_DONG_TOI_THIEU_HUU = 15;
 
+/**
+ * Tuổi nghỉ hưu (tháng) theo Bộ luật Lao động 2019 + Nghị định 135/2020, điều kiện lao động bình
+ * thường: tới 2020 nam 60, nữ 55; từ 2021 mỗi năm nam +3 tháng tới 62 tuổi (2028), nữ +4 tháng tới
+ * 60 tuổi (2035). Tuổi áp dụng theo năm người lao động đủ tuổi
+ */
+export const TUOI_NGHI_HUU = {
+  nam: { coSo: 60 * 12, tangMoiNam: 3, toiDa: 62 * 12 },
+  nu: { coSo: 55 * 12, tangMoiNam: 4, toiDa: 60 * 12 },
+  namBatDauTang: 2021,
+};
+
+/**
+ * Tỷ lệ hưởng lương hưu (Luật BHXH 2024 Điều 66): đủ số năm mốc => tỷ lệ mốc, mỗi năm thêm +2%,
+ * tối đa 75%. Nam đóng 15 tới dưới 20 năm: 15 năm = 40%, mỗi năm thêm +1%
+ */
+export const TY_LE_HUU = {
+  nu: { soNamMoc: 15, tyLeMoc: 45 },
+  nam: { soNamMoc: 20, tyLeMoc: 45 },
+  namDuoi20Nam: { soNamMoc: 15, tyLeMoc: 40, moiNam: 1 },
+  moiNam: 2,
+  toiDa: 75,
+};
+
+/** Đóng vượt số năm đạt tỷ lệ tối đa: mỗi năm vượt được trợ cấp 1 lần 0,5 tháng bình quân (Điều 68) */
+export const SO_THANG_TRO_CAP_MOI_NAM_VUOT = 0.5;
+
+/** Các mức giả định tăng lương đóng mỗi năm (%) để chọn ở màn ước tính lương hưu */
+export const DS_TANG_LUONG_GIA_DINH = [0, 3, 5, 7, 10];
+
 /** Thẻ BHYT còn <= số ngày này thì nhắc sắp hết hạn */
 export const SO_NGAY_NHAC_HET_HAN_BHYT = 30;
 

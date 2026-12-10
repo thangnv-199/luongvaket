@@ -14,6 +14,7 @@ export const SOCIAL_INSURANCE_PERIOD_FORM = 'SocialInsurancePeriodForm'; //Thêm
 export const SOCIAL_INSURANCE_LEVEL_FORM = 'SocialInsuranceLevelForm'; //Thêm/sửa mức lương đóng BHXH
 export const INCOME_STATISTICS = 'IncomeStatistics'; //Thống kê thu nhập
 export const OTHER_INCOME_FORM = 'OtherIncomeForm'; //Thêm/sửa thu nhập ngoài lương
+export const PENSION_ESTIMATE = 'PensionEstimate'; //Ước tính lương hưu
 
 //Ví dụ - xoá khi đã có feature thật
 export const EXAMPLE_LIST = 'ExampleList'; //Danh sách ví dụ

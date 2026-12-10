@@ -320,7 +320,7 @@ export const lamTronNamDong = (soThang: number) => {
  * Chỉ số tháng => mức lương đóng của tháng (null = đã đóng nhưng chưa nhập mức). Mỗi tháng dương
  * lịch 1 lần (đóng 2 nơi => mức cao hơn), đang đóng => tới hết tháng trước
  */
-const luongTheoThangDong = (dsQuaTrinh: IQuaTrinhDongBhxh[], dsMucDong: IMucDongBhxh[]) => {
+export const luongTheoThangDong = (dsQuaTrinh: IQuaTrinhDongBhxh[], dsMucDong: IMucDongBhxh[]) => {
   const mucDongTheoQuaTrinh = nhomMucDongTheoQuaTrinh(dsMucDong);
   const luongTheoThang = new Map<number, number | null>();
 

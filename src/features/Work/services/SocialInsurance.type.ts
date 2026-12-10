@@ -122,3 +122,37 @@ export interface ITroCapThatNghiep {
   dangDong: boolean;
   soThangDaNghi: number | null;
 }
+
+/** Thời điểm nghỉ hưu theo tuổi */
+export interface IThoiDiemNghiHuu {
+  thangDuTuoi: string; // YYYY-MM, tháng đủ tuổi nghỉ hưu (nghỉ cuối tháng này)
+  thangHuong: string; // YYYY-MM, tháng bắt đầu hưởng lương hưu (tháng sau)
+  tuoiThang: number; // tuổi nghỉ hưu tính bằng tháng (vd. 62 tuổi = 744)
+  soThangConLai: number; // từ tháng hiện tại tới tháng đủ tuổi, đã đủ tuổi => 0
+  daDuTuoi: boolean;
+}
+
+/** 1 kịch bản ước tính lương hưu */
+export interface IKichBanLuongHuu {
+  soThangDong: number; // tổng tháng đóng khi nghỉ hưu
+  soNamTinh: number; // đã làm tròn tháng lẻ (1–6 => 0,5 năm; 7–11 => 1 năm)
+  duDieuKien: boolean; // đủ 15 năm
+  soThangConThieu: number; // tới mốc 15 năm
+  tyLe: number | null; // % hưởng, chưa đủ điều kiện => null
+  mucBinhQuan: number; // bình quân tiền lương tháng đóng (đã điều chỉnh trượt giá)
+  luongHuu: number | null; // VNĐ/tháng, chưa đủ điều kiện => null
+  theoMucThamChieu: boolean; // tính ra thấp hơn mức tham chiếu => nâng lên bằng mức tham chiếu
+  soNamVuot: number; // số năm đóng vượt mức đạt 75%
+  troCapMotLan: number; // trợ cấp 1 lần khi nghỉ hưu cho số năm vượt
+}
+
+/** Ước tính lương hưu: 2 kịch bản đóng tiếp tới khi nghỉ hưu / dừng đóng từ bây giờ */
+export interface IUocTinhLuongHuu {
+  nghiHuu: IThoiDiemNghiHuu;
+  dungDong: IKichBanLuongHuu;
+  dongTiep: IKichBanLuongHuu | null; // đã đủ tuổi / chưa có mức đóng nào => null
+  mucDongGanNhat: number | null; // mức lương đóng gần nhất, dùng cho kịch bản đóng tiếp
+  thangDatToiDa: string | null; // YYYY-MM đạt tỷ lệ 75% nếu đóng tiếp; đã đạt / không kịp => null
+  daDatToiDa: boolean; // hiện tại đã đủ số năm đạt 75%
+  soThangThieuLuong: number; // tháng đã đóng nhưng chưa nhập mức đóng => không vào bình quân
+}

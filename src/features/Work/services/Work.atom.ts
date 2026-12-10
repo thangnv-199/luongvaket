@@ -62,3 +62,24 @@ export const vungLuongAtom = atom(
   }
 );
 vungLuongAtom.debugLabel = 'vungLuongAtom';
+
+const tangLuongGiaDinhBaseAtom = atom(0);
+tangLuongGiaDinhBaseAtom.onMount = (set) => {
+  asyncStorage
+    .get<number>(ASYNC_STORAGE_KEYS.TANG_LUONG_GIA_DINH)
+    .then((value) => value !== undefined && set(value));
+};
+
+/**
+ * @atom
+ * @description Giả định tăng lương đóng BHXH mỗi năm (%) khi ước tính lương hưu (kịch bản đóng
+ * tiếp). Mặc định 0%, lưu AsyncStorage
+ */
+export const tangLuongGiaDinhAtom = atom(
+  (get) => get(tangLuongGiaDinhBaseAtom),
+  (_get, set, value: number) => {
+    set(tangLuongGiaDinhBaseAtom, value);
+    asyncStorage.set(ASYNC_STORAGE_KEYS.TANG_LUONG_GIA_DINH, value);
+  }
+);
+tangLuongGiaDinhAtom.debugLabel = 'tangLuongGiaDinhAtom';

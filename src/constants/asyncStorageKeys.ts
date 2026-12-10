@@ -7,3 +7,5 @@ export const THEME_MODE = 'myappmylife_theme_mode';
 export const HIEN_LUONG_MAC_DINH = 'myappmylife_hien_luong_mac_dinh';
 // Vùng lương tối thiểu (1–4) để tính trần trợ cấp thất nghiệp (màn Bảo hiểm xã hội)
 export const VUNG_LUONG = 'myappmylife_vung_luong';
+// Giả định tăng lương đóng BHXH mỗi năm (%) khi ước tính lương hưu
+export const TANG_LUONG_GIA_DINH = 'myappmylife_tang_luong_gia_dinh';
