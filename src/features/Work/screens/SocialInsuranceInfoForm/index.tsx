@@ -37,10 +37,7 @@ interface IFormValues {
 const DEFAULT_VALUES: IFormValues = { maSoBhxh: '', noiKcbBanDau: '', hanTheBhyt: '', ghiChu: '' };
 
 const validationSchema: Yup.ObjectSchema<IFormValues> = Yup.object({
-  maSoBhxh: Yup.string()
-    .defined()
-    .test('ma-so', 'Mã số BHXH gồm 10 chữ số', (v) => !v || /^\d{10}$/.test(v))
-    .required('Vui lòng nhập Mã số BHXH'),
+  maSoBhxh: Yup.string().defined().required('Vui lòng nhập Mã số BHXH'),
   noiKcbBanDau: Yup.string().defined(),
   hanTheBhyt: Yup.string()
     .defined()
