@@ -13,25 +13,35 @@ import { hienLuongAtom, LOAI_THU_NHAP_KHAC_LABEL, useGetDanhSachThuNhapKhac } fr
 import { formatLuong, isoSangThangHienThi } from '../../utils';
 
 interface IBonusSectionProps {
-  noiLamViecId: number;
+  /** null = nơi làm việc chưa lưu (form thêm mới): bấm thêm => gọi luuTruoc lấy id trước */
+  noiLamViecId: number | null;
+  /** Lưu nơi làm việc trước khi thêm, trả về id (null = form chưa hợp lệ / lỗi) */
+  luuTruoc?: () => Promise<number | null>;
 }
 
 /**
  * @component
- * @description Mục "Thưởng / Khác" trong form sửa nơi làm việc (dưới mục Lương): thưởng, lương
+ * @description Mục "Thưởng / Khác" trong form nơi làm việc (dưới mục Lương): thưởng, lương
  * tháng 13, phụ cấp... của vị trí này (mới nhất trước). Bấm 1 dòng để sửa, nút thêm để thêm khoản
  * mới. Tính vào thống kê thu nhập
  */
-export default function BonusSection({ noiLamViecId }: IBonusSectionProps) {
+export default function BonusSection({ noiLamViecId, luuTruoc }: IBonusSectionProps) {
   const theme = useAppTheme();
   const navigation = useAppNavigation();
   const hienLuong = useAtomValue(hienLuongAtom);
   const { data: dsKhac } = useGetDanhSachThuNhapKhac();
 
   const dsViTri = useMemo(
-    () => dsKhac?.filter((item) => item.noiLamViecId === noiLamViecId) ?? [],
+    // Chưa lưu => chưa có khoản nào (không lọc theo null: null = thu nhập ngoài công ty)
+    () =>
+      (noiLamViecId ? dsKhac?.filter((item) => item.noiLamViecId === noiLamViecId) : null) ?? [],
     [dsKhac, noiLamViecId]
   );
+
+  const themKhoan = async () => {
+    const id = noiLamViecId ?? (await luuTruoc?.());
+    if (id) navigation.navigate(SCREENS_NAME.OTHER_INCOME_FORM, { noiLamViecId: id });
+  };
 
   return (
     <VStack space="sm">
@@ -76,7 +86,7 @@ export default function BonusSection({ noiLamViecId }: IBonusSectionProps) {
 
         <Pressable
           accessibilityRole="button"
-          onPress={() => navigation.navigate(SCREENS_NAME.OTHER_INCOME_FORM, { noiLamViecId })}
+          onPress={themKhoan}
           className="flex-row items-center gap-2 py-3 active:opacity-60"
         >
           <Ionicon name="add-circle-outline" size={20} color={theme.PRIMARY} />

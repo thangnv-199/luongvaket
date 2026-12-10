@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useAtomValue } from 'jotai';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Control, Controller, useForm, useWatch } from 'react-hook-form';
 import { Alert, KeyboardAvoidingView, Platform, ScrollView, Switch } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -164,7 +164,11 @@ export default function WorkplaceForm() {
 
   const { data: noiLamViec, isLoading } = useGetNoiLamViec({ params: noiLamViecId });
   const vungChung = useAtomValue(vungLuongAtom);
-  const { mutate: luuNoiLamViec, isPending: isSaving } = useLuuNoiLamViec();
+  const {
+    mutate: luuNoiLamViec,
+    mutateAsync: luuNoiLamViecAsync,
+    isPending: isSaving,
+  } = useLuuNoiLamViec();
   const { mutate: xoaNoiLamViec, isPending: isDeleting } = useXoaNoiLamViec();
 
   const { control, handleSubmit, reset, setValue, clearErrors, trigger, formState } =
@@ -205,28 +209,58 @@ export default function WorkplaceForm() {
     if (loiKetThuc) trigger('ketThuc');
   }, [batDau]);
 
-  const onSubmit = handleSubmit((values) => {
-    luuNoiLamViec(
-      {
-        id: noiLamViecId,
-        tenCongTy: values.tenCongTy.trim(),
-        chucDanh: values.chucDanh.trim(),
-        hinhThuc: values.hinhThuc || null,
-        diaDiem: rongThanhNull(values.diaDiem),
-        vungLuong: values.vungLuong,
-        batDau: thangHienThiSangIso(values.batDau)!,
-        ketThuc: values.dangLam ? null : thangHienThiSangIso(values.ketThuc),
-        moTa: rongThanhNull(values.moTa),
-        ghiChu: rongThanhNull(values.ghiChu),
-      },
-      {
-        onSuccess: () => {
-          Toast.show({ type: 'success', text1: 'Đã lưu nơi làm việc' });
-          navigation.goBack();
-        },
-      }
-    );
+  const taoPayload = (values: IFormValues) => ({
+    id: noiLamViecId,
+    tenCongTy: values.tenCongTy.trim(),
+    chucDanh: values.chucDanh.trim(),
+    hinhThuc: values.hinhThuc || null,
+    diaDiem: rongThanhNull(values.diaDiem),
+    vungLuong: values.vungLuong,
+    batDau: thangHienThiSangIso(values.batDau)!,
+    ketThuc: values.dangLam ? null : thangHienThiSangIso(values.ketThuc),
+    moTa: rongThanhNull(values.moTa),
+    ghiChu: rongThanhNull(values.ghiChu),
   });
+
+  const onSubmit = handleSubmit((values) => {
+    luuNoiLamViec(taoPayload(values), {
+      onSuccess: () => {
+        Toast.show({ type: 'success', text1: 'Đã lưu nơi làm việc' });
+        navigation.goBack();
+      },
+    });
+  });
+
+  /**
+   * Thêm mới mà bấm thêm lương/thưởng: lưu nơi làm việc trước để có id, chuyển màn này sang chế
+   * độ sửa (quay lại vẫn ở đây, thấy lương/thưởng vừa thêm). Form chưa hợp lệ / lỗi => null
+   */
+  const dangLuuTruoc = useRef(false);
+  const luuTruoc = async () => {
+    // Bấm thêm liên tiếp khi đang lưu => bỏ qua (tránh tạo 2 nơi làm việc)
+    if (dangLuuTruoc.current) return null;
+    dangLuuTruoc.current = true;
+    let id: number | null = null;
+    await handleSubmit(
+      async (values) => {
+        id = await luuNoiLamViecAsync(taoPayload(values)).catch(() => null);
+      },
+      () => {
+        Toast.show({
+          type: 'error',
+          text1: 'Chưa lưu được nơi làm việc',
+          text2: 'Nhập đủ thông tin bắt buộc trước khi thêm lương, thưởng',
+        });
+      }
+    )().finally(() => {
+      dangLuuTruoc.current = false;
+    });
+    if (id) {
+      Toast.show({ type: 'success', text1: 'Đã lưu nơi làm việc' });
+      navigation.setParams({ noiLamViecId: id });
+    }
+    return id;
+  };
 
   const handleDelete = () => {
     if (!noiLamViec) return;
@@ -426,13 +460,17 @@ export default function WorkplaceForm() {
             </VStack>
           </HStack>
 
-          {/* Lương, thưởng lưu riêng (màn SalaryForm, OtherIncomeForm), chỉ có khi vị trí đã được lưu */}
-          {!!noiLamViec && (
-            <VStack className="mt-2 gap-6">
-              <SalarySection noiLamViecId={noiLamViec.id} />
-              <BonusSection noiLamViecId={noiLamViec.id} />
-            </VStack>
-          )}
+          {/* Lương, thưởng lưu riêng (màn SalaryForm, OtherIncomeForm) theo id vị trí: thêm mới thì
+              bấm thêm sẽ lưu nơi làm việc trước */}
+          <VStack className="mt-2 gap-6">
+            {!noiLamViec && (
+              <Text size="sm" className="-mb-3 text-muted-foreground">
+                Bấm thêm lương / thưởng sẽ lưu nơi làm việc trước
+              </Text>
+            )}
+            <SalarySection noiLamViecId={noiLamViec?.id ?? null} luuTruoc={luuTruoc} />
+            <BonusSection noiLamViecId={noiLamViec?.id ?? null} luuTruoc={luuTruoc} />
+          </VStack>
 
           <Text className="mt-2 font-semibold text-muted-foreground">Thêm</Text>
           <FormTextarea

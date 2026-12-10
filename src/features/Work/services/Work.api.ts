@@ -26,8 +26,8 @@ export const getNoiLamViec = async (id: number): Promise<INoiLamViec | null> => 
   return rows[0] ?? null;
 };
 
-//Thêm (không có id) hoặc sửa (có id)
-export const luuNoiLamViec = async ({ id, ...payload }: ILuuNoiLamViecPayload): Promise<void> => {
+//Thêm (không có id) hoặc sửa (có id) nơi làm việc, trả về id
+export const luuNoiLamViec = async ({ id, ...payload }: ILuuNoiLamViecPayload): Promise<number> => {
   const values = [
     payload.tenCongTy,
     payload.chucDanh,
@@ -48,15 +48,16 @@ export const luuNoiLamViec = async ({ id, ...payload }: ILuuNoiLamViecPayload): 
        WHERE id = ?`,
       [...values, id]
     );
-    return;
+    return id;
   }
 
-  await db.execute(
+  const result = await db.execute(
     `INSERT INTO noi_lam_viec
        (tenCongTy, chucDanh, hinhThuc, diaDiem, vungLuong, batDau, ketThuc, moTa, ghiChu)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     values
   );
+  return result.insertId!;
 };
 
 //Xoá nơi làm việc (kèm các mức lương, thưởng/khác của vị trí đó, bỏ liên kết ở quá trình đóng

@@ -269,7 +269,6 @@ export default function DependentForm() {
             label="Mã số thuế"
             placeholder="10 hoặc 12 chữ số"
             keyboardType="number-pad"
-            maxLength={12}
             formatValue={chiGiuSo}
             helperText="Người có CCCD dùng số CCCD làm mã số thuế"
           />

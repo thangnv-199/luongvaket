@@ -112,9 +112,8 @@ export default function SocialInsuranceInfoForm() {
             control={control}
             name="maSoBhxh"
             label="Mã số BHXH"
-            placeholder="10 chữ số (trên sổ hoặc VssID)"
+            placeholder="(trên sổ hoặc VssID)"
             keyboardType="number-pad"
-            maxLength={10}
             formatValue={(text) => text.replace(/\D/g, '')}
           />
           <FormInput

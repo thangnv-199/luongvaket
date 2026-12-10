@@ -20,25 +20,34 @@ import {
 import ToggleSalaryButton from '../ToggleSalaryButton';
 
 interface ISalarySectionProps {
-  noiLamViecId: number;
+  /** null = nơi làm việc chưa lưu (form thêm mới): bấm thêm => gọi luuTruoc lấy id trước */
+  noiLamViecId: number | null;
+  /** Lưu nơi làm việc trước khi thêm, trả về id (null = form chưa hợp lệ / lỗi) */
+  luuTruoc?: () => Promise<number | null>;
 }
 
 /**
  * @component
- * @description Mục "Lương" trong form sửa nơi làm việc: lịch sử mức lương (mới nhất trước) +
+ * @description Mục "Lương" trong form nơi làm việc: lịch sử mức lương (mới nhất trước) +
  * % thay đổi so với mức trước cùng loại. Bấm 1 dòng để sửa, nút thêm để thêm mức mới
  */
-export default function SalarySection({ noiLamViecId }: ISalarySectionProps) {
+export default function SalarySection({ noiLamViecId, luuTruoc }: ISalarySectionProps) {
   const theme = useAppTheme();
   const navigation = useAppNavigation();
   const hienLuong = useAtomValue(hienLuongAtom);
   const { data: dsLuong } = useGetDanhSachMucLuong();
 
   const dsLuongViTri = useMemo(
-    () => dsLuong?.filter((item) => item.noiLamViecId === noiLamViecId) ?? [],
+    () =>
+      (noiLamViecId ? dsLuong?.filter((item) => item.noiLamViecId === noiLamViecId) : null) ?? [],
     [dsLuong, noiLamViecId]
   );
   const phanTram = useMemo(() => phanTramSoVoiMucTruoc(dsLuongViTri), [dsLuongViTri]);
+
+  const themMucLuong = async () => {
+    const id = noiLamViecId ?? (await luuTruoc?.());
+    if (id) navigation.navigate(SCREENS_NAME.SALARY_FORM, { noiLamViecId: id });
+  };
 
   return (
     <VStack space="sm">
@@ -57,7 +66,7 @@ export default function SalarySection({ noiLamViecId }: ISalarySectionProps) {
                 accessibilityLabel={`Sửa mức lương từ ${isoSangThangHienThi(item.tuThang)}`}
                 onPress={() =>
                   navigation.navigate(SCREENS_NAME.SALARY_FORM, {
-                    noiLamViecId,
+                    noiLamViecId: item.noiLamViecId,
                     mucLuongId: item.id,
                   })
                 }
@@ -96,7 +105,7 @@ export default function SalarySection({ noiLamViecId }: ISalarySectionProps) {
 
         <Pressable
           accessibilityRole="button"
-          onPress={() => navigation.navigate(SCREENS_NAME.SALARY_FORM, { noiLamViecId })}
+          onPress={themMucLuong}
           className="flex-row items-center gap-2 py-3 active:opacity-60"
         >
           <Box>

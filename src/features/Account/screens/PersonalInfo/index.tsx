@@ -248,7 +248,6 @@ export default function PersonalInfo() {
             label="Số CCCD"
             placeholder="12 chữ số"
             keyboardType="number-pad"
-            maxLength={12}
             formatValue={chiGiuSo}
           />
           <FormInput
@@ -257,7 +256,6 @@ export default function PersonalInfo() {
             label="Mã số thuế cá nhân"
             placeholder="10 hoặc 12 chữ số"
             keyboardType="number-pad"
-            maxLength={12}
             formatValue={chiGiuSo}
             helperText="Từ 01/07/2025 số CCCD được dùng làm mã số thuế"
           />
