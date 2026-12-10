@@ -1,5 +1,4 @@
 import { useAtomValue, useSetAtom } from 'jotai';
-import moment from 'moment';
 import { useState } from 'react';
 import { Ionicon, IoniconProps } from 'src/components/Icons';
 import { Button, ButtonText } from 'src/components/ui/button';
@@ -9,7 +8,7 @@ import { Text } from 'src/components/ui/text';
 import { VStack } from 'src/components/ui/vstack';
 import { useAppNavigation } from 'src/configs/navigation';
 import { useAppTheme } from 'src/configs/theme';
-import { DATE_FORMAT, DATE_ISO_FORMAT, SCREENS_NAME } from 'src/constants';
+import { SCREENS_NAME } from 'src/constants';
 import {
   ELOAI_VAN_DE_BHXH,
   EMUC_DO_VAN_DE,
@@ -20,7 +19,6 @@ import {
   vanDeDaBoQuaAtom,
 } from '../../services';
 import { formatLuong, formatSoThang, isoSangThangHienThi } from '../../utils';
-import { moTaTrangThaiTheBhyt } from '../../utils/socialInsurance';
 import { InfoBullet } from '../InfoModal';
 
 type IAppNavigation = ReturnType<typeof useAppNavigation>;
@@ -53,10 +51,6 @@ const noiDungVanDe = (
     onPress: () =>
       navigation.navigate(SCREENS_NAME.SOCIAL_INSURANCE_PERIOD_FORM, { quaTrinhDongId }),
   });
-  const suaThongTin = {
-    nhan: 'Sửa thông tin sổ / thẻ',
-    onPress: () => navigation.navigate(SCREENS_NAME.SOCIAL_INSURANCE_INFO_FORM),
-  };
 
   switch (vanDe.loai) {
     case ELOAI_VAN_DE_BHXH.KHONG_DONG:
@@ -161,28 +155,9 @@ const noiDungVanDe = (
         moTa: `${vanDe.soThang} tháng đã đóng nhưng chưa có mức đóng nên chưa kiểm tra được mức đóng các tháng này.`,
         nenLam: ['Xem mức lương đóng từng giai đoạn trên VssID rồi nhập vào quá trình đóng'],
         hanhDong: {
-          nhan: 'Đi tới Bảo hiểm xã hội',
-          onPress: () => navigation.navigate(SCREENS_NAME.SOCIAL_INSURANCE),
+          nhan: 'Xem quá trình đóng',
+          onPress: () => navigation.navigate(SCREENS_NAME.SOCIAL_INSURANCE, { tab: 'tongQuan' }),
         },
-      };
-    case ELOAI_VAN_DE_BHXH.CHUA_CO_MA_SO:
-      return {
-        tieuDe: 'Chưa nhập mã số BHXH',
-        moTa: 'Mã số BHXH dùng để tra cứu quá trình đóng trên VssID hoặc Cổng dịch vụ công khi cần đối chiếu.',
-        nenLam: ['Mã số in trên sổ BHXH / thẻ BHYT, hoặc xem trong ứng dụng VssID'],
-        hanhDong: suaThongTin,
-      };
-    case ELOAI_VAN_DE_BHXH.THE_BHYT:
-      return {
-        tieuDe: vanDe.hetHan ? 'Thẻ BHYT đã hết hạn' : 'Thẻ BHYT sắp hết hạn',
-        moTa: `Hạn thẻ ${moment(vanDe.hanThe, DATE_ISO_FORMAT).format(
-          DATE_FORMAT
-        )} · ${moTaTrangThaiTheBhyt(vanDe)}.`,
-        nenLam: [
-          'Đang đi làm: thẻ do công ty gia hạn, kiểm tra thẻ mới trên VssID',
-          'Đã nghỉ việc: tham gia BHYT hộ gia đình hoặc theo diện khác để không gián đoạn quyền lợi',
-        ],
-        hanhDong: { ...suaThongTin, nhan: 'Cập nhật hạn thẻ' },
       };
   }
 };

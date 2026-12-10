@@ -3,7 +3,6 @@ import SafeAreaViewCustom from 'src/components/SafeAreaViewCustom';
 import { Heading } from 'src/components/ui/heading';
 import { VStack } from 'src/components/ui/vstack';
 import IncomeCard from './components/IncomeCard';
-import InsuranceCheckCard from './components/InsuranceCheckCard';
 import PensionCard from './components/PensionCard';
 import SalaryCalculatorCard from './components/SalaryCalculatorCard';
 import SocialInsuranceCard from './components/SocialInsuranceCard';
@@ -28,7 +27,6 @@ export default function Work() {
           <WorkplaceCard />
           <IncomeCard />
           <SocialInsuranceCard />
-          <InsuranceCheckCard />
           <PensionCard />
           <SalaryCalculatorCard />
         </VStack>

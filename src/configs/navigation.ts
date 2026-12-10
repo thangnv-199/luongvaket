@@ -26,7 +26,7 @@ export type RootStackParamList = {
   WorkplaceList: undefined; //Nơi làm việc
   WorkplaceForm: { noiLamViecId?: number } | undefined; //Thêm (không có id) / sửa nơi làm việc
   SalaryForm: { noiLamViecId: number; mucLuongId?: number }; //Thêm (không có mucLuongId) / sửa mức lương
-  SocialInsurance: undefined; //Bảo hiểm xã hội
+  SocialInsurance: { tab?: 'tongQuan' | 'kiemTra' } | undefined; //Bảo hiểm xã hội, tab mở sẵn (mặc định Tổng quan)
   SocialInsuranceInfoForm: undefined; //Sửa thông tin sổ BHXH / thẻ BHYT
   //Thêm (không có quaTrinhDongId, goiY = điền sẵn từ nơi làm việc) / sửa quá trình đóng BHXH
   SocialInsurancePeriodForm: { quaTrinhDongId?: number; goiY?: IGoiYQuaTrinhDong } | undefined;
@@ -36,7 +36,6 @@ export type RootStackParamList = {
   //vị trí đó, không có => thu nhập ngoài công ty; thang = gợi ý tháng nhận (YYYY-MM)
   OtherIncomeForm: { thuNhapKhacId?: number; noiLamViecId?: number; thang?: string } | undefined;
   PensionEstimate: undefined; //Ước tính lương hưu
-  InsuranceCheck: undefined; //Kiểm tra quyền lợi BHXH
   CareerMilestoneForm: { mocId?: number } | undefined; //Thêm (không có id) / sửa mốc sự nghiệp tự thêm
   SalaryCalculator: { gross?: number } | undefined; //Tính lương Gross <=> Net (gross = điền sẵn)
 

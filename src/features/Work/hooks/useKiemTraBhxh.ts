@@ -2,12 +2,12 @@ import { useAtomValue } from 'jotai';
 import { useMemo } from 'react';
 import { useGetThongTinCaNhan } from 'src/features/Account/services';
 import {
+  EMUC_DO_VAN_DE,
   soNguoiPhuThuocAtom,
   useGetDanhSachMucDong,
   useGetDanhSachMucLuong,
   useGetDanhSachNoiLamViec,
   useGetDanhSachQuaTrinhDong,
-  useGetThongTinBhxh,
   vanDeDaBoQuaAtom,
   vungLuongAtom,
 } from '../services';
@@ -15,16 +15,15 @@ import { kiemTraQuyenLoiBhxh } from '../utils/insuranceCheck';
 
 /**
  * @hook
- * @description Kiểm tra quyền lợi BHXH từ nơi làm việc + mức lương, quá trình + mức đóng, thông
- * tin sổ/thẻ, ngày sinh + giới tính (để ước tính ảnh hưởng lương hưu). Tách vấn đề đang mở /
- * đã bỏ qua theo vanDeDaBoQuaAtom. Dùng chung cho card và màn kiểm tra
+ * @description Kiểm tra quyền lợi BHXH từ nơi làm việc + mức lương, quá trình + mức đóng, ngày
+ * sinh + giới tính (để ước tính ảnh hưởng lương hưu). Tách vấn đề đang mở / đã bỏ qua theo
+ * vanDeDaBoQuaAtom, đếm số vấn đề cần xử lý / nên kiểm tra (không tính đã bỏ qua). Dùng chung cho card BHXH và tab Kiểm tra
  */
 const useKiemTraBhxh = () => {
   const { data: dsNoiLamViec, isLoading: isLoadingNoiLamViec } = useGetDanhSachNoiLamViec();
   const { data: dsLuong, isLoading: isLoadingLuong } = useGetDanhSachMucLuong();
   const { data: dsQuaTrinh, isLoading: isLoadingQuaTrinh } = useGetDanhSachQuaTrinhDong();
   const { data: dsMucDong, isLoading: isLoadingMucDong } = useGetDanhSachMucDong();
-  const { data: thongTinBhxh, isLoading: isLoadingBhxh } = useGetThongTinBhxh();
   const { data: thongTinCaNhan, isLoading: isLoadingCaNhan } = useGetThongTinCaNhan();
   const vungChung = useAtomValue(vungLuongAtom);
   const soNguoiPhuThuoc = useAtomValue(soNguoiPhuThuocAtom);
@@ -40,23 +39,12 @@ const useKiemTraBhxh = () => {
         dsLuong: dsLuong ?? [],
         dsQuaTrinh: dsQuaTrinh ?? [],
         dsMucDong: dsMucDong ?? [],
-        thongTinBhxh,
         vungChung,
         soNguoiPhuThuoc,
         ngaySinh,
         gioiTinh,
       }),
-    [
-      dsNoiLamViec,
-      dsLuong,
-      dsQuaTrinh,
-      dsMucDong,
-      thongTinBhxh,
-      vungChung,
-      soNguoiPhuThuoc,
-      ngaySinh,
-      gioiTinh,
-    ]
+    [dsNoiLamViec, dsLuong, dsQuaTrinh, dsMucDong, vungChung, soNguoiPhuThuoc, ngaySinh, gioiTinh]
   );
 
   const { dsMo, dsBoQua } = useMemo(() => {
@@ -72,13 +60,14 @@ const useKiemTraBhxh = () => {
     luongHuu: ketQua.luongHuu,
     dsMo,
     dsBoQua,
+    soCanXuLy: dsMo.filter((item) => item.mucDo === EMUC_DO_VAN_DE.CAN_XU_LY).length,
+    soNenKiemTra: dsMo.filter((item) => item.mucDo === EMUC_DO_VAN_DE.NEN_KIEM_TRA).length,
     chuaCoNoiLamViec: !dsNoiLamViec?.length,
     isLoading:
       isLoadingNoiLamViec ||
       isLoadingLuong ||
       isLoadingQuaTrinh ||
       isLoadingMucDong ||
-      isLoadingBhxh ||
       isLoadingCaNhan,
   };
 };

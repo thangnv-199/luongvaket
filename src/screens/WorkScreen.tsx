@@ -1,7 +1,6 @@
 import { RootScreenConfig, ScreenOptions } from 'src/configs/navigation';
 import { SCREENS_NAME } from 'src/constants';
 import ToggleSalaryButton from 'src/features/Work/components/ToggleSalaryButton';
-import InsuranceCheck from 'src/features/Work/screens/InsuranceCheck';
 import CareerMilestoneForm from 'src/features/Work/screens/CareerMilestoneForm';
 import IncomeStatistics from 'src/features/Work/screens/IncomeStatistics';
 import OtherIncomeForm from 'src/features/Work/screens/OtherIncomeForm';
@@ -116,15 +115,6 @@ export const WORK_SCREEN: RootScreenConfig[] = [
     options: ({ route }: ScreenOptions) => ({
       presentation: 'modal',
       headerTitle: (route.params as { mocId?: number } | undefined)?.mocId ? 'Sửa mốc' : 'Thêm mốc',
-    }),
-  },
-  {
-    //Kiểm tra quyền lợi BHXH
-    name: SCREENS_NAME.INSURANCE_CHECK,
-    component: InsuranceCheck,
-    options: () => ({
-      headerTitle: 'Kiểm tra quyền lợi BHXH',
-      headerRight: () => <ToggleSalaryButton />,
     }),
   },
   {

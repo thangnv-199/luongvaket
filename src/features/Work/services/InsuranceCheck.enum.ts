@@ -19,8 +19,6 @@ export enum ELOAI_VAN_DE_BHXH {
   CHUA_BAO_GIAM = 'chua_bao_giam', // đã nghỉ nhưng vẫn đang đóng
   DONG_THAP = 'dong_thap', // mức đóng < 70% lương gross ước tính
   THIEU_MUC_DONG = 'thieu_muc_dong', // tháng đã đóng chưa nhập mức đóng
-  CHUA_CO_MA_SO = 'chua_co_ma_so',
-  THE_BHYT = 'the_bhyt', // thẻ BHYT hết hạn / sắp hết hạn
 }
 
 /** Mức đóng dưới tỷ lệ này (%) so với lương gross ước tính => cảnh báo đóng thấp */

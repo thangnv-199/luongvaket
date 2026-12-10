@@ -7,7 +7,6 @@ import { EVUNG_LUONG } from '../src/features/Work/services/SocialInsurance.enum'
 import type {
   IMucDongBhxh,
   IQuaTrinhDongBhxh,
-  IThongTinBhxh,
 } from '../src/features/Work/services/SocialInsurance.type';
 import { EHINH_THUC_LAM_VIEC } from '../src/features/Work/services/Work.enum';
 import type { IMucLuong, INoiLamViec } from '../src/features/Work/services/Work.type';
@@ -73,21 +72,12 @@ const mucLuong = (noiLamViecId: number, tuThang: string, soTien: number): IMucLu
   taoLuc: '',
 });
 
-const THONG_TIN: IThongTinBhxh = {
-  maSoBhxh: '0123456789',
-  noiKcbBanDau: null,
-  hanTheBhyt: null,
-  ghiChu: null,
-  capNhatLuc: '',
-};
-
 const kiemTra = (thamSo: Partial<Parameters<typeof kiemTraQuyenLoiBhxh>[0]>) =>
   kiemTraQuyenLoiBhxh({
     dsNoiLamViec: [],
     dsLuong: [],
     dsQuaTrinh: [],
     dsMucDong: [],
-    thongTinBhxh: THONG_TIN,
     vungChung: EVUNG_LUONG.I,
     soNguoiPhuThuoc: 0,
     ngaySinh: null,
@@ -226,18 +216,18 @@ describe('features/Work/utils/insuranceCheck', () => {
     expect(ketQua.dsVanDe).toEqual([]);
   });
 
-  it('thông tin: thiếu mức đóng, chưa có mã số, thẻ BHYT hết hạn', () => {
+  it('thông tin: tháng đã đóng chưa nhập mức đóng', () => {
     const ketQua = kiemTra({
       dsNoiLamViec: [viTri(1, 'A', '2026-01', null)],
       dsQuaTrinh: [quaTrinh(1, 'A', '2026-01', null, 1)],
       dsMucDong: [mucDong(1, '2026-05', 9_000_000)],
-      thongTinBhxh: { ...THONG_TIN, maSoBhxh: null, hanTheBhyt: '2026-11-30' },
     });
-    expect(ketQua.dsVanDe.map((item) => [item.loai, item.mucDo])).toEqual([
-      [ELOAI_VAN_DE_BHXH.THE_BHYT, EMUC_DO_VAN_DE.NEN_KIEM_TRA],
-      [ELOAI_VAN_DE_BHXH.THIEU_MUC_DONG, EMUC_DO_VAN_DE.THONG_TIN],
-      [ELOAI_VAN_DE_BHXH.CHUA_CO_MA_SO, EMUC_DO_VAN_DE.THONG_TIN],
+    expect(ketQua.dsVanDe).toEqual([
+      expect.objectContaining({
+        loai: ELOAI_VAN_DE_BHXH.THIEU_MUC_DONG,
+        mucDo: EMUC_DO_VAN_DE.THONG_TIN,
+        soThang: 4,
+      }),
     ]);
-    expect(ketQua.dsVanDe[1]).toMatchObject({ soThang: 4 });
   });
 });

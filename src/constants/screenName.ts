@@ -16,7 +16,6 @@ export const INCOME_STATISTICS = 'IncomeStatistics'; //Thống kê thu nhập
 export const OTHER_INCOME_FORM = 'OtherIncomeForm'; //Thêm/sửa thu nhập ngoài lương
 export const PENSION_ESTIMATE = 'PensionEstimate'; //Ước tính lương hưu
 export const SALARY_CALCULATOR = 'SalaryCalculator'; //Tính lương Gross <=> Net
-export const INSURANCE_CHECK = 'InsuranceCheck'; //Kiểm tra quyền lợi BHXH
 export const CAREER_MILESTONE_FORM = 'CareerMilestoneForm'; //Thêm/sửa mốc sự nghiệp tự thêm
 
 //Ví dụ - xoá khi đã có feature thật

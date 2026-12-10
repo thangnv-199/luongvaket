@@ -15,23 +15,14 @@ import type {
   IVanDeKhongDong,
 } from '../services/InsuranceCheck.type';
 import { EVUNG_LUONG, LUONG_TOI_THIEU_VUNG } from '../services/SocialInsurance.enum';
-import type {
-  IMucDongBhxh,
-  IQuaTrinhDongBhxh,
-  IThongTinBhxh,
-} from '../services/SocialInsurance.type';
+import type { IMucDongBhxh, IQuaTrinhDongBhxh } from '../services/SocialInsurance.type';
 import { EHINH_THUC_LAM_VIEC } from '../services/Work.enum';
 import type { IMucLuong, INhomCongTy, INoiLamViec } from '../services/Work.type';
 import { chiSoThang, chuanHoaTen, nhomTheoCongTy, thangHienTaiIso } from './index';
 import { chiSoSangThangIso, tinhDuLieuThuNhap } from './income';
 import { uocTinhLuongHuu } from './pension';
 import { tinhLuongTuNet } from './salaryCalculator';
-import {
-  luongTheoThangDong,
-  mucTranTheoThang,
-  trangThaiTheBhyt,
-  tyLeDongTheoThang,
-} from './socialInsurance';
+import { luongTheoThangDong, mucTranTheoThang, tyLeDongTheoThang } from './socialInsurance';
 
 /** Hình thức không bắt buộc đóng BHXH (không phải hợp đồng lao động) */
 const KHONG_BAT_BUOC_DONG = [EHINH_THUC_LAM_VIEC.FREELANCE, EHINH_THUC_LAM_VIEC.THUC_TAP];
@@ -84,7 +75,7 @@ const khoangThangIso = ([tu, den]: [number, number]) => ({
  * - Dưới tối thiểu: mức đóng < lương tối thiểu vùng của tháng (từ khi có bảng lương tối thiểu)
  * - Chưa báo giảm: đã nghỉ ở công ty nhưng quá trình đóng của công ty đó kéo dài quá tháng sau
  * - Đóng thấp: mức đóng < 70% lương gross ước tính từ lương thực nhận (cùng mức đóng), đã áp trần
- * - Thông tin: tháng đã đóng chưa nhập mức đóng, chưa có mã số BHXH, thẻ BHYT hết/sắp hết hạn
+ * - Thông tin: tháng đã đóng chưa nhập mức đóng (mã số, thẻ BHYT đã hiện ở màn BHXH)
  * Quá trình đóng gắn với công ty qua noiLamViecId, không có thì theo tên đơn vị + trùng thời gian
  */
 export const kiemTraQuyenLoiBhxh = ({
@@ -92,7 +83,6 @@ export const kiemTraQuyenLoiBhxh = ({
   dsLuong,
   dsQuaTrinh,
   dsMucDong,
-  thongTinBhxh,
   vungChung,
   soNguoiPhuThuoc,
   ngaySinh,
@@ -103,7 +93,6 @@ export const kiemTraQuyenLoiBhxh = ({
   dsLuong: IMucLuong[];
   dsQuaTrinh: IQuaTrinhDongBhxh[];
   dsMucDong: IMucDongBhxh[];
-  thongTinBhxh: IThongTinBhxh | null | undefined;
   vungChung: EVUNG_LUONG;
   soNguoiPhuThuoc: number;
   ngaySinh: string | null;
@@ -344,23 +333,6 @@ export const kiemTraQuyenLoiBhxh = ({
       mucDo: EMUC_DO_VAN_DE.THONG_TIN,
       key: `thieu_muc_dong:${soThangThieuMucDong}`,
       soThang: soThangThieuMucDong,
-    });
-  }
-  if (!thongTinBhxh?.maSoBhxh) {
-    dsVanDe.push({
-      loai: ELOAI_VAN_DE_BHXH.CHUA_CO_MA_SO,
-      mucDo: EMUC_DO_VAN_DE.THONG_TIN,
-      key: 'chua_co_ma_so',
-    });
-  }
-  const theBhyt = trangThaiTheBhyt(thongTinBhxh?.hanTheBhyt);
-  if (theBhyt && thongTinBhxh?.hanTheBhyt) {
-    dsVanDe.push({
-      loai: ELOAI_VAN_DE_BHXH.THE_BHYT,
-      mucDo: theBhyt.hetHan ? EMUC_DO_VAN_DE.NEN_KIEM_TRA : EMUC_DO_VAN_DE.THONG_TIN,
-      key: `the_bhyt:${thongTinBhxh.hanTheBhyt}:${theBhyt.hetHan}`,
-      hanThe: thongTinBhxh.hanTheBhyt,
-      ...theBhyt,
     });
   }
 

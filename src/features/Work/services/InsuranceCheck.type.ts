@@ -56,25 +56,12 @@ export interface IVanDeThieuMucDong extends IVanDeChung {
   soThang: number;
 }
 
-export interface IVanDeChuaCoMaSo extends IVanDeChung {
-  loai: ELOAI_VAN_DE_BHXH.CHUA_CO_MA_SO;
-}
-
-export interface IVanDeTheBhyt extends IVanDeChung {
-  loai: ELOAI_VAN_DE_BHXH.THE_BHYT;
-  hanThe: string; // YYYY-MM-DD
-  hetHan: boolean;
-  soNgayCon: number;
-}
-
 export type IVanDeBhxh =
   | IVanDeKhongDong
   | IVanDeDuoiToiThieu
   | IVanDeChuaBaoGiam
   | IVanDeDongThap
-  | IVanDeThieuMucDong
-  | IVanDeChuaCoMaSo
-  | IVanDeTheBhyt;
+  | IVanDeThieuMucDong;
 
 /** Kết quả kiểm tra quyền lợi BHXH */
 export interface IKetQuaKiemTraBhxh {
