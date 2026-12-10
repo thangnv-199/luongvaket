@@ -136,6 +136,9 @@ const MIGRATIONS: string[][] = [
   ],
   // v8: Bỏ giới tính "Khác" (chỉ còn Nam/Nữ, dùng để tính tuổi nghỉ hưu): đã chọn Khác => chưa chọn
   ["UPDATE thong_tin_ca_nhan SET gioiTinh = NULL WHERE gioiTinh = 'khac'"],
+  // v9: Vùng lương tối thiểu (1–4) của từng nơi làm việc, kiểm tra mức đóng BHXH tối thiểu. NULL =
+  // theo vùng chung (vungLuongAtom)
+  ['ALTER TABLE noi_lam_viec ADD COLUMN vungLuong INTEGER'],
 ];
 
 /** Chạy các migration chưa chạy. Gọi 1 lần khi mở app (src/Main.tsx), trước khi render. */

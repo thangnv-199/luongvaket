@@ -1,4 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
+import { useAtomValue } from 'jotai';
 import { useEffect } from 'react';
 import { Control, Controller, useForm, useWatch } from 'react-hook-form';
 import { Alert, KeyboardAvoidingView, Platform, ScrollView, Switch } from 'react-native';
@@ -30,6 +31,10 @@ import {
   useGetNoiLamViec,
   useLuuNoiLamViec,
   useXoaNoiLamViec,
+  EVUNG_LUONG,
+  VUNG_LUONG_LABEL,
+  VUNG_LUONG_MO_TA,
+  vungLuongAtom,
 } from '../../services';
 import {
   formatThangKhiGo,
@@ -45,6 +50,7 @@ interface IFormValues {
   chucDanh: string;
   hinhThuc: EHINH_THUC_LAM_VIEC | '';
   diaDiem: string;
+  vungLuong: EVUNG_LUONG;
   batDau: string;
   dangLam: boolean;
   ketThuc: string;
@@ -57,6 +63,7 @@ const DEFAULT_VALUES: IFormValues = {
   chucDanh: '',
   hinhThuc: EHINH_THUC_LAM_VIEC.TOAN_THOI_GIAN,
   diaDiem: '',
+  vungLuong: EVUNG_LUONG.I,
   batDau: '',
   dangLam: false,
   ketThuc: '',
@@ -75,6 +82,7 @@ const validationSchema: Yup.ObjectSchema<IFormValues> = Yup.object({
   chucDanh: Yup.string().trim().required('Vui lòng nhập chức danh'),
   hinhThuc: Yup.mixed<EHINH_THUC_LAM_VIEC | ''>().defined(),
   diaDiem: Yup.string().defined(),
+  vungLuong: Yup.mixed<EVUNG_LUONG>().required(),
   batDau: Yup.string()
     .required('Vui lòng nhập tháng bắt đầu')
     .test('thang-hop-le', THANG_KHONG_HOP_LE, (v) => isThangHopLe(v))
@@ -154,6 +162,7 @@ export default function WorkplaceForm() {
   const noiLamViecId = params?.noiLamViecId;
 
   const { data: noiLamViec, isLoading } = useGetNoiLamViec({ params: noiLamViecId });
+  const vungChung = useAtomValue(vungLuongAtom);
   const { mutate: luuNoiLamViec, isPending: isSaving } = useLuuNoiLamViec();
   const { mutate: xoaNoiLamViec, isPending: isDeleting } = useXoaNoiLamViec();
 
@@ -168,6 +177,11 @@ export default function WorkplaceForm() {
   const batDau = useWatch({ control, name: 'batDau' });
   const loiKetThuc = !!formState.errors.ketThuc;
 
+  // Thêm mới: vùng lương mặc định theo vùng chung
+  useEffect(() => {
+    if (!noiLamViecId) setValue('vungLuong', vungChung);
+  }, [noiLamViecId, vungChung, setValue]);
+
   // Đổ dữ liệu đã lưu vào form (chế độ sửa)
   useEffect(() => {
     if (!noiLamViec) return;
@@ -176,6 +190,7 @@ export default function WorkplaceForm() {
       chucDanh: noiLamViec.chucDanh,
       hinhThuc: noiLamViec.hinhThuc ?? '',
       diaDiem: noiLamViec.diaDiem ?? '',
+      vungLuong: noiLamViec.vungLuong ?? vungChung,
       batDau: isoSangThangHienThi(noiLamViec.batDau),
       dangLam: !noiLamViec.ketThuc,
       ketThuc: isoSangThangHienThi(noiLamViec.ketThuc),
@@ -197,6 +212,7 @@ export default function WorkplaceForm() {
         chucDanh: values.chucDanh.trim(),
         hinhThuc: values.hinhThuc || null,
         diaDiem: rongThanhNull(values.diaDiem),
+        vungLuong: values.vungLuong,
         batDau: thangHienThiSangIso(values.batDau)!,
         ketThuc: values.dangLam ? null : thangHienThiSangIso(values.ketThuc),
         moTa: rongThanhNull(values.moTa),
@@ -306,6 +322,46 @@ export default function WorkplaceForm() {
             label="Địa điểm"
             placeholder="VD: Hà Nội"
             autoCapitalize="words"
+          />
+
+          <Controller
+            control={control}
+            name="vungLuong"
+            render={({ field }) => (
+              <VStack space="xs">
+                <Text size="sm" className="font-medium text-foreground">
+                  Vùng lương tối thiểu
+                </Text>
+                <HStack className="gap-2">
+                  {Object.values(EVUNG_LUONG)
+                    .filter((v): v is EVUNG_LUONG => typeof v === 'number')
+                    .map((vung) => {
+                      const selected = field.value === vung;
+                      return (
+                        <Pressable
+                          key={vung}
+                          accessibilityRole="radio"
+                          accessibilityState={{ selected }}
+                          onPress={() => field.onChange(vung)}
+                          className={`flex-1 items-center rounded-lg border py-2 ${
+                            selected ? 'border-primary bg-primary/10' : 'border-border'
+                          }`}
+                        >
+                          <Text
+                            size="sm"
+                            className={selected ? 'font-medium text-primary' : 'text-foreground'}
+                          >
+                            {VUNG_LUONG_LABEL[vung]}
+                          </Text>
+                        </Pressable>
+                      );
+                    })}
+                </HStack>
+                <Text size="xs" className="text-muted-foreground">
+                  {VUNG_LUONG_MO_TA[field.value]} Dùng để kiểm tra mức đóng BHXH tối thiểu.
+                </Text>
+              </VStack>
+            )}
           />
 
           <Text className="mt-2 font-semibold text-muted-foreground">Thời gian</Text>

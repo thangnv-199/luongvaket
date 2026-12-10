@@ -59,6 +59,7 @@ const viTri = (
   chucDanh: 'Dev',
   hinhThuc,
   diaDiem: null,
+  vungLuong: null,
   batDau,
   ketThuc,
   moTa: null,

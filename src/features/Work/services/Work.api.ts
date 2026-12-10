@@ -6,8 +6,8 @@ import { ILuuMucLuongPayload, ILuuNoiLamViecPayload, IMucLuong, INoiLamViec } fr
  * Quy ước giống API: hàm dùng cho query có hằng `<tenHam>Key` đặt ngay trên.
  */
 
-const COLUMNS = `id, tenCongTy, chucDanh, hinhThuc, diaDiem, batDau, ketThuc, moTa, ghiChu,
-  taoLuc, capNhatLuc`;
+const COLUMNS = `id, tenCongTy, chucDanh, hinhThuc, diaDiem, vungLuong, batDau, ketThuc, moTa,
+  ghiChu, taoLuc, capNhatLuc`;
 
 //Danh sách nơi làm việc, mới nhất trước (đang làm lên đầu)
 export const getDanhSachNoiLamViecKey = 'getDanhSachNoiLamViec';
@@ -33,6 +33,7 @@ export const luuNoiLamViec = async ({ id, ...payload }: ILuuNoiLamViecPayload): 
     payload.chucDanh,
     payload.hinhThuc,
     payload.diaDiem,
+    payload.vungLuong,
     payload.batDau,
     payload.ketThuc,
     payload.moTa,
@@ -42,7 +43,7 @@ export const luuNoiLamViec = async ({ id, ...payload }: ILuuNoiLamViecPayload): 
   if (id) {
     await db.execute(
       `UPDATE noi_lam_viec SET
-         tenCongTy = ?, chucDanh = ?, hinhThuc = ?, diaDiem = ?, batDau = ?, ketThuc = ?,
+         tenCongTy = ?, chucDanh = ?, hinhThuc = ?, diaDiem = ?, vungLuong = ?, batDau = ?, ketThuc = ?,
          moTa = ?, ghiChu = ?, capNhatLuc = datetime('now')
        WHERE id = ?`,
       [...values, id]
@@ -52,8 +53,8 @@ export const luuNoiLamViec = async ({ id, ...payload }: ILuuNoiLamViecPayload): 
 
   await db.execute(
     `INSERT INTO noi_lam_viec
-       (tenCongTy, chucDanh, hinhThuc, diaDiem, batDau, ketThuc, moTa, ghiChu)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+       (tenCongTy, chucDanh, hinhThuc, diaDiem, vungLuong, batDau, ketThuc, moTa, ghiChu)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     values
   );
 };

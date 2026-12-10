@@ -1,3 +1,4 @@
+import { EVUNG_LUONG } from './SocialInsurance.enum';
 import { EHINH_THUC_LAM_VIEC } from './Work.enum';
 
 /** 1 vị trí ở 1 công ty (bảng noi_lam_viec). Trường không nhập = null */
@@ -7,6 +8,7 @@ export interface INoiLamViec {
   chucDanh: string;
   hinhThuc: EHINH_THUC_LAM_VIEC | null;
   diaDiem: string | null;
+  vungLuong: EVUNG_LUONG | null; // null = theo vùng chung
   batDau: string; // YYYY-MM
   ketThuc: string | null; // YYYY-MM, null = đang làm
   moTa: string | null;
