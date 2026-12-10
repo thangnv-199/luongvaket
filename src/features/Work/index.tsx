@@ -2,6 +2,7 @@ import { ScrollView } from 'react-native';
 import SafeAreaViewCustom from 'src/components/SafeAreaViewCustom';
 import { Heading } from 'src/components/ui/heading';
 import { VStack } from 'src/components/ui/vstack';
+import IncomeCard from './components/IncomeCard';
 import SocialInsuranceCard from './components/SocialInsuranceCard';
 import WorkplaceCard from './components/WorkplaceCard';
 
@@ -22,6 +23,7 @@ export default function Work() {
 
         <VStack space="md">
           <WorkplaceCard />
+          <IncomeCard />
           <SocialInsuranceCard />
         </VStack>
       </ScrollView>

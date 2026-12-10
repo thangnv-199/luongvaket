@@ -119,6 +119,21 @@ const MIGRATIONS: string[][] = [
   // v6: Bỏ chọn gross/net, mức lương luôn là lương thực nhận (net). Mức cũ nhập gross giữ nguyên số
   // tiền, coi như net
   ['ALTER TABLE muc_luong DROP COLUMN loai'],
+  // v7: Thu nhập ngoài lương, số tiền thực nhận. Có noiLamViecId = thưởng/tháng 13... của vị trí đó
+  // (xoá nơi làm việc => xoá kèm, Work.api.ts); NULL = thu nhập ngoài công ty
+  [
+    `CREATE TABLE thu_nhap_khac (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      thang TEXT NOT NULL,           -- YYYY-MM
+      soTien INTEGER NOT NULL,       -- VNĐ
+      loai TEXT NOT NULL,            -- EThuNhapKhac
+      noiLamViecId INTEGER REFERENCES noi_lam_viec(id),
+      ghiChu TEXT,
+      taoLuc TEXT NOT NULL DEFAULT (datetime('now')),
+      capNhatLuc TEXT NOT NULL DEFAULT (datetime('now'))
+    )`,
+    'CREATE INDEX idx_thu_nhap_khac_thang ON thu_nhap_khac (thang)',
+  ],
 ];
 
 /** Chạy các migration chưa chạy. Gọi 1 lần khi mở app (src/Main.tsx), trước khi render. */

@@ -22,6 +22,7 @@ import { useAppNavigation, useAppRoute } from 'src/configs/navigation';
 import { useAppTheme } from 'src/configs/theme';
 import { MONTH_FORMAT } from 'src/constants';
 import * as Yup from 'yup';
+import BonusSection from '../../components/BonusSection';
 import SalarySection from '../../components/SalarySection';
 import {
   EHINH_THUC_LAM_VIEC,
@@ -214,7 +215,7 @@ export default function WorkplaceForm() {
     if (!noiLamViec) return;
     Alert.alert(
       'Xoá nơi làm việc',
-      `Xoá "${noiLamViec.chucDanh}" tại ${noiLamViec.tenCongTy}? Không thể hoàn tác.`,
+      `Xoá "${noiLamViec.chucDanh}" tại ${noiLamViec.tenCongTy} cùng lương, thưởng của vị trí này? Không thể hoàn tác.`,
       [
         { text: 'Huỷ', style: 'cancel' },
         {
@@ -370,10 +371,11 @@ export default function WorkplaceForm() {
             </VStack>
           </HStack>
 
-          {/* Lương lưu riêng (màn SalaryForm), chỉ có khi vị trí đã được lưu */}
+          {/* Lương, thưởng lưu riêng (màn SalaryForm, OtherIncomeForm), chỉ có khi vị trí đã được lưu */}
           {!!noiLamViec && (
-            <VStack className="mt-2">
+            <VStack className="mt-2 gap-6">
               <SalarySection noiLamViecId={noiLamViec.id} />
+              <BonusSection noiLamViecId={noiLamViec.id} />
             </VStack>
           )}
 

@@ -58,13 +58,15 @@ export const luuNoiLamViec = async ({ id, ...payload }: ILuuNoiLamViecPayload): 
   );
 };
 
-//Xoá nơi làm việc (kèm các mức lương của vị trí đó, bỏ liên kết ở quá trình đóng BHXH)
+//Xoá nơi làm việc (kèm các mức lương, thưởng/khác của vị trí đó, bỏ liên kết ở quá trình đóng
+//BHXH)
 export const xoaNoiLamViec = async (id: number): Promise<void> => {
   await db.transaction(async (tx) => {
     await tx.execute('DELETE FROM muc_luong WHERE noiLamViecId = ?', [id]);
     await tx.execute('UPDATE qua_trinh_dong_bhxh SET noiLamViecId = NULL WHERE noiLamViecId = ?', [
       id,
     ]);
+    await tx.execute('DELETE FROM thu_nhap_khac WHERE noiLamViecId = ?', [id]);
     await tx.execute('DELETE FROM noi_lam_viec WHERE id = ?', [id]);
   });
 };

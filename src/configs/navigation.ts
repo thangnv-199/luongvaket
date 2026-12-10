@@ -31,6 +31,10 @@ export type RootStackParamList = {
   //Thêm (không có quaTrinhDongId, goiY = điền sẵn từ nơi làm việc) / sửa quá trình đóng BHXH
   SocialInsurancePeriodForm: { quaTrinhDongId?: number; goiY?: IGoiYQuaTrinhDong } | undefined;
   SocialInsuranceLevelForm: { quaTrinhDongId: number; mucDongId?: number }; //Thêm (không có mucDongId) / sửa mức lương đóng BHXH
+  IncomeStatistics: undefined; //Thống kê thu nhập
+  //Thêm (không có thuNhapKhacId) / sửa thu nhập ngoài lương. Thêm: noiLamViecId => thưởng/khác của
+  //vị trí đó, không có => thu nhập ngoài công ty; thang = gợi ý tháng nhận (YYYY-MM)
+  OtherIncomeForm: { thuNhapKhacId?: number; noiLamViecId?: number; thang?: string } | undefined;
 
   //Ví dụ - xoá khi đã có feature thật
   ExampleList: undefined; //Danh sách ví dụ

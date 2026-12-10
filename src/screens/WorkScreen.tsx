@@ -1,6 +1,8 @@
 import { RootScreenConfig, ScreenOptions } from 'src/configs/navigation';
 import { SCREENS_NAME } from 'src/constants';
 import ToggleSalaryButton from 'src/features/Work/components/ToggleSalaryButton';
+import IncomeStatistics from 'src/features/Work/screens/IncomeStatistics';
+import OtherIncomeForm from 'src/features/Work/screens/OtherIncomeForm';
 import SalaryForm from 'src/features/Work/screens/SalaryForm';
 import SocialInsurance from 'src/features/Work/screens/SocialInsurance';
 import SocialInsuranceLevelForm from 'src/features/Work/screens/SocialInsuranceLevelForm';
@@ -77,6 +79,30 @@ export const WORK_SCREEN: RootScreenConfig[] = [
       headerTitle: (route.params as { mucDongId?: number } | undefined)?.mucDongId
         ? 'Sửa mức đóng'
         : 'Thêm mức đóng',
+    }),
+  },
+  {
+    //Thống kê thu nhập
+    name: SCREENS_NAME.INCOME_STATISTICS,
+    component: IncomeStatistics,
+    options: () => ({
+      headerTitle: 'Thống kê thu nhập',
+      headerRight: () => <ToggleSalaryButton />,
+    }),
+  },
+  {
+    //Thêm/sửa thu nhập ngoài lương
+    name: SCREENS_NAME.OTHER_INCOME_FORM,
+    component: OtherIncomeForm,
+    options: ({ route }: ScreenOptions) => ({
+      presentation: 'modal',
+      headerTitle: (() => {
+        const params = route.params as
+          | { thuNhapKhacId?: number; noiLamViecId?: number }
+          | undefined;
+        if (params?.thuNhapKhacId) return 'Sửa thu nhập';
+        return params?.noiLamViecId ? 'Thêm thưởng / khác' : 'Thêm thu nhập ngoài công ty';
+      })(),
     }),
   },
 ];
