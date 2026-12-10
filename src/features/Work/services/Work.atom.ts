@@ -104,3 +104,27 @@ export const soNguoiPhuThuocAtom = atom(
   }
 );
 soNguoiPhuThuocAtom.debugLabel = 'soNguoiPhuThuocAtom';
+
+const vanDeDaBoQuaBaseAtom = atom<string[]>([]);
+vanDeDaBoQuaBaseAtom.onMount = (set) => {
+  asyncStorage
+    .get<string[]>(ASYNC_STORAGE_KEYS.VAN_DE_BHXH_DA_BO_QUA)
+    .then((value) => value !== undefined && set(value));
+};
+
+/**
+ * @atom
+ * @description Key các vấn đề BHXH đã đánh dấu "Đã kiểm tra, bỏ qua" (không tính vào số vấn đề,
+ * xem lại ở mục thu gọn). Key gắn với nội dung vấn đề nên dữ liệu đổi => vấn đề mới hiện lại.
+ * Ghi: { key, boQua } (bỏ qua / khôi phục), lưu AsyncStorage
+ */
+export const vanDeDaBoQuaAtom = atom(
+  (get) => get(vanDeDaBoQuaBaseAtom),
+  (get, set, { key, boQua }: { key: string; boQua: boolean }) => {
+    const hienTai = get(vanDeDaBoQuaBaseAtom).filter((item) => item !== key);
+    const value = boQua ? [...hienTai, key] : hienTai;
+    set(vanDeDaBoQuaBaseAtom, value);
+    asyncStorage.set(ASYNC_STORAGE_KEYS.VAN_DE_BHXH_DA_BO_QUA, value);
+  }
+);
+vanDeDaBoQuaAtom.debugLabel = 'vanDeDaBoQuaAtom';

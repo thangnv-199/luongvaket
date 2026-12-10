@@ -16,3 +16,5 @@ export * from './SocialInsurance.query';
 export * from './SocialInsurance.type';
 export * from './SalaryCalculator.type';
 export * from './Tax.enum';
+export * from './InsuranceCheck.enum';
+export * from './InsuranceCheck.type';

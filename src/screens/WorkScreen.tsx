@@ -1,6 +1,7 @@
 import { RootScreenConfig, ScreenOptions } from 'src/configs/navigation';
 import { SCREENS_NAME } from 'src/constants';
 import ToggleSalaryButton from 'src/features/Work/components/ToggleSalaryButton';
+import InsuranceCheck from 'src/features/Work/screens/InsuranceCheck';
 import IncomeStatistics from 'src/features/Work/screens/IncomeStatistics';
 import OtherIncomeForm from 'src/features/Work/screens/OtherIncomeForm';
 import PensionEstimate from 'src/features/Work/screens/PensionEstimate';
@@ -104,6 +105,15 @@ export const WORK_SCREEN: RootScreenConfig[] = [
     component: PensionEstimate,
     options: () => ({
       headerTitle: 'Ước tính lương hưu',
+      headerRight: () => <ToggleSalaryButton />,
+    }),
+  },
+  {
+    //Kiểm tra quyền lợi BHXH
+    name: SCREENS_NAME.INSURANCE_CHECK,
+    component: InsuranceCheck,
+    options: () => ({
+      headerTitle: 'Kiểm tra quyền lợi BHXH',
       headerRight: () => <ToggleSalaryButton />,
     }),
   },
