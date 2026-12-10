@@ -68,3 +68,49 @@ export const enableAppLock = async (): Promise<boolean> => {
 
 //Tắt khoá: không cần xác thực ở đây (UI gọi authenticateAppLock trước)
 export const disableAppLock = () => Keychain.resetGenericPassword({ service: SERVICE });
+
+/** Giá trị đánh dấu riêng cho xác thực trước khi hiện thông tin nhạy cảm (độc lập với khoá app) */
+const SERVICE_XAC_THUC = 'myappmylife_xac_thuc';
+
+/**
+ * Xác thực vân tay/khuôn mặt/mã PIN của máy trước thao tác nhạy cảm (vd. hiện số tiền lương),
+ * dùng được cả khi chưa bật khoá app: lần đầu ghi 1 giá trị đánh dấu có accessControl sinh trắc
+ * (Android hỏi xác thực ngay lúc ghi), các lần sau đọc lại => hệ thống hiện hộp thoại.
+ * Máy chưa đặt khoá màn hình => 'unavailable' (không có cách xác thực)
+ */
+export const xacThucThietBi = async (title: string): Promise<AppLockAuthResult> => {
+  if (!(await isAppLockAvailable())) return 'unavailable';
+  const authenticationPrompt = { title, cancel: 'Huỷ' };
+
+  const ghiDanhDau = async () => {
+    await Keychain.setGenericPassword('xacThuc', '1', {
+      service: SERVICE_XAC_THUC,
+      accessControl: ACCESS_CONTROL,
+      accessible: Keychain.ACCESSIBLE.WHEN_PASSCODE_SET_THIS_DEVICE_ONLY,
+      authenticationPrompt,
+    });
+  };
+  const docDanhDau = async () =>
+    !!(await Keychain.getGenericPassword({
+      service: SERVICE_XAC_THUC,
+      accessControl: ACCESS_CONTROL,
+      authenticationPrompt,
+    }));
+
+  try {
+    if (await Keychain.hasGenericPassword({ service: SERVICE_XAC_THUC })) {
+      return (await docDanhDau()) ? 'success' : 'cancel';
+    }
+    await ghiDanhDau();
+    // Android: ghi đã hỏi xác thực. iOS: ghi không hỏi => đọc lại để hỏi
+    if (Platform.OS === 'android') return 'success';
+    return (await docDanhDau()) ? 'success' : 'cancel';
+  } catch (error: any) {
+    if (error?.code === Keychain.ERROR_CODE.AUTH_INVALIDATED) {
+      // Đổi/thêm vân tay => khoá cũ bị vô hiệu: xoá đánh dấu, lần bấm sau tạo lại
+      await Keychain.resetGenericPassword({ service: SERVICE_XAC_THUC });
+    }
+    if (error?.code === Keychain.ERROR_CODE.PASSCODE_NOT_SET) return 'unavailable';
+    return 'cancel';
+  }
+};
