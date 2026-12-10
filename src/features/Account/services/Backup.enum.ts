@@ -1,0 +1,49 @@
+/** Định dạng file sao lưu (.mylife, nội dung JSON) */
+export const DINH_DANG_SAO_LUU = 'myappmylife-backup';
+export const PHIEN_BAN_DINH_DANG = 1;
+export const DUOI_FILE_SAO_LUU = 'mylife';
+
+/**
+ * Tham số scrypt tạo khoá AES-256 từ mật khẩu (lưu trong file để đổi sau vẫn đọc được bản cũ).
+ * N = 2^15 (~32 MB, vài giây trên điện thoại): đủ chậm để dò mật khẩu tốn kém
+ */
+export const SCRYPT_MAC_DINH = { N: 2 ** 15, r: 8, p: 1 };
+export const MAT_KHAU_TOI_THIEU = 6;
+
+/** Quá số ngày này chưa sao lưu (đã có dữ liệu) => nhắc */
+export const SO_NGAY_NHAC_SAO_LUU = 30;
+
+/** Nhãn bảng khi xem trước nội dung file. Bảng không có ở đây => hiện tên bảng */
+export const NHAN_BANG: Record<string, string> = {
+  thong_tin_ca_nhan: 'Thông tin cá nhân',
+  noi_lam_viec: 'Nơi làm việc',
+  muc_luong: 'Mức lương',
+  thu_nhap_khac: 'Thu nhập khác',
+  moc_su_nghiep: 'Mốc sự nghiệp',
+  bao_hiem_xa_hoi: 'Sổ BHXH / thẻ BHYT',
+  qua_trinh_dong_bhxh: 'Quá trình đóng BHXH',
+  muc_dong_bhxh: 'Mức đóng BHXH',
+};
+
+/** Bảng có dữ liệu do người dùng nhập (để biết đã có gì cần sao lưu chưa) */
+export const BANG_DU_LIEU_CHINH = [
+  'noi_lam_viec',
+  'thu_nhap_khac',
+  'moc_su_nghiep',
+  'qua_trinh_dong_bhxh',
+];
+
+/** Mã lỗi khi đọc file sao lưu */
+export enum ELOI_SAO_LUU {
+  KHONG_HOP_LE = 'khong_hop_le',
+  MOI_HON = 'moi_hon', // tạo từ phiên bản app mới hơn
+  CAN_MAT_KHAU = 'can_mat_khau',
+  SAI_MAT_KHAU = 'sai_mat_khau',
+}
+
+export const LOI_SAO_LUU_LABEL: Record<ELOI_SAO_LUU, string> = {
+  [ELOI_SAO_LUU.KHONG_HOP_LE]: 'File không phải bản sao lưu MyLife hoặc đã bị hỏng',
+  [ELOI_SAO_LUU.MOI_HON]: 'File được tạo từ phiên bản app mới hơn. Hãy cập nhật app rồi thử lại',
+  [ELOI_SAO_LUU.CAN_MAT_KHAU]: 'File được bảo vệ bằng mật khẩu',
+  [ELOI_SAO_LUU.SAI_MAT_KHAU]: 'Sai mật khẩu',
+};

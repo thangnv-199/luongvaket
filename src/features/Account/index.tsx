@@ -4,6 +4,7 @@ import { Heading } from 'src/components/ui/heading';
 import { VStack } from 'src/components/ui/vstack';
 import { useAppNavigation } from 'src/configs/navigation';
 import { SCREENS_NAME } from 'src/constants';
+import BackupStatusItem from './components/BackupStatusItem';
 import AccountMenuItem from './components/AccountMenuItem';
 import AppLockSetting from './components/AppLockSetting';
 import ProfileHeader from './components/ProfileHeader';
@@ -36,7 +37,6 @@ export default function Account() {
           <ThemeModeSelector />
 
           <Text className="font-medium text-muted-foreground">Thông tin</Text>
-
           <AccountMenuItem
             icon="person-circle-outline"
             label="Thông tin cá nhân"
@@ -44,10 +44,11 @@ export default function Account() {
           />
 
           <Text className="font-medium text-muted-foreground">Cài đặt</Text>
-
           <AppLockSetting />
-
           <SalaryVisibilitySetting />
+
+          <Text className="font-medium text-muted-foreground">Dữ liệu</Text>
+          <BackupStatusItem />
         </VStack>
       </Box>
     </SafeAreaViewCustom>

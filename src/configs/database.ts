@@ -156,19 +156,28 @@ const MIGRATIONS: string[][] = [
   ],
 ];
 
-/** Chạy các migration chưa chạy. Gọi 1 lần khi mở app (src/Main.tsx), trước khi render. */
-export const migrateDatabase = () => {
-  const currentVersion = Number(db.executeSync('PRAGMA user_version').rows[0]?.user_version ?? 0);
+/** Version dữ liệu hiện tại của app (= số migration), ghi vào file sao lưu */
+export const PHIEN_BAN_DU_LIEU = MIGRATIONS.length;
 
-  MIGRATIONS.slice(currentVersion).forEach((statements, index) => {
+/**
+ * Chạy các migration chưa chạy. Gọi 1 lần khi mở app (src/Main.tsx), trước khi render.
+ * Khôi phục sao lưu dùng lại trên DB tạm: chạy tới version của bản sao lưu, nạp dữ liệu, rồi chạy
+ * tiếp tới version hiện tại (để dữ liệu cũ qua đủ các bước biến đổi như máy thật)
+ */
+export const migrateDatabase = (target: DB = db, denVersion = PHIEN_BAN_DU_LIEU) => {
+  const currentVersion = Number(
+    target.executeSync('PRAGMA user_version').rows[0]?.user_version ?? 0
+  );
+
+  MIGRATIONS.slice(currentVersion, denVersion).forEach((statements, index) => {
     const version = currentVersion + index + 1;
-    db.executeSync('BEGIN TRANSACTION');
+    target.executeSync('BEGIN TRANSACTION');
     try {
-      statements.forEach((sql) => db.executeSync(sql));
-      db.executeSync(`PRAGMA user_version = ${version}`);
-      db.executeSync('COMMIT');
+      statements.forEach((sql) => target.executeSync(sql));
+      target.executeSync(`PRAGMA user_version = ${version}`);
+      target.executeSync('COMMIT');
     } catch (error) {
-      db.executeSync('ROLLBACK');
+      target.executeSync('ROLLBACK');
       throw new Error(`Migration database version ${version} lỗi: ${String(error)}`);
     }
   });

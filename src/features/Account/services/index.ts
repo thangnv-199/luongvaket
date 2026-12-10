@@ -3,3 +3,7 @@ export * from './Account.enum';
 export * from './Account.mutation';
 export * from './Account.query';
 export * from './Account.type';
+export * from './Backup.api';
+export * from './Backup.atom';
+export * from './Backup.enum';
+export * from './Backup.type';
