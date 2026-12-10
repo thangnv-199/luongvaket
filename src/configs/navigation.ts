@@ -40,6 +40,8 @@ export type RootStackParamList = {
   PensionEstimate: undefined; //Ước tính lương hưu
   CareerMilestoneForm: { mocId?: number } | undefined; //Thêm (không có id) / sửa mốc sự nghiệp tự thêm
   SalaryCalculator: { gross?: number } | undefined; //Tính lương Gross <=> Net (gross = điền sẵn)
+  DependentList: undefined; //Người phụ thuộc (giảm trừ gia cảnh)
+  DependentForm: { nguoiPhuThuocId?: number } | undefined; //Thêm (không có id) / sửa người phụ thuộc
 
   //Ví dụ - xoá khi đã có feature thật
   ExampleList: undefined; //Danh sách ví dụ

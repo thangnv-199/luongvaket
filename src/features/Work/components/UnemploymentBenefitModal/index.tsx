@@ -102,7 +102,7 @@ export default function UnemploymentBenefitModal({
       </VStack>
 
       <InfoSection tieuDe="Vùng lương tối thiểu nơi làm việc">
-        <CalculationSettingSummary nguoiPhuThuoc={false} onTruocKhiDoi={onClose} />
+        <CalculationSettingSummary onTruocKhiDoi={onClose} />
         {/* Mô tả + mức lương tối thiểu của vùng đang chọn (đổi theo lựa chọn) */}
         <VStack className="gap-1 rounded-xl bg-secondary px-3 py-2.5">
           <Text size="sm" className="font-medium">

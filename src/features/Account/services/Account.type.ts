@@ -11,6 +11,8 @@ export interface IThongTinCaNhan {
   diaChi: string | null;
   ngheNghiep: string | null;
   noiLamViec: string | null;
+  maSoThue: string | null; // 10 số, hoặc 12 số (CCCD) từ 07/2025
+  soCccd: string | null; // 12 số
   capNhatLuc: string;
 }
 

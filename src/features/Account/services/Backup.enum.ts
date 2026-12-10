@@ -20,6 +20,7 @@ export const NHAN_BANG: Record<string, string> = {
   muc_luong: 'Mức lương',
   thu_nhap_khac: 'Thu nhập khác',
   moc_su_nghiep: 'Mốc sự nghiệp',
+  nguoi_phu_thuoc: 'Người phụ thuộc',
   bao_hiem_xa_hoi: 'Sổ BHXH / thẻ BHYT',
   qua_trinh_dong_bhxh: 'Quá trình đóng BHXH',
   muc_dong_bhxh: 'Mức đóng BHXH',
@@ -30,6 +31,7 @@ export const BANG_DU_LIEU_CHINH = [
   'noi_lam_viec',
   'thu_nhap_khac',
   'moc_su_nghiep',
+  'nguoi_phu_thuoc',
   'qua_trinh_dong_bhxh',
 ];
 

@@ -8,38 +8,25 @@ import { VStack } from 'src/components/ui/vstack';
 import { useAppNavigation } from 'src/configs/navigation';
 import { useAppTheme } from 'src/configs/theme';
 import { SCREENS_NAME } from 'src/constants';
-import { soNguoiPhuThuocAtom, VUNG_LUONG_LABEL, vungLuongAtom } from '../../services';
+import { VUNG_LUONG_LABEL, vungLuongAtom } from '../../services';
 
 export interface ICalculationSettingSummaryProps {
-  /** Hiện vùng lương chung */
-  vung?: boolean;
-  /** Hiện số người phụ thuộc */
-  nguoiPhuThuoc?: boolean;
   /** Gọi trước khi chuyển sang tab Tài khoản (vd. đóng modal) */
   onTruocKhiDoi?: () => void;
 }
 
 /**
  * @component
- * @description Dòng tóm tắt cài đặt tính toán dùng chung (vùng lương chung, số người phụ thuộc).
+ * @description Dòng tóm tắt cài đặt tính toán dùng chung (vùng lương chung).
  * Chỉ xem: đổi ở tab Tài khoản > Tính toán (bấm để chuyển sang)
  */
 export default function CalculationSettingSummary({
-  vung: hienVung = true,
-  nguoiPhuThuoc: hienNguoiPhuThuoc = true,
   onTruocKhiDoi,
 }: ICalculationSettingSummaryProps) {
   const theme = useAppTheme();
   const navigation = useAppNavigation();
   const vung = useAtomValue(vungLuongAtom);
-  const soNguoiPhuThuoc = useAtomValue(soNguoiPhuThuocAtom);
-
-  const noiDung = [
-    hienVung && VUNG_LUONG_LABEL[vung],
-    hienNguoiPhuThuoc && `${soNguoiPhuThuoc} người phụ thuộc`,
-  ]
-    .filter(Boolean)
-    .join(' · ');
+  const noiDung = VUNG_LUONG_LABEL[vung];
 
   const doi = () => {
     onTruocKhiDoi?.();

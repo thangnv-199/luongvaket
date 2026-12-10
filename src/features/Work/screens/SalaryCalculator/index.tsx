@@ -9,10 +9,12 @@ import { Input, InputField } from 'src/components/ui/input';
 import { Pressable } from 'src/components/ui/pressable';
 import { Text } from 'src/components/ui/text';
 import { VStack } from 'src/components/ui/vstack';
-import { useAppRoute } from 'src/configs/navigation';
+import { useAppNavigation, useAppRoute } from 'src/configs/navigation';
 import { useAppTheme } from 'src/configs/theme';
-import { soNguoiPhuThuocAtom, vungLuongAtom } from '../../services';
+import { SCREENS_NAME } from 'src/constants';
+import { vungLuongAtom } from '../../services';
 import CalculationSettingSummary from '../../components/CalculationSettingSummary';
+import useNguoiPhuThuoc from '../../hooks/useNguoiPhuThuoc';
 import { formatLuong, formatTienKhiGo, thangHienTaiIso, tienSangSo } from '../../utils';
 import { formatTyLe } from '../../utils/pension';
 import { tinhLuongTuGross, tinhLuongTuNet } from '../../utils/salaryCalculator';
@@ -68,6 +70,34 @@ const Tab = ({
   </Pressable>
 );
 
+/** Nút tròn +/- */
+const NutSo = ({
+  icon,
+  nhan,
+  disabled,
+  onPress,
+}: {
+  icon: 'add' | 'remove';
+  nhan: string;
+  disabled?: boolean;
+  onPress: () => void;
+}) => {
+  const theme = useAppTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={nhan}
+      disabled={disabled}
+      onPress={onPress}
+      className={`h-9 w-9 items-center justify-center rounded-full border border-border ${
+        disabled ? 'opacity-30' : 'active:bg-primary/10'
+      }`}
+    >
+      <Ionicon name={icon} size={20} color={theme.PRIMARY} />
+    </Pressable>
+  );
+};
+
 const Nhan = ({ children }: { children: ReactNode }) => (
   <Text size="sm" className="font-medium text-foreground">
     {children}
@@ -101,7 +131,8 @@ const Dong = ({
  * @screen
  * @description Máy tính lương Gross <=> Net theo luật hiện hành: bảo hiểm bắt buộc (có trần BHXH
  * theo lương cơ sở, BHTN theo vùng), giảm trừ gia cảnh, thuế TNCN lũy tiến từng bậc, chi phí công
- * ty. Lương đóng bảo hiểm theo gross hoặc mức khác. Số người phụ thuộc + vùng lấy từ cài đặt chung (tab Tài khoản)
+ * ty. Lương đóng bảo hiểm theo gross hoặc mức khác. Vùng lấy từ cài đặt chung (tab Tài khoản), số
+ * người phụ thuộc theo danh sách người phụ thuộc tháng này (chỉnh tạm được để thử, không lưu)
  * @author thangnv
  * @createdAt 10/12/2026
  */
@@ -109,7 +140,11 @@ export default function SalaryCalculator() {
   const theme = useAppTheme();
   const insets = useSafeAreaInsets();
   const { params } = useAppRoute<'SalaryCalculator'>();
-  const soNguoiPhuThuoc = useAtomValue(soNguoiPhuThuocAtom);
+  const navigation = useAppNavigation();
+  const { soNguoiThangNay } = useNguoiPhuThuoc();
+  // Chỉnh tạm số người phụ thuộc để thử. null = theo danh sách
+  const [soNguoiThu, setSoNguoiThu] = useState<number | null>(null);
+  const soNguoiPhuThuoc = soNguoiThu ?? soNguoiThangNay;
   const vung = useAtomValue(vungLuongAtom);
 
   const [tuGross, setTuGross] = useState(true);
@@ -192,6 +227,53 @@ export default function SalaryCalculator() {
           </VStack>
 
           <CalculationSettingSummary />
+
+          <VStack className="gap-1 rounded-xl bg-secondary px-4 py-3">
+            <HStack className="items-center gap-3">
+              <Ionicon name="people-outline" size={20} color={theme.PRIMARY} />
+              <VStack className="flex-1">
+                <Text size="sm" className="font-medium">
+                  Người phụ thuộc
+                </Text>
+                <Text size="xs" className="text-muted-foreground">
+                  {soNguoiThu === null
+                    ? 'Theo danh sách tháng này'
+                    : `Đang thử, danh sách tháng này: ${soNguoiThangNay}`}
+                </Text>
+              </VStack>
+              <NutSo
+                icon="remove"
+                nhan="Bớt 1 người phụ thuộc"
+                disabled={soNguoiPhuThuoc <= 0}
+                onPress={() => setSoNguoiThu(soNguoiPhuThuoc - 1)}
+              />
+              <Text size="lg" className="w-6 text-center font-semibold">
+                {soNguoiPhuThuoc}
+              </Text>
+              <NutSo
+                icon="add"
+                nhan="Thêm 1 người phụ thuộc"
+                onPress={() => setSoNguoiThu(soNguoiPhuThuoc + 1)}
+              />
+            </HStack>
+            <HStack className="justify-end gap-4">
+              {soNguoiThu !== null && (
+                <Pressable accessibilityRole="button" onPress={() => setSoNguoiThu(null)}>
+                  <Text size="sm" className="font-medium text-primary">
+                    Theo danh sách
+                  </Text>
+                </Pressable>
+              )}
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => navigation.navigate(SCREENS_NAME.DEPENDENT_LIST)}
+              >
+                <Text size="sm" className="font-medium text-primary">
+                  Quản lý danh sách
+                </Text>
+              </Pressable>
+            </HStack>
+          </VStack>
 
           {!!ketQua && (
             <>

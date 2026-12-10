@@ -19,6 +19,8 @@ export const OTHER_INCOME_FORM = 'OtherIncomeForm'; //Thêm/sửa thu nhập ngo
 export const PENSION_ESTIMATE = 'PensionEstimate'; //Ước tính lương hưu
 export const SALARY_CALCULATOR = 'SalaryCalculator'; //Tính lương Gross <=> Net
 export const CAREER_MILESTONE_FORM = 'CareerMilestoneForm'; //Thêm/sửa mốc sự nghiệp tự thêm
+export const DEPENDENT_LIST = 'DependentList'; //Người phụ thuộc (giảm trừ gia cảnh)
+export const DEPENDENT_FORM = 'DependentForm'; //Thêm/sửa người phụ thuộc
 
 //Ví dụ - xoá khi đã có feature thật
 export const EXAMPLE_LIST = 'ExampleList'; //Danh sách ví dụ

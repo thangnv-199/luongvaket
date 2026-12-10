@@ -50,6 +50,3 @@ export const GIAM_TRU_GIA_CANH: { tuThang: string; banThan: number; nguoiPhuThuo
 
 /** Trần lương đóng BHTN = 20 × lương tối thiểu vùng (BHXH, BHYT: 20 × lương cơ sở) */
 export const HE_SO_TRAN_BHTN = 20;
-
-/** Số người phụ thuộc tối đa chọn được ở máy tính lương */
-export const SO_NGUOI_PHU_THUOC_TOI_DA = 10;

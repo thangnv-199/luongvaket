@@ -2,6 +2,8 @@ import { RootScreenConfig, ScreenOptions } from 'src/configs/navigation';
 import { SCREENS_NAME } from 'src/constants';
 import ToggleSalaryButton from 'src/features/Work/components/ToggleSalaryButton';
 import CareerMilestoneForm from 'src/features/Work/screens/CareerMilestoneForm';
+import DependentForm from 'src/features/Work/screens/DependentForm';
+import DependentList from 'src/features/Work/screens/DependentList';
 import IncomeStatistics from 'src/features/Work/screens/IncomeStatistics';
 import OtherIncomeForm from 'src/features/Work/screens/OtherIncomeForm';
 import PensionEstimate from 'src/features/Work/screens/PensionEstimate';
@@ -130,6 +132,23 @@ export const WORK_SCREEN: RootScreenConfig[] = [
         if (params?.thuNhapKhacId) return 'Sửa thu nhập';
         return params?.noiLamViecId ? 'Thêm thưởng / khác' : 'Thêm thu nhập ngoài công ty';
       })(),
+    }),
+  },
+  {
+    //Người phụ thuộc (giảm trừ gia cảnh)
+    name: SCREENS_NAME.DEPENDENT_LIST,
+    component: DependentList,
+    options: () => ({ headerTitle: 'Người phụ thuộc' }),
+  },
+  {
+    //Thêm/sửa người phụ thuộc
+    name: SCREENS_NAME.DEPENDENT_FORM,
+    component: DependentForm,
+    options: ({ route }: ScreenOptions) => ({
+      presentation: 'modal',
+      headerTitle: (route.params as { nguoiPhuThuocId?: number } | undefined)?.nguoiPhuThuocId
+        ? 'Sửa người phụ thuộc'
+        : 'Thêm người phụ thuộc',
     }),
   },
 ];

@@ -34,6 +34,8 @@ interface IFormValues {
   diaChi: string;
   ngheNghiep: string;
   noiLamViec: string;
+  maSoThue: string;
+  soCccd: string;
 }
 
 const DEFAULT_VALUES: IFormValues = {
@@ -46,6 +48,8 @@ const DEFAULT_VALUES: IFormValues = {
   diaChi: '',
   ngheNghiep: '',
   noiLamViec: '',
+  maSoThue: '',
+  soCccd: '',
 };
 
 const validationSchema: Yup.ObjectSchema<IFormValues> = Yup.object({
@@ -67,7 +71,16 @@ const validationSchema: Yup.ObjectSchema<IFormValues> = Yup.object({
   diaChi: Yup.string().defined(),
   ngheNghiep: Yup.string().defined(),
   noiLamViec: Yup.string().defined(),
+  maSoThue: Yup.string()
+    .defined()
+    .test('mst', 'Mã số thuế gồm 10 hoặc 12 chữ số', (v) => !v || PATTERNS.MA_SO_THUE.test(v)),
+  soCccd: Yup.string()
+    .defined()
+    .test('cccd', 'Số CCCD gồm 12 chữ số', (v) => !v || PATTERNS.CCCD.test(v)),
 });
+
+/** Chỉ giữ chữ số (CCCD, mã số thuế) */
+const chiGiuSo = (text: string) => text.replace(/\D/g, '');
 
 /** Chuỗi rỗng => null khi lưu */
 const rongThanhNull = (value: string) => value.trim() || null;
@@ -105,6 +118,8 @@ export default function PersonalInfo() {
       diaChi: thongTin.diaChi ?? '',
       ngheNghiep: thongTin.ngheNghiep ?? '',
       noiLamViec: thongTin.noiLamViec ?? '',
+      maSoThue: thongTin.maSoThue ?? '',
+      soCccd: thongTin.soCccd ?? '',
     });
   }, [thongTin, reset]);
 
@@ -120,6 +135,8 @@ export default function PersonalInfo() {
         diaChi: rongThanhNull(values.diaChi),
         ngheNghiep: rongThanhNull(values.ngheNghiep),
         noiLamViec: rongThanhNull(values.noiLamViec),
+        maSoThue: rongThanhNull(values.maSoThue),
+        soCccd: rongThanhNull(values.soCccd),
       },
       {
         onSuccess: () => {
@@ -223,6 +240,27 @@ export default function PersonalInfo() {
           <Text className="mt-2 font-semibold text-muted-foreground">Công việc</Text>
           <FormInput control={control} name="ngheNghiep" label="Nghề nghiệp" />
           <FormInput control={control} name="noiLamViec" label="Nơi làm việc" />
+
+          <Text className="mt-2 font-semibold text-muted-foreground">Giấy tờ</Text>
+          <FormInput
+            control={control}
+            name="soCccd"
+            label="Số CCCD"
+            placeholder="12 chữ số"
+            keyboardType="number-pad"
+            maxLength={12}
+            formatValue={chiGiuSo}
+          />
+          <FormInput
+            control={control}
+            name="maSoThue"
+            label="Mã số thuế cá nhân"
+            placeholder="10 hoặc 12 chữ số"
+            keyboardType="number-pad"
+            maxLength={12}
+            formatValue={chiGiuSo}
+            helperText="Từ 01/07/2025 số CCCD được dùng làm mã số thuế"
+          />
 
           <Button className="mt-2 h-12" isDisabled={isPending} onPress={() => onSubmit()}>
             {isPending && <ButtonSpinner color={theme.WHITE} />}

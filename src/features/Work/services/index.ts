@@ -23,3 +23,8 @@ export * from './Career.enum';
 export * from './Career.mutation';
 export * from './Career.query';
 export * from './Career.type';
+export * from './Dependent.api';
+export * from './Dependent.enum';
+export * from './Dependent.mutation';
+export * from './Dependent.query';
+export * from './Dependent.type';

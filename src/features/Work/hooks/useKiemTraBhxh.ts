@@ -3,7 +3,6 @@ import { useMemo } from 'react';
 import { useGetThongTinCaNhan } from 'src/features/Account/services';
 import {
   EMUC_DO_VAN_DE,
-  soNguoiPhuThuocAtom,
   useGetDanhSachMucDong,
   useGetDanhSachMucLuong,
   useGetDanhSachNoiLamViec,
@@ -12,6 +11,7 @@ import {
   vungLuongAtom,
 } from '../services';
 import { kiemTraQuyenLoiBhxh } from '../utils/insuranceCheck';
+import useNguoiPhuThuoc from './useNguoiPhuThuoc';
 
 /**
  * @hook
@@ -26,8 +26,8 @@ const useKiemTraBhxh = () => {
   const { data: dsMucDong, isLoading: isLoadingMucDong } = useGetDanhSachMucDong();
   const { data: thongTinCaNhan, isLoading: isLoadingCaNhan } = useGetThongTinCaNhan();
   const vungChung = useAtomValue(vungLuongAtom);
-  const soNguoiPhuThuoc = useAtomValue(soNguoiPhuThuocAtom);
   const dsDaBoQua = useAtomValue(vanDeDaBoQuaAtom);
+  const { ds: dsNguoiPhuThuoc, isLoading: isLoadingPhuThuoc } = useNguoiPhuThuoc();
 
   const ngaySinh = thongTinCaNhan?.ngaySinh ?? null;
   const gioiTinh = thongTinCaNhan?.gioiTinh ?? null;
@@ -40,11 +40,11 @@ const useKiemTraBhxh = () => {
         dsQuaTrinh: dsQuaTrinh ?? [],
         dsMucDong: dsMucDong ?? [],
         vungChung,
-        soNguoiPhuThuoc,
+        dsNguoiPhuThuoc,
         ngaySinh,
         gioiTinh,
       }),
-    [dsNoiLamViec, dsLuong, dsQuaTrinh, dsMucDong, vungChung, soNguoiPhuThuoc, ngaySinh, gioiTinh]
+    [dsNoiLamViec, dsLuong, dsQuaTrinh, dsMucDong, vungChung, dsNguoiPhuThuoc, ngaySinh, gioiTinh]
   );
 
   const { dsMo, dsBoQua } = useMemo(() => {
@@ -68,7 +68,8 @@ const useKiemTraBhxh = () => {
       isLoadingLuong ||
       isLoadingQuaTrinh ||
       isLoadingMucDong ||
-      isLoadingCaNhan,
+      isLoadingCaNhan ||
+      isLoadingPhuThuoc,
   };
 };
 

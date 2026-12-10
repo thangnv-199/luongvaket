@@ -7,6 +7,7 @@ import {
   SO_THANG_THU_VIEC_TOI_DA,
   TY_LE_DONG_THAP_CANH_BAO,
 } from '../services/InsuranceCheck.enum';
+import type { IKhoangPhuThuoc } from '../services/Dependent.type';
 import type {
   IKetQuaKiemTraBhxh,
   IVanDeBhxh,
@@ -21,6 +22,7 @@ import type { IMucLuong, INhomCongTy, INoiLamViec } from '../services/Work.type'
 import { chiSoThang, chuanHoaTen, nhomTheoCongTy, thangHienTaiIso } from './index';
 import { chiSoSangThangIso, tinhDuLieuThuNhap } from './income';
 import { uocTinhLuongHuu } from './pension';
+import { soNguoiPhuThuocTaiThang } from './dependent';
 import { tinhLuongTuNet } from './salaryCalculator';
 import { luongTheoThangDong, mucTranTheoThang, tyLeDongTheoThang } from './socialInsurance';
 
@@ -84,7 +86,7 @@ export const kiemTraQuyenLoiBhxh = ({
   dsQuaTrinh,
   dsMucDong,
   vungChung,
-  soNguoiPhuThuoc,
+  dsNguoiPhuThuoc,
   ngaySinh,
   gioiTinh,
   thangHienTai = chiSoThang(thangHienTaiIso()),
@@ -94,7 +96,7 @@ export const kiemTraQuyenLoiBhxh = ({
   dsQuaTrinh: IQuaTrinhDongBhxh[];
   dsMucDong: IMucDongBhxh[];
   vungChung: EVUNG_LUONG;
-  soNguoiPhuThuoc: number;
+  dsNguoiPhuThuoc: IKhoangPhuThuoc[]; // đếm số người phụ thuộc theo từng tháng
   ngaySinh: string | null;
   gioiTinh: EGIOI_TINH | null;
   thangHienTai?: number;
@@ -245,7 +247,7 @@ export const kiemTraQuyenLoiBhxh = ({
         : undefined;
       if (!net) continue;
       const gross = tinhLuongTuNet(net, {
-        soNguoiPhuThuoc,
+        soNguoiPhuThuoc: soNguoiPhuThuocTaiThang(dsNguoiPhuThuoc, iso),
         vung,
         luongDongBh: mucDong,
         thang: iso,

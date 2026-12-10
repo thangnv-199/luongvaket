@@ -11,7 +11,7 @@ export const getThongTinCaNhanKey = 'getThongTinCaNhan';
 export const getThongTinCaNhan = async (): Promise<IThongTinCaNhan | null> => {
   const rows = await queryRows<IThongTinCaNhan>(
     `SELECT hoTen, bietDanh, ngaySinh, gioiTinh, soDienThoai, email, diaChi, ngheNghiep,
-       noiLamViec, capNhatLuc
+       noiLamViec, maSoThue, soCccd, capNhatLuc
      FROM thong_tin_ca_nhan WHERE id = 1`
   );
   return rows[0] ?? null;
@@ -21,13 +21,14 @@ export const getThongTinCaNhan = async (): Promise<IThongTinCaNhan | null> => {
 export const luuThongTinCaNhan = async (payload: ILuuThongTinCaNhanPayload): Promise<void> => {
   await db.execute(
     `INSERT INTO thong_tin_ca_nhan
-       (id, hoTen, bietDanh, ngaySinh, gioiTinh, soDienThoai, email, diaChi, ngheNghiep, noiLamViec)
-     VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+       (id, hoTen, bietDanh, ngaySinh, gioiTinh, soDienThoai, email, diaChi, ngheNghiep, noiLamViec,
+        maSoThue, soCccd)
+     VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT(id) DO UPDATE SET
        hoTen = excluded.hoTen, bietDanh = excluded.bietDanh, ngaySinh = excluded.ngaySinh,
        gioiTinh = excluded.gioiTinh, soDienThoai = excluded.soDienThoai, email = excluded.email,
        diaChi = excluded.diaChi, ngheNghiep = excluded.ngheNghiep, noiLamViec = excluded.noiLamViec,
-       capNhatLuc = datetime('now')`,
+       maSoThue = excluded.maSoThue, soCccd = excluded.soCccd, capNhatLuc = datetime('now')`,
     [
       payload.hoTen,
       payload.bietDanh,
@@ -38,6 +39,8 @@ export const luuThongTinCaNhan = async (payload: ILuuThongTinCaNhanPayload): Pro
       payload.diaChi,
       payload.ngheNghiep,
       payload.noiLamViec,
+      payload.maSoThue,
+      payload.soCccd,
     ]
   );
 };

@@ -79,7 +79,7 @@ const kiemTra = (thamSo: Partial<Parameters<typeof kiemTraQuyenLoiBhxh>[0]>) =>
     dsQuaTrinh: [],
     dsMucDong: [],
     vungChung: EVUNG_LUONG.I,
-    soNguoiPhuThuoc: 0,
+    dsNguoiPhuThuoc: [],
     ngaySinh: null,
     gioiTinh: null,
     thangHienTai: THANG_HIEN_TAI,
