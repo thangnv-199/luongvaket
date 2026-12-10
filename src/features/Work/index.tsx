@@ -4,6 +4,7 @@ import { Heading } from 'src/components/ui/heading';
 import { VStack } from 'src/components/ui/vstack';
 import IncomeCard from './components/IncomeCard';
 import PensionCard from './components/PensionCard';
+import SalaryCalculatorCard from './components/SalaryCalculatorCard';
 import SocialInsuranceCard from './components/SocialInsuranceCard';
 import WorkplaceCard from './components/WorkplaceCard';
 
@@ -25,6 +26,7 @@ export default function Work() {
         <VStack space="md">
           <WorkplaceCard />
           <IncomeCard />
+          <SalaryCalculatorCard />
           <SocialInsuranceCard />
           <PensionCard />
         </VStack>

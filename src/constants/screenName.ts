@@ -15,6 +15,7 @@ export const SOCIAL_INSURANCE_LEVEL_FORM = 'SocialInsuranceLevelForm'; //Thêm/s
 export const INCOME_STATISTICS = 'IncomeStatistics'; //Thống kê thu nhập
 export const OTHER_INCOME_FORM = 'OtherIncomeForm'; //Thêm/sửa thu nhập ngoài lương
 export const PENSION_ESTIMATE = 'PensionEstimate'; //Ước tính lương hưu
+export const SALARY_CALCULATOR = 'SalaryCalculator'; //Tính lương Gross <=> Net
 
 //Ví dụ - xoá khi đã có feature thật
 export const EXAMPLE_LIST = 'ExampleList'; //Danh sách ví dụ

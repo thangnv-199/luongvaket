@@ -83,3 +83,24 @@ export const tangLuongGiaDinhAtom = atom(
   }
 );
 tangLuongGiaDinhAtom.debugLabel = 'tangLuongGiaDinhAtom';
+
+const soNguoiPhuThuocBaseAtom = atom(0);
+soNguoiPhuThuocBaseAtom.onMount = (set) => {
+  asyncStorage
+    .get<number>(ASYNC_STORAGE_KEYS.SO_NGUOI_PHU_THUOC)
+    .then((value) => value !== undefined && set(value));
+};
+
+/**
+ * @atom
+ * @description Số người phụ thuộc đăng ký giảm trừ gia cảnh (máy tính lương Gross <=> Net).
+ * Mặc định 0, lưu AsyncStorage
+ */
+export const soNguoiPhuThuocAtom = atom(
+  (get) => get(soNguoiPhuThuocBaseAtom),
+  (_get, set, value: number) => {
+    set(soNguoiPhuThuocBaseAtom, value);
+    asyncStorage.set(ASYNC_STORAGE_KEYS.SO_NGUOI_PHU_THUOC, value);
+  }
+);
+soNguoiPhuThuocAtom.debugLabel = 'soNguoiPhuThuocAtom';

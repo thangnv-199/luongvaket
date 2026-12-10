@@ -5,6 +5,8 @@ import { Alert, KeyboardAvoidingView, Platform, ScrollView } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 import EmptyData from 'src/components/EmptyData';
+import { Ionicon } from 'src/components/Icons';
+import { Pressable } from 'src/components/ui/pressable';
 import FormInput from 'src/components/FormInput';
 import LoadingScreen from 'src/components/LoadingScreen';
 import { Button, ButtonSpinner, ButtonText } from 'src/components/ui/button';
@@ -18,7 +20,7 @@ import { Textarea, TextareaInput } from 'src/components/ui/textarea';
 import { VStack } from 'src/components/ui/vstack';
 import { useAppNavigation, useAppRoute } from 'src/configs/navigation';
 import { useAppTheme } from 'src/configs/theme';
-import { MONTH_FORMAT } from 'src/constants';
+import { MONTH_FORMAT, SCREENS_NAME } from 'src/constants';
 import * as Yup from 'yup';
 import {
   useGetDanhSachMucLuong,
@@ -105,7 +107,7 @@ export default function SalaryForm() {
     });
   }, [noiLamViec, dsLuongKhac]);
 
-  const { control, handleSubmit, reset } = useForm<IFormValues>({
+  const { control, handleSubmit, reset, getValues } = useForm<IFormValues>({
     defaultValues: { tuThang: '', soTien: '', ghiChu: '' },
     resolver: yupResolver(validationSchema),
     mode: 'onTouched',
@@ -214,6 +216,20 @@ export default function SalaryForm() {
             formatValue={formatTienKhiGo}
             helperText="Lương net: số tiền thực nhận hằng tháng sau khi đã trừ BHXH, BHYT, BHTN và thuế TNCN"
           />
+          <Pressable
+            accessibilityRole="button"
+            onPress={() =>
+              navigation.navigate(SCREENS_NAME.SALARY_CALCULATOR, {
+                gross: tienSangSo(getValues('soTien')) || undefined,
+              })
+            }
+            className="-mt-2 flex-row items-center gap-1 self-start active:opacity-60"
+          >
+            <Ionicon name="calculator-outline" size={16} color={theme.PRIMARY} />
+            <Text size="sm" className="font-medium text-primary">
+              Chỉ biết lương gross? Quy đổi sang net
+            </Text>
+          </Pressable>
 
           <FormControl>
             <FormControlLabel>

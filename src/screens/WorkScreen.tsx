@@ -4,6 +4,7 @@ import ToggleSalaryButton from 'src/features/Work/components/ToggleSalaryButton'
 import IncomeStatistics from 'src/features/Work/screens/IncomeStatistics';
 import OtherIncomeForm from 'src/features/Work/screens/OtherIncomeForm';
 import PensionEstimate from 'src/features/Work/screens/PensionEstimate';
+import SalaryCalculator from 'src/features/Work/screens/SalaryCalculator';
 import SalaryForm from 'src/features/Work/screens/SalaryForm';
 import SocialInsurance from 'src/features/Work/screens/SocialInsurance';
 import SocialInsuranceLevelForm from 'src/features/Work/screens/SocialInsuranceLevelForm';
@@ -90,6 +91,12 @@ export const WORK_SCREEN: RootScreenConfig[] = [
       headerTitle: 'Thống kê thu nhập',
       headerRight: () => <ToggleSalaryButton />,
     }),
+  },
+  {
+    //Tính lương Gross <=> Net
+    name: SCREENS_NAME.SALARY_CALCULATOR,
+    component: SalaryCalculator,
+    options: () => ({ headerTitle: 'Tính lương Gross ↔ Net' }),
   },
   {
     //Ước tính lương hưu

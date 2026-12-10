@@ -9,3 +9,5 @@ export const HIEN_LUONG_MAC_DINH = 'myappmylife_hien_luong_mac_dinh';
 export const VUNG_LUONG = 'myappmylife_vung_luong';
 // Giả định tăng lương đóng BHXH mỗi năm (%) khi ước tính lương hưu
 export const TANG_LUONG_GIA_DINH = 'myappmylife_tang_luong_gia_dinh';
+// Số người phụ thuộc (giảm trừ gia cảnh) ở máy tính lương Gross <=> Net
+export const SO_NGUOI_PHU_THUOC = 'myappmylife_so_nguoi_phu_thuoc';
