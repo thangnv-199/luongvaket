@@ -2,6 +2,7 @@ import { RootScreenConfig, ScreenOptions } from 'src/configs/navigation';
 import { SCREENS_NAME } from 'src/constants';
 import ToggleSalaryButton from 'src/features/Work/components/ToggleSalaryButton';
 import InsuranceCheck from 'src/features/Work/screens/InsuranceCheck';
+import CareerMilestoneForm from 'src/features/Work/screens/CareerMilestoneForm';
 import IncomeStatistics from 'src/features/Work/screens/IncomeStatistics';
 import OtherIncomeForm from 'src/features/Work/screens/OtherIncomeForm';
 import PensionEstimate from 'src/features/Work/screens/PensionEstimate';
@@ -106,6 +107,15 @@ export const WORK_SCREEN: RootScreenConfig[] = [
     options: () => ({
       headerTitle: 'Ước tính lương hưu',
       headerRight: () => <ToggleSalaryButton />,
+    }),
+  },
+  {
+    //Thêm/sửa mốc sự nghiệp tự thêm
+    name: SCREENS_NAME.CAREER_MILESTONE_FORM,
+    component: CareerMilestoneForm,
+    options: ({ route }: ScreenOptions) => ({
+      presentation: 'modal',
+      headerTitle: (route.params as { mocId?: number } | undefined)?.mocId ? 'Sửa mốc' : 'Thêm mốc',
     }),
   },
   {

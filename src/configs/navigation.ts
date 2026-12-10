@@ -37,6 +37,7 @@ export type RootStackParamList = {
   OtherIncomeForm: { thuNhapKhacId?: number; noiLamViecId?: number; thang?: string } | undefined;
   PensionEstimate: undefined; //Ước tính lương hưu
   InsuranceCheck: undefined; //Kiểm tra quyền lợi BHXH
+  CareerMilestoneForm: { mocId?: number } | undefined; //Thêm (không có id) / sửa mốc sự nghiệp tự thêm
   SalaryCalculator: { gross?: number } | undefined; //Tính lương Gross <=> Net (gross = điền sẵn)
 
   //Ví dụ - xoá khi đã có feature thật

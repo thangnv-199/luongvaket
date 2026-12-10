@@ -1,5 +1,6 @@
 import { QueryClient, useMutation, useQueryClient } from '@tanstack/react-query';
 import Toast from 'react-native-toast-message';
+import { lamMoiMocTuThem } from './Career.mutation';
 import { lamMoiThuNhapKhac } from './Income.mutation';
 import { lamMoiQuaTrinhDong } from './SocialInsurance.mutation';
 import {
@@ -54,6 +55,7 @@ export const useXoaNoiLamViec = () => {
       lamMoiMucLuong(queryClient);
       lamMoiQuaTrinhDong(queryClient);
       lamMoiThuNhapKhac(queryClient);
+      lamMoiMocTuThem(queryClient);
     },
     onError: (error) => {
       Toast.show({ type: 'error', text1: 'Không xoá được nơi làm việc', text2: String(error) });

@@ -68,6 +68,7 @@ export const xoaNoiLamViec = async (id: number): Promise<void> => {
       id,
     ]);
     await tx.execute('DELETE FROM thu_nhap_khac WHERE noiLamViecId = ?', [id]);
+    await tx.execute('UPDATE moc_su_nghiep SET noiLamViecId = NULL WHERE noiLamViecId = ?', [id]);
     await tx.execute('DELETE FROM noi_lam_viec WHERE id = ?', [id]);
   });
 };

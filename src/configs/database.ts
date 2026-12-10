@@ -139,6 +139,21 @@ const MIGRATIONS: string[][] = [
   // v9: Vùng lương tối thiểu (1–4) của từng nơi làm việc, kiểm tra mức đóng BHXH tối thiểu. NULL =
   // theo vùng chung (vungLuongAtom)
   ['ALTER TABLE noi_lam_viec ADD COLUMN vungLuong INTEGER'],
+  // v10: Mốc sự nghiệp tự thêm (chứng chỉ, khen thưởng, dự án...) cho Timeline sự nghiệp.
+  // noiLamViecId tuỳ chọn (xoá nơi làm việc => set NULL, giữ mốc, Work.api.ts)
+  [
+    `CREATE TABLE moc_su_nghiep (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      thang TEXT NOT NULL,           -- YYYY-MM
+      tieuDe TEXT NOT NULL,
+      loai TEXT NOT NULL,            -- ELOAI_MOC_TU_THEM
+      noiLamViecId INTEGER REFERENCES noi_lam_viec(id),
+      moTa TEXT,
+      taoLuc TEXT NOT NULL DEFAULT (datetime('now')),
+      capNhatLuc TEXT NOT NULL DEFAULT (datetime('now'))
+    )`,
+    'CREATE INDEX idx_moc_su_nghiep_thang ON moc_su_nghiep (thang)',
+  ],
 ];
 
 /** Chạy các migration chưa chạy. Gọi 1 lần khi mở app (src/Main.tsx), trước khi render. */
