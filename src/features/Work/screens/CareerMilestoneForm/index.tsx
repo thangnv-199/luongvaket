@@ -278,7 +278,7 @@ export default function CareerMilestoneForm() {
           </FormControl>
 
           <Button className="mt-2 h-12" isDisabled={isBusy} onPress={() => onSubmit()}>
-            {isSaving && <ButtonSpinner color={theme.WHITE} />}
+            {isSaving && <ButtonSpinner color={theme.PRIMARY_FOREGROUND} />}
             <ButtonText>Lưu</ButtonText>
           </Button>
 

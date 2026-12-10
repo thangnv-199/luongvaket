@@ -87,13 +87,13 @@ module.exports = {
           foreground: 'rgb(var(--accent-foreground)/<alpha-value>)',
         },
 
-        // [luongket] Màu theo Figma (src/configs/theme.light.ts)
-        bluegray: {
-          1: 'rgb(var(--bluegray-1)/<alpha-value>)',
-          2: 'rgb(var(--bluegray-2)/<alpha-value>)',
-          3: 'rgb(var(--bluegray-3)/<alpha-value>)',
+        // [luongket] Màu riêng của app (đồng bộ src/configs/theme.light.ts + theme.dark.ts)
+        'warm-gray': {
+          1: 'rgb(var(--gray-1)/<alpha-value>)',
+          2: 'rgb(var(--gray-2)/<alpha-value>)',
+          3: 'rgb(var(--gray-3)/<alpha-value>)',
         },
-        'light-blue': 'rgb(var(--light-blue)/<alpha-value>)',
+        'primary-soft': 'rgb(var(--primary-soft)/<alpha-value>)',
         liner: 'rgb(var(--liner)/<alpha-value>)',
         'light-gray': 'rgb(var(--light-gray)/<alpha-value>)',
         'point-orange': 'rgb(var(--orange)/<alpha-value>)',

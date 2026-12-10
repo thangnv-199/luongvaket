@@ -261,7 +261,7 @@ export default function PersonalInfo() {
           />
 
           <Button className="mt-2 h-12" isDisabled={isPending} onPress={() => onSubmit()}>
-            {isPending && <ButtonSpinner color={theme.WHITE} />}
+            {isPending && <ButtonSpinner color={theme.PRIMARY_FOREGROUND} />}
             <ButtonText>Lưu</ButtonText>
           </Button>
         </VStack>

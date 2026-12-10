@@ -4,8 +4,8 @@ import { vars } from 'nativewind';
 export const colors = {
   // Đồng bộ với src/configs/theme.light.ts (màu dùng cho styled-components / useAppTheme)
   light: {
-    '--primary': '33 124 217', // PRIMARY #217CD9
-    '--primary-foreground': '255 255 255',
+    '--primary': '184 125 0', // PRIMARY #B87D00
+    '--primary-foreground': '32 36 38', // PRIMARY_FOREGROUND #202426
     '--card': '255 255 255',
     '--secondary': '242 242 242', // BACKGROUND_SECONDARY
     '--secondary-foreground': '32 36 38',
@@ -18,45 +18,45 @@ export const colors = {
     '--foreground': '32 36 38', // TEXT_PRIMARY
     '--border': '231 231 231', // BORDER_PRIMARY
     '--input': '188 190 190', // BORDER_SECONDARY
-    '--ring': '33 124 217',
+    '--ring': '184 125 0',
     '--accent': '242 242 242',
     '--accent-foreground': '52 52 52',
-    // Màu theo Figma (đồng bộ theme.light.ts)
-    '--bluegray-1': '15 46 77', // BLUEGRAY_1 #0F2E4D
-    '--bluegray-2': '122 138 153', // BLUEGRAY_2 #7A8A99
-    '--bluegray-3': '143 161 178', // BLUEGRAY_3 #8FA1B2
-    '--light-blue': '229 242 255', // LIGHT_BLUE #E5F2FF
-    '--liner': '207 218 229', // LINER #CFDAE5
+    // Nhóm trung tính xám ấm (đồng bộ theme.light.ts)
+    '--gray-1': '43 42 39', // GRAY_1 #2B2A27
+    '--gray-2': '125 122 115', // GRAY_2 #7D7A73
+    '--gray-3': '168 165 158', // GRAY_3 #A8A59E
+    '--primary-soft': '255 244 214', // PRIMARY_SOFT #FFF4D6
+    '--liner': '230 225 214', // LINER #E6E1D6
     '--light-gray': '245 245 245', // LIGHT_GRAY #F5F5F5
-    '--orange': '255 140 38', // ORANGE #FF8C26
+    '--orange': '200 70 15', // ORANGE #C8460F
     '--success-green': '70 182 73', // SUCCESS_GREEN #46B649
   },
   // Đồng bộ với src/configs/theme.dark.ts
   dark: {
-    '--primary': '61 147 235', // PRIMARY #3D93EB
-    '--primary-foreground': '255 255 255',
-    '--card': '26 32 39', // BACKGROUND_SECONDARY
-    '--secondary': '26 32 39', // BACKGROUND_SECONDARY #1A2027
-    '--secondary-foreground': '236 239 241',
-    '--background': '15 20 25', // BACKGROUND_PRIMARY #0F1419
-    '--popover': '26 32 39',
-    '--popover-foreground': '236 239 241',
-    '--muted': '26 32 39',
-    '--muted-foreground': '167 176 184', // TEXT_SECONDARY #A7B0B8
+    '--primary': '245 180 0', // PRIMARY #F5B400
+    '--primary-foreground': '20 19 17', // PRIMARY_FOREGROUND #141311
+    '--card': '31 29 26', // BACKGROUND_SECONDARY
+    '--secondary': '31 29 26', // BACKGROUND_SECONDARY #1F1D1A
+    '--secondary-foreground': '238 236 232',
+    '--background': '20 19 17', // BACKGROUND_PRIMARY #141311
+    '--popover': '31 29 26',
+    '--popover-foreground': '238 236 232',
+    '--muted': '31 29 26',
+    '--muted-foreground': '179 174 166', // TEXT_SECONDARY #B3AEA6
     '--destructive': '255 69 58', // ERROR #FF453A
-    '--foreground': '236 239 241', // TEXT_PRIMARY #ECEFF1
-    '--border': '42 48 56', // BORDER_PRIMARY #2A3038
-    '--input': '61 69 77', // BORDER_SECONDARY #3D454D
-    '--ring': '61 147 235',
-    '--accent': '31 37 43',
-    '--accent-foreground': '236 239 241',
-    '--bluegray-1': '220 230 240', // BLUEGRAY_1 #DCE6F0
-    '--bluegray-2': '138 154 169', // BLUEGRAY_2 #8A9AA9
-    '--bluegray-3': '111 129 147', // BLUEGRAY_3 #6F8193
-    '--light-blue': '22 40 59', // LIGHT_BLUE #16283B
-    '--liner': '44 58 72', // LINER #2C3A48
-    '--light-gray': '31 37 43', // LIGHT_GRAY #1F252B
-    '--orange': '255 154 64', // ORANGE #FF9A40
+    '--foreground': '238 236 232', // TEXT_PRIMARY #EEECE8
+    '--border': '46 43 39', // BORDER_PRIMARY #2E2B27
+    '--input': '69 65 59', // BORDER_SECONDARY #45413B
+    '--ring': '245 180 0',
+    '--accent': '34 32 28',
+    '--accent-foreground': '238 236 232',
+    '--gray-1': '237 234 228', // GRAY_1 #EDEAE4
+    '--gray-2': '153 149 141', // GRAY_2 #99958D
+    '--gray-3': '119 115 108', // GRAY_3 #77736C
+    '--primary-soft': '46 38 16', // PRIMARY_SOFT #2E2610
+    '--liner': '58 54 48', // LINER #3A3630
+    '--light-gray': '34 32 28', // LIGHT_GRAY #22201C
+    '--orange': '255 122 69', // ORANGE #FF7A45
     '--success-green': '91 201 94', // SUCCESS_GREEN #5BC95E
   },
 };

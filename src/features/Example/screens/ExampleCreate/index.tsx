@@ -75,7 +75,7 @@ export default function ExampleCreate() {
         </FormControl>
 
         <Button isDisabled={isPending} onPress={() => onSubmit()}>
-          {isPending && <ButtonSpinner color={theme.WHITE} />}
+          {isPending && <ButtonSpinner color={theme.PRIMARY_FOREGROUND} />}
           <ButtonText>Lưu</ButtonText>
         </Button>
       </VStack>

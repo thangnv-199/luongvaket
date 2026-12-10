@@ -128,7 +128,7 @@ export default function BackupSection() {
       )}
 
       <Button className="h-12" isDisabled={dangSaoLuu} onPress={() => onSubmit()}>
-        {dangSaoLuu && <ButtonSpinner color={theme.WHITE} />}
+        {dangSaoLuu && <ButtonSpinner color={theme.PRIMARY_FOREGROUND} />}
         <ButtonText>{dangSaoLuu ? 'Đang tạo file...' : 'Sao lưu ngay'}</ButtonText>
       </Button>
     </VStack>

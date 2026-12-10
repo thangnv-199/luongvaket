@@ -10,9 +10,9 @@ import { SCREENS_NAME } from 'src/constants';
 
 interface IRenderIconParams {
   focused: boolean;
-  /** Màu chính: PRIMARY khi chọn, BLUEGRAY_2 khi không chọn */
+  /** Màu chính: PRIMARY khi chọn, GRAY_2 khi không chọn */
   color: string;
-  /** Màu nhấn (nút tay cầm): SUCCESS_GREEN khi chọn, BLUEGRAY_2 khi không chọn */
+  /** Màu nhấn (nút tay cầm): SUCCESS_GREEN khi chọn, GRAY_2 khi không chọn */
   accentColor: string;
 }
 
@@ -62,8 +62,8 @@ export default function TabBar({ state, navigation }: BottomTabBarProps) {
         if (!config) return null;
 
         const focused = state.index === index;
-        const color = focused ? theme.PRIMARY : theme.BLUEGRAY_2;
-        const accentColor = focused ? theme.SUCCESS_GREEN : theme.BLUEGRAY_2;
+        const color = focused ? theme.PRIMARY : theme.GRAY_2;
+        const accentColor = focused ? theme.SUCCESS_GREEN : theme.GRAY_2;
         const isMultiline = config.label.includes('\n');
 
         const handlePress = () => {
