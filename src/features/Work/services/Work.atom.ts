@@ -51,8 +51,9 @@ vungLuongBaseAtom.onMount = (set) => {
 
 /**
  * @atom
- * @description Vùng lương tối thiểu nơi làm việc (tính trần trợ cấp thất nghiệp). Mặc định
- * Vùng I, chọn trong modal trợ cấp thất nghiệp, lưu AsyncStorage
+ * @description Vùng lương tối thiểu chung: dùng khi nơi làm việc chưa chọn vùng, tính trần BHTN /
+ * trợ cấp thất nghiệp, máy tính lương. Mặc định Vùng I, chỉ chọn ở tab Tài khoản > Tính toán
+ * (các màn khác chỉ xem), lưu AsyncStorage
  */
 export const vungLuongAtom = atom(
   (get) => get(vungLuongBaseAtom),
@@ -93,8 +94,8 @@ soNguoiPhuThuocBaseAtom.onMount = (set) => {
 
 /**
  * @atom
- * @description Số người phụ thuộc đăng ký giảm trừ gia cảnh (máy tính lương Gross <=> Net).
- * Mặc định 0, lưu AsyncStorage
+ * @description Số người phụ thuộc đăng ký giảm trừ gia cảnh (thuế TNCN, máy tính lương). Mặc định
+ * 0, chỉ chọn ở tab Tài khoản > Tính toán (các màn khác chỉ xem), lưu AsyncStorage
  */
 export const soNguoiPhuThuocAtom = atom(
   (get) => get(soNguoiPhuThuocBaseAtom),

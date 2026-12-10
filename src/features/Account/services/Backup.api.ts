@@ -14,7 +14,11 @@ import type { ThemeMode } from 'src/configs/theme';
 import { ASYNC_STORAGE_KEYS } from 'src/constants';
 import asyncStorage from 'src/utils/asyncStorage';
 import { getSavedThemeMode, saveThemeMode } from 'src/utils/themeModeStorage';
-import { authenticateAppLock, isAppLockEnabled } from 'src/features/AppLock/services';
+import {
+  authenticateAppLock,
+  chayKhongTuKhoa,
+  isAppLockEnabled,
+} from 'src/features/AppLock/services';
 import { docFileSaoLuu, giaiMaFileSaoLuu, taoFileSaoLuu, tenFileSaoLuu } from '../utils/backup';
 import type { IDongDuLieu, IFileSaoLuuDaDoc, INoiDungSaoLuu } from './Backup.type';
 
@@ -97,12 +101,14 @@ export const saoLuuDuLieu = async (matKhau?: string | null): Promise<string | nu
   await FS.writeFile(duongDan, await taoNoiDungFile(matKhau), 'utf8');
 
   try {
-    const [ketQua] = await saveDocuments({
-      sourceUris: [encodeURI(`file://${duongDan}`)],
-      mimeType: 'application/json',
-      fileName: tenFile,
-      copy: true,
-    });
+    const [ketQua] = await chayKhongTuKhoa(() =>
+      saveDocuments({
+        sourceUris: [encodeURI(`file://${duongDan}`)],
+        mimeType: 'application/json',
+        fileName: tenFile,
+        copy: true,
+      })
+    );
     if (ketQua.error) throw new Error(ketQua.error);
     await asyncStorage.set(ASYNC_STORAGE_KEYS.LAN_SAO_LUU_GAN_NHAT, new Date().toISOString());
     return ketQua.name ?? tenFile;
@@ -118,7 +124,7 @@ export const saoLuuDuLieu = async (matKhau?: string | null): Promise<string | nu
 export const chonFileSaoLuu = async (): Promise<IFileSaoLuuDaDoc | null> => {
   let file;
   try {
-    [file] = await pick({ type: [types.allFiles] });
+    [file] = await chayKhongTuKhoa(() => pick({ type: [types.allFiles] }));
   } catch (error) {
     if (laHuy(error)) return null;
     throw error;

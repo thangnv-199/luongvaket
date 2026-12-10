@@ -1,14 +1,12 @@
-import { useAtom, useAtomValue } from 'jotai';
+import { useAtomValue } from 'jotai';
 import { ReactNode } from 'react';
 import { Ionicon } from 'src/components/Icons';
 import { Box } from 'src/components/ui/box';
 import { HStack } from 'src/components/ui/hstack';
-import { Pressable } from 'src/components/ui/pressable';
 import { Text } from 'src/components/ui/text';
 import { VStack } from 'src/components/ui/vstack';
 import { useAppTheme } from 'src/configs/theme';
 import {
-  EVUNG_LUONG,
   HAN_NOP_HO_SO_TCTN,
   HE_SO_TRAN_TCTN,
   hienLuongAtom,
@@ -28,6 +26,7 @@ import {
 } from '../../services';
 import { formatLuong, formatSoThang, isoSangThangHienThi } from '../../utils';
 import { conHanNopHoSoTroCap } from '../../utils/socialInsurance';
+import CalculationSettingSummary from '../CalculationSettingSummary';
 import InfoModal, { InfoBullet, InfoSection } from '../InfoModal';
 
 interface IUnemploymentBenefitModalProps {
@@ -75,7 +74,7 @@ export default function UnemploymentBenefitModal({
   data,
 }: IUnemploymentBenefitModalProps) {
   const hien = useAtomValue(hienLuongAtom);
-  const [vung, setVung] = useAtom(vungLuongAtom);
+  const vung = useAtomValue(vungLuongAtom);
   const tien = (soTien: number) => formatLuong(soTien, hien);
   const conHan = conHanNopHoSoTroCap(data.soThangDaNghi);
   const luongToiThieuVung = LUONG_TOI_THIEU_VUNG[LUONG_TOI_THIEU_VUNG.length - 1];
@@ -103,28 +102,7 @@ export default function UnemploymentBenefitModal({
       </VStack>
 
       <InfoSection tieuDe="Vùng lương tối thiểu nơi làm việc">
-        <HStack className="gap-2">
-          {Object.values(EVUNG_LUONG)
-            .filter((v): v is EVUNG_LUONG => typeof v === 'number')
-            .map((item) => {
-              const selected = item === vung;
-              return (
-                <Pressable
-                  key={item}
-                  accessibilityRole="radio"
-                  accessibilityState={{ selected }}
-                  onPress={() => setVung(item)}
-                  className={`flex-1 items-center rounded-lg border py-2 ${
-                    selected ? 'border-primary bg-primary/10' : 'border-border'
-                  }`}
-                >
-                  <Text size="sm" className={selected ? 'font-medium text-primary' : ''}>
-                    {VUNG_LUONG_LABEL[item]}
-                  </Text>
-                </Pressable>
-              );
-            })}
-        </HStack>
+        <CalculationSettingSummary nguoiPhuThuoc={false} onTruocKhiDoi={onClose} />
         {/* Mô tả + mức lương tối thiểu của vùng đang chọn (đổi theo lựa chọn) */}
         <VStack className="gap-1 rounded-xl bg-secondary px-3 py-2.5">
           <Text size="sm" className="font-medium">

@@ -6,6 +6,8 @@ import UIKit
 class SceneDelegate: RCTDefaultReactNativeFactoryDelegate, UIWindowSceneDelegate {
   var window: UIWindow?
   var reactNativeFactory: RCTReactNativeFactory?
+  /// [myappmylife] Lớp che nội dung khi app không active (danh sách app đang mở)
+  private var privacyView: UIView?
 
   func scene(
     _ scene: UIScene,
@@ -44,6 +46,36 @@ class SceneDelegate: RCTDefaultReactNativeFactoryDelegate, UIWindowSceneDelegate
     )
 
    
+  }
+
+  // [myappmylife] Che nội dung app ở danh sách app đang mở nếu đã bật (src/utils/privacyScreen.ts,
+  // Settings => UserDefaults). Ảnh chụp cho app switcher lấy sau khi app không còn active
+  func sceneWillResignActive(_ scene: UIScene) {
+    guard UserDefaults.standard.bool(forKey: "myappmylife_che_noi_dung"),
+      let window = window, privacyView == nil
+    else { return }
+
+    let view = UIView(frame: window.bounds)
+    view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+    view.backgroundColor = .systemBackground
+    let icon = UIImageView(image: UIImage(systemName: "lock.fill"))
+    icon.tintColor = .secondaryLabel
+    icon.contentMode = .scaleAspectFit
+    icon.translatesAutoresizingMaskIntoConstraints = false
+    view.addSubview(icon)
+    NSLayoutConstraint.activate([
+      icon.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+      icon.centerYAnchor.constraint(equalTo: view.centerYAnchor),
+      icon.widthAnchor.constraint(equalToConstant: 48),
+      icon.heightAnchor.constraint(equalToConstant: 48),
+    ])
+    window.addSubview(view)
+    privacyView = view
+  }
+
+  func sceneDidBecomeActive(_ scene: UIScene) {
+    privacyView?.removeFromSuperview()
+    privacyView = nil
   }
 
   func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {

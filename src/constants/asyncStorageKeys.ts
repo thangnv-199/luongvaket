@@ -15,3 +15,8 @@ export const SO_NGUOI_PHU_THUOC = 'myappmylife_so_nguoi_phu_thuoc';
 export const VAN_DE_BHXH_DA_BO_QUA = 'myappmylife_van_de_bhxh_da_bo_qua';
 // Thời điểm sao lưu dữ liệu gần nhất (ISO 8601), để nhắc sao lưu ở tab Tài khoản. Không đưa vào file sao lưu
 export const LAN_SAO_LUU_GAN_NHAT = 'myappmylife_lan_sao_luu_gan_nhat';
+// Thời gian rời app thì tự khoá lại (ms): 0 | 30000 | 300000. Cài trong máy, không đưa vào file sao lưu
+export const THOI_GIAN_TU_KHOA = 'myappmylife_thoi_gian_tu_khoa';
+// Che nội dung app ở danh sách app đang mở (boolean). Lưu ở storage native (src/utils/privacyScreen.ts),
+// KHÔNG phải AsyncStorage; native đọc cùng key (PrivacyScreenModule.kt, SceneDelegate.swift)
+export const CHE_NOI_DUNG = 'myappmylife_che_noi_dung';

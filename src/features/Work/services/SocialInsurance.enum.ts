@@ -180,6 +180,8 @@ export enum EVUNG_LUONG {
   IV = 4,
 }
 
+export const DS_VUNG_LUONG = [EVUNG_LUONG.I, EVUNG_LUONG.II, EVUNG_LUONG.III, EVUNG_LUONG.IV];
+
 export const VUNG_LUONG_LABEL: Record<EVUNG_LUONG, string> = {
   [EVUNG_LUONG.I]: 'Vùng I',
   [EVUNG_LUONG.II]: 'Vùng II',

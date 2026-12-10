@@ -31,6 +31,7 @@ import {
   useGetNoiLamViec,
   useLuuNoiLamViec,
   useXoaNoiLamViec,
+  DS_VUNG_LUONG,
   EVUNG_LUONG,
   VUNG_LUONG_LABEL,
   VUNG_LUONG_MO_TA,
@@ -333,29 +334,27 @@ export default function WorkplaceForm() {
                   Vùng lương tối thiểu
                 </Text>
                 <HStack className="gap-2">
-                  {Object.values(EVUNG_LUONG)
-                    .filter((v): v is EVUNG_LUONG => typeof v === 'number')
-                    .map((vung) => {
-                      const selected = field.value === vung;
-                      return (
-                        <Pressable
-                          key={vung}
-                          accessibilityRole="radio"
-                          accessibilityState={{ selected }}
-                          onPress={() => field.onChange(vung)}
-                          className={`flex-1 items-center rounded-lg border py-2 ${
-                            selected ? 'border-primary bg-primary/10' : 'border-border'
-                          }`}
+                  {DS_VUNG_LUONG.map((vung) => {
+                    const selected = field.value === vung;
+                    return (
+                      <Pressable
+                        key={vung}
+                        accessibilityRole="radio"
+                        accessibilityState={{ selected }}
+                        onPress={() => field.onChange(vung)}
+                        className={`flex-1 items-center rounded-lg border py-2 ${
+                          selected ? 'border-primary bg-primary/10' : 'border-border'
+                        }`}
+                      >
+                        <Text
+                          size="sm"
+                          className={selected ? 'font-medium text-primary' : 'text-foreground'}
                         >
-                          <Text
-                            size="sm"
-                            className={selected ? 'font-medium text-primary' : 'text-foreground'}
-                          >
-                            {VUNG_LUONG_LABEL[vung]}
-                          </Text>
-                        </Pressable>
-                      );
-                    })}
+                          {VUNG_LUONG_LABEL[vung]}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
                 </HStack>
                 <Text size="xs" className="text-muted-foreground">
                   {VUNG_LUONG_MO_TA[field.value]} Dùng để kiểm tra mức đóng BHXH tối thiểu.

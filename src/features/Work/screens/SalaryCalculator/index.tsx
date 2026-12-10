@@ -1,4 +1,4 @@
-import { useAtom } from 'jotai';
+import { useAtomValue } from 'jotai';
 import { ReactNode, useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,13 +11,8 @@ import { Text } from 'src/components/ui/text';
 import { VStack } from 'src/components/ui/vstack';
 import { useAppRoute } from 'src/configs/navigation';
 import { useAppTheme } from 'src/configs/theme';
-import {
-  EVUNG_LUONG,
-  SO_NGUOI_PHU_THUOC_TOI_DA,
-  soNguoiPhuThuocAtom,
-  VUNG_LUONG_LABEL,
-  vungLuongAtom,
-} from '../../services';
+import { soNguoiPhuThuocAtom, vungLuongAtom } from '../../services';
+import CalculationSettingSummary from '../../components/CalculationSettingSummary';
 import { formatLuong, formatTienKhiGo, thangHienTaiIso, tienSangSo } from '../../utils';
 import { formatTyLe } from '../../utils/pension';
 import { tinhLuongTuGross, tinhLuongTuNet } from '../../utils/salaryCalculator';
@@ -106,7 +101,7 @@ const Dong = ({
  * @screen
  * @description Máy tính lương Gross <=> Net theo luật hiện hành: bảo hiểm bắt buộc (có trần BHXH
  * theo lương cơ sở, BHTN theo vùng), giảm trừ gia cảnh, thuế TNCN lũy tiến từng bậc, chi phí công
- * ty. Lương đóng bảo hiểm theo gross hoặc mức khác. Số người phụ thuộc + vùng được lưu lại
+ * ty. Lương đóng bảo hiểm theo gross hoặc mức khác. Số người phụ thuộc + vùng lấy từ cài đặt chung (tab Tài khoản)
  * @author thangnv
  * @createdAt 10/12/2026
  */
@@ -114,8 +109,8 @@ export default function SalaryCalculator() {
   const theme = useAppTheme();
   const insets = useSafeAreaInsets();
   const { params } = useAppRoute<'SalaryCalculator'>();
-  const [soNguoiPhuThuoc, setSoNguoiPhuThuoc] = useAtom(soNguoiPhuThuocAtom);
-  const [vung, setVung] = useAtom(vungLuongAtom);
+  const soNguoiPhuThuoc = useAtomValue(soNguoiPhuThuocAtom);
+  const vung = useAtomValue(vungLuongAtom);
 
   const [tuGross, setTuGross] = useState(true);
   const [soTien, setSoTien] = useState(params?.gross ? formatTienKhiGo(String(params.gross)) : '');
@@ -196,58 +191,7 @@ export default function SalaryCalculator() {
             )}
           </VStack>
 
-          <HStack className="items-center gap-3">
-            <VStack className="flex-1">
-              <Nhan>Người phụ thuộc</Nhan>
-              <Text size="xs" className="text-muted-foreground">
-                Đã đăng ký giảm trừ gia cảnh
-              </Text>
-            </VStack>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Bớt 1 người phụ thuộc"
-              disabled={soNguoiPhuThuoc <= 0}
-              onPress={() => setSoNguoiPhuThuoc(soNguoiPhuThuoc - 1)}
-              className={`h-9 w-9 items-center justify-center rounded-full border border-border ${
-                soNguoiPhuThuoc <= 0 ? 'opacity-30' : 'active:bg-primary/10'
-              }`}
-            >
-              <Ionicon name="remove" size={20} color={theme.PRIMARY} />
-            </Pressable>
-            <Text size="lg" className="w-6 text-center font-semibold">
-              {soNguoiPhuThuoc}
-            </Text>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Thêm 1 người phụ thuộc"
-              disabled={soNguoiPhuThuoc >= SO_NGUOI_PHU_THUOC_TOI_DA}
-              onPress={() => setSoNguoiPhuThuoc(soNguoiPhuThuoc + 1)}
-              className={`h-9 w-9 items-center justify-center rounded-full border border-border ${
-                soNguoiPhuThuoc >= SO_NGUOI_PHU_THUOC_TOI_DA ? 'opacity-30' : 'active:bg-primary/10'
-              }`}
-            >
-              <Ionicon name="add" size={20} color={theme.PRIMARY} />
-            </Pressable>
-          </HStack>
-
-          <VStack space="xs">
-            <Nhan>Vùng lương tối thiểu</Nhan>
-            <HStack className="gap-2">
-              {Object.values(EVUNG_LUONG)
-                .filter((v): v is EVUNG_LUONG => typeof v === 'number')
-                .map((item) => (
-                  <Chip
-                    key={item}
-                    nhan={VUNG_LUONG_LABEL[item]}
-                    selected={item === vung}
-                    onPress={() => setVung(item)}
-                  />
-                ))}
-            </HStack>
-            <Text size="xs" className="text-muted-foreground">
-              Nơi làm việc, dùng tính trần đóng BHTN
-            </Text>
-          </VStack>
+          <CalculationSettingSummary />
 
           {!!ketQua && (
             <>

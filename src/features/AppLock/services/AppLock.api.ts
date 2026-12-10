@@ -114,3 +114,21 @@ export const xacThucThietBi = async (title: string): Promise<AppLockAuthResult> 
     return 'cancel';
   }
 };
+
+let soTacVuHeThong = 0;
+
+/**
+ * Chạy thao tác mở màn hình của hệ thống (chọn/lưu file...): app vào nền trong lúc đó nhưng
+ * người dùng vẫn đang thao tác => không tính là rời app (không tự khoá khi quay về)
+ */
+export const chayKhongTuKhoa = async <T>(thaoTac: () => Promise<T>): Promise<T> => {
+  soTacVuHeThong += 1;
+  try {
+    return await thaoTac();
+  } finally {
+    soTacVuHeThong -= 1;
+  }
+};
+
+/** Đang chạy thao tác của chayKhongTuKhoa */
+export const dangChayKhongTuKhoa = () => soTacVuHeThong > 0;

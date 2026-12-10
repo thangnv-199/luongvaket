@@ -1,3 +1,4 @@
+import { useAtomValue } from 'jotai';
 import { ReactNode, useEffect, useRef, useState } from 'react';
 import { AppState, BackHandler, StyleSheet, View } from 'react-native';
 import { Ionicon } from 'src/components/Icons';
@@ -7,16 +8,14 @@ import { Text } from 'src/components/ui/text';
 import { useAppTheme } from 'src/configs/theme';
 import { APP_NAME } from 'src/constants';
 import useAppLock, { SKIP_APP_LOCK } from './hooks/useAppLock';
-import { isAppLockEnabled } from './services';
-
-/** Rời app quá thời gian này thì khoá lại khi quay về */
-const LOCK_AFTER_MS = 30 * 1000;
+import { dangChayKhongTuKhoa, isAppLockEnabled, thoiGianTuKhoaAtom } from './services';
 
 /**
  * @component
  * @description Khoá app bằng vân tay (src/features/AppLock). Bọc toàn bộ app ở src/Main.tsx:
  * nội dung vẫn render bên dưới (giữ state điều hướng), khi khoá thì phủ màn khoá lên trên.
- * Khoá khi mở app và khi quay lại sau khi rời app quá LOCK_AFTER_MS.
+ * Khoá khi mở app và khi quay lại sau khi rời app quá thời gian tự khoá (thoiGianTuKhoaAtom, chọn ở
+ * tab Tài khoản). Mở màn hệ thống qua chayKhongTuKhoa (chọn/lưu file) không tính là rời app.
  */
 export default function AppLockGate({ children }: { children: ReactNode }) {
   if (SKIP_APP_LOCK) return <>{children}</>;
@@ -27,6 +26,7 @@ function AppLockGateInner({ children }: { children: ReactNode }) {
   const theme = useAppTheme();
   const { enabled, locked, setEnabled, setLocked, unlock } = useAppLock();
   const [failed, setFailed] = useState(false);
+  const thoiGianTuKhoa = useAtomValue(thoiGianTuKhoaAtom);
   const backgroundAtRef = useRef<number | null>(null);
 
   // Mở app: đọc trạng thái bật khoá
@@ -43,14 +43,14 @@ function AppLockGateInner({ children }: { children: ReactNode }) {
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'background') {
-        backgroundAtRef.current = Date.now();
+        backgroundAtRef.current = dangChayKhongTuKhoa() ? null : Date.now();
       } else if (state === 'active' && backgroundAtRef.current) {
-        if (enabled && Date.now() - backgroundAtRef.current > LOCK_AFTER_MS) setLocked(true);
+        if (enabled && Date.now() - backgroundAtRef.current >= thoiGianTuKhoa) setLocked(true);
         backgroundAtRef.current = null;
       }
     });
     return () => subscription.remove();
-  }, [enabled, setLocked]);
+  }, [enabled, setLocked, thoiGianTuKhoa]);
 
   const isLocked = enabled === null || (enabled && locked);
 

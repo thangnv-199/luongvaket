@@ -7,6 +7,7 @@ import com.facebook.react.ReactHost
 import com.facebook.react.ReactNativeApplicationEntryPoint.loadReactNative
 import com.facebook.react.common.assets.ReactFontManager
 import com.facebook.react.defaults.DefaultReactHost.getDefaultReactHost
+import com.myappmylife.privacyscreen.PrivacyScreenPackage
 import com.myappmylife.thememode.ThemeModeModule
 import com.myappmylife.thememode.ThemeModePackage
 
@@ -20,6 +21,7 @@ class MainApplication : Application(), ReactApplication {
           // Packages that cannot be autolinked yet can be added manually here, for example:
           // add(MyReactNativePackage())
           add(ThemeModePackage()) // [myappmylife] Lưu chế độ sáng/tối (thememode/ThemeModeModule.kt)
+          add(PrivacyScreenPackage()) // [myappmylife] Che nội dung ở Recents (privacyscreen/PrivacyScreenModule.kt)
         },
     )
   }
