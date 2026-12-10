@@ -13,8 +13,6 @@ import {
   FormControlLabel,
   FormControlLabelText,
 } from 'src/components/ui/form-control';
-import { HStack } from 'src/components/ui/hstack';
-import { Pressable } from 'src/components/ui/pressable';
 import { Text } from 'src/components/ui/text';
 import { Textarea, TextareaInput } from 'src/components/ui/textarea';
 import { VStack } from 'src/components/ui/vstack';
@@ -23,8 +21,6 @@ import { useAppTheme } from 'src/configs/theme';
 import { MONTH_FORMAT } from 'src/constants';
 import * as Yup from 'yup';
 import {
-  ELOAI_LUONG,
-  LOAI_LUONG_LABEL,
   useGetDanhSachMucLuong,
   useGetMucLuong,
   useGetNoiLamViec,
@@ -45,7 +41,6 @@ import {
 interface IFormValues {
   tuThang: string;
   soTien: string;
-  loai: ELOAI_LUONG;
   ghiChu: string;
 }
 
@@ -106,25 +101,23 @@ export default function SalaryForm() {
       soTien: Yup.string()
         .required('Vui lòng nhập số tiền')
         .test('lon-hon-0', 'Số tiền phải lớn hơn 0', (v) => tienSangSo(v) > 0),
-      loai: Yup.mixed<ELOAI_LUONG>().oneOf(Object.values(ELOAI_LUONG)).required(),
       ghiChu: Yup.string().defined(),
     });
   }, [noiLamViec, dsLuongKhac]);
 
   const { control, handleSubmit, reset } = useForm<IFormValues>({
-    defaultValues: { tuThang: '', soTien: '', loai: ELOAI_LUONG.GROSS, ghiChu: '' },
+    defaultValues: { tuThang: '', soTien: '', ghiChu: '' },
     resolver: yupResolver(validationSchema),
     mode: 'onTouched',
   });
 
-  // Sửa: đổ dữ liệu đã lưu. Thêm: mức đầu tiên => gợi ý tháng bắt đầu làm, loại theo mức gần nhất
+  // Sửa: đổ dữ liệu đã lưu. Thêm: mức đầu tiên => gợi ý tháng bắt đầu làm
   useEffect(() => {
     if (mucLuongId) {
       if (!mucLuong) return;
       reset({
         tuThang: isoSangThangHienThi(mucLuong.tuThang),
         soTien: formatTienKhiGo(String(mucLuong.soTien)),
-        loai: mucLuong.loai,
         ghiChu: mucLuong.ghiChu ?? '',
       });
       return;
@@ -134,7 +127,6 @@ export default function SalaryForm() {
     reset({
       tuThang: ganNhat ? '' : isoSangThangHienThi(noiLamViec.batDau),
       soTien: '',
-      loai: ganNhat?.loai ?? ELOAI_LUONG.GROSS,
       ghiChu: '',
     });
   }, [mucLuongId, mucLuong, noiLamViec, noiLamViecId, dsLuong, reset]);
@@ -146,7 +138,6 @@ export default function SalaryForm() {
         noiLamViecId,
         tuThang: thangHienThiSangIso(values.tuThang)!,
         soTien: tienSangSo(values.soTien),
-        loai: values.loai,
         ghiChu: values.ghiChu.trim() || null,
       },
       {
@@ -216,38 +207,12 @@ export default function SalaryForm() {
           <FormInput
             control={control}
             name="soTien"
-            label="Lương tháng (VNĐ)"
+            label="Lương thực nhận (VNĐ/tháng)"
             isRequired
             placeholder="VD: 25.000.000"
             keyboardType="number-pad"
             formatValue={formatTienKhiGo}
-          />
-
-          <Controller
-            control={control}
-            name="loai"
-            render={({ field }) => (
-              <HStack className="gap-2">
-                {Object.values(ELOAI_LUONG).map((loai) => {
-                  const selected = field.value === loai;
-                  return (
-                    <Pressable
-                      key={loai}
-                      accessibilityRole="radio"
-                      accessibilityState={{ selected }}
-                      onPress={() => field.onChange(loai)}
-                      className={`flex-1 items-center rounded-lg border py-2.5 ${
-                        selected ? 'border-primary bg-primary/10' : 'border-border'
-                      }`}
-                    >
-                      <Text className={selected ? 'font-medium text-primary' : 'text-foreground'}>
-                        {LOAI_LUONG_LABEL[loai]}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </HStack>
-            )}
+            helperText="Lương net: số tiền thực nhận hằng tháng sau khi đã trừ BHXH, BHYT, BHTN và thuế TNCN"
           />
 
           <FormControl>

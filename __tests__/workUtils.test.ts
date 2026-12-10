@@ -1,4 +1,3 @@
-import { ELOAI_LUONG } from '../src/features/Work/services/Work.enum';
 import type { IMucLuong, INoiLamViec } from '../src/features/Work/services/Work.type';
 import {
   formatLuong,
@@ -33,13 +32,14 @@ const viTri = (
   capNhatLuc: '',
 });
 
-const luong = (
-  id: number,
-  noiLamViecId: number,
-  tuThang: string,
-  soTien: number,
-  loai = ELOAI_LUONG.GROSS
-): IMucLuong => ({ id, noiLamViecId, tuThang, soTien, loai, ghiChu: null, taoLuc: '' });
+const luong = (id: number, noiLamViecId: number, tuThang: string, soTien: number): IMucLuong => ({
+  id,
+  noiLamViecId,
+  tuThang,
+  soTien,
+  ghiChu: null,
+  taoLuc: '',
+});
 
 describe('features/Work/utils', () => {
   it('formatThangKhiGo tự chèn "/"', () => {
@@ -123,21 +123,21 @@ describe('features/Work/utils', () => {
     expect(formatPhanTram(-5)).toBe('-5%');
   });
 
-  it('phanTramSoVoiMucTruoc chỉ so với mức trước cùng loại', () => {
+  it('phanTramSoVoiMucTruoc so với mức liền trước', () => {
     const ds = [
       luong(4, 1, '2024-06', 30000000),
-      luong(3, 1, '2024-01', 22000000, ELOAI_LUONG.NET),
+      luong(3, 1, '2024-01', 24000000),
       luong(2, 1, '2023-06', 24000000),
       luong(1, 1, '2023-01', 20000000),
     ];
     const kq = phanTramSoVoiMucTruoc(ds);
-    expect(kq.get(4)).toBe(25); // 24tr => 30tr (bỏ qua mức net)
-    expect(kq.has(3)).toBe(false); // net đầu tiên
+    expect(kq.get(4)).toBe(25); // 24tr => 30tr
+    expect(kq.get(3)).toBe(0); // giữ nguyên
     expect(kq.get(2)).toBe(20);
     expect(kq.has(1)).toBe(false);
   });
 
-  it('tomTatLuong: lương vị trí đang làm + % so với mức đầu tiên cùng loại', () => {
+  it('tomTatLuong: lương vị trí đang làm + % so với mức đầu tiên', () => {
     const dsViTri = [viTri(2, 'ABC', '2023-01', null), viTri(1, 'XYZ', '2020-01', '2022-12')];
     const dsLuong = [
       luong(3, 2, '2024-01', 30000000),

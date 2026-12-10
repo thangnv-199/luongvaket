@@ -1,4 +1,4 @@
-import { EHINH_THUC_LAM_VIEC, ELOAI_LUONG } from './Work.enum';
+import { EHINH_THUC_LAM_VIEC } from './Work.enum';
 
 /** 1 vị trí ở 1 công ty (bảng noi_lam_viec). Trường không nhập = null */
 export interface INoiLamViec {
@@ -42,7 +42,6 @@ export interface IMucLuong {
   noiLamViecId: number;
   tuThang: string; // YYYY-MM
   soTien: number; // VNĐ/tháng
-  loai: ELOAI_LUONG;
   ghiChu: string | null;
   taoLuc: string;
 }
@@ -50,7 +49,7 @@ export interface IMucLuong {
 /** Payload thêm/sửa mức lương: có id => sửa */
 export type ILuuMucLuongPayload = Omit<IMucLuong, 'id' | 'taoLuc'> & { id?: number };
 
-/** Tóm tắt lương: mức hiện tại + % tăng so với mức đầu tiên (cùng loại gross/net) */
+/** Tóm tắt lương: mức hiện tại + % tăng so với mức đầu tiên */
 export interface ITomTatLuong {
   hienTai: IMucLuong | null;
   phanTramTang: number | null;

@@ -10,7 +10,7 @@ import { VStack } from 'src/components/ui/vstack';
 import { useAppNavigation } from 'src/configs/navigation';
 import { useAppTheme } from 'src/configs/theme';
 import { SCREENS_NAME } from 'src/constants';
-import { hienLuongAtom, LOAI_LUONG_LABEL, useGetDanhSachMucLuong } from '../../services';
+import { hienLuongAtom, useGetDanhSachMucLuong } from '../../services';
 import {
   formatLuong,
   formatPhanTram,
@@ -67,12 +67,7 @@ export default function SalarySection({ noiLamViecId }: ISalarySectionProps) {
                   <Text className="w-[72px] text-muted-foreground">
                     {isoSangThangHienThi(item.tuThang)}
                   </Text>
-                  <Text className="flex-1 font-medium">
-                    {formatLuong(item.soTien, hienLuong)}{' '}
-                    <Text size="sm" className="text-muted-foreground">
-                      ({LOAI_LUONG_LABEL[item.loai]})
-                    </Text>
-                  </Text>
+                  <Text className="flex-1 font-medium">{formatLuong(item.soTien, hienLuong)}</Text>
                   {thayDoi !== undefined && (
                     <Text
                       size="sm"

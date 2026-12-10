@@ -69,7 +69,7 @@ export const xoaNoiLamViec = async (id: number): Promise<void> => {
   });
 };
 
-const COLUMNS_LUONG = 'id, noiLamViecId, tuThang, soTien, loai, ghiChu, taoLuc';
+const COLUMNS_LUONG = 'id, noiLamViecId, tuThang, soTien, ghiChu, taoLuc';
 
 //Toàn bộ mức lương (ít dữ liệu nên lấy hết 1 lần), mới nhất trước
 export const getDanhSachMucLuongKey = 'getDanhSachMucLuong';
@@ -88,16 +88,18 @@ export const getMucLuong = async (id: number): Promise<IMucLuong | null> => {
 //Thêm (không có id) hoặc sửa (có id) mức lương
 export const luuMucLuong = async ({ id, ...payload }: ILuuMucLuongPayload): Promise<void> => {
   if (id) {
-    await db.execute(
-      'UPDATE muc_luong SET tuThang = ?, soTien = ?, loai = ?, ghiChu = ? WHERE id = ?',
-      [payload.tuThang, payload.soTien, payload.loai, payload.ghiChu, id]
-    );
+    await db.execute('UPDATE muc_luong SET tuThang = ?, soTien = ?, ghiChu = ? WHERE id = ?', [
+      payload.tuThang,
+      payload.soTien,
+      payload.ghiChu,
+      id,
+    ]);
     return;
   }
 
   await db.execute(
-    'INSERT INTO muc_luong (noiLamViecId, tuThang, soTien, loai, ghiChu) VALUES (?, ?, ?, ?, ?)',
-    [payload.noiLamViecId, payload.tuThang, payload.soTien, payload.loai, payload.ghiChu]
+    'INSERT INTO muc_luong (noiLamViecId, tuThang, soTien, ghiChu) VALUES (?, ?, ?, ?)',
+    [payload.noiLamViecId, payload.tuThang, payload.soTien, payload.ghiChu]
   );
 };
 

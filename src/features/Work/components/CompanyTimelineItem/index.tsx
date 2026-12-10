@@ -7,13 +7,7 @@ import { Pressable } from 'src/components/ui/pressable';
 import { Text } from 'src/components/ui/text';
 import { VStack } from 'src/components/ui/vstack';
 import { useAppTheme } from 'src/configs/theme';
-import {
-  HINH_THUC_LAM_VIEC_LABEL,
-  IMucLuong,
-  INhomCongTy,
-  INoiLamViec,
-  LOAI_LUONG_LABEL,
-} from '../../services';
+import { HINH_THUC_LAM_VIEC_LABEL, IMucLuong, INhomCongTy, INoiLamViec } from '../../services';
 import { formatKhoangThoiGian, formatLuong, formatSoThang, tongSoThang } from '../../utils';
 
 interface ICompanyTimelineItemProps {
@@ -99,9 +93,6 @@ export default function CompanyTimelineItem({
                     <Ionicon name="cash-outline" size={16} color={theme.SUCCESS_GREEN} />
                     <Text size="sm" className="font-medium">
                       {formatLuong(luongGanNhat.soTien, hienLuong)}
-                    </Text>
-                    <Text size="sm" className="text-muted-foreground">
-                      {LOAI_LUONG_LABEL[luongGanNhat.loai]}
                     </Text>
                   </HStack>
                 )}

@@ -168,13 +168,13 @@ export const nhomLuongTheoViTri = (dsLuong: IMucLuong[]) => {
 };
 
 /**
- * % thay đổi của từng mức lương so với mức liền trước CÙNG loại (gross/net) của cùng vị trí.
- * dsLuongViTri: mới nhất trước. Không có mức trước cùng loại => không có key
+ * % thay đổi của từng mức lương so với mức liền trước của cùng vị trí.
+ * dsLuongViTri: mới nhất trước. Mức đầu tiên => không có key
  */
 export const phanTramSoVoiMucTruoc = (dsLuongViTri: IMucLuong[]) => {
   const ketQua = new Map<number, number>();
   dsLuongViTri.forEach((item, index) => {
-    const truoc = dsLuongViTri.slice(index + 1).find((cu) => cu.loai === item.loai);
+    const truoc = dsLuongViTri[index + 1];
     if (truoc) ketQua.set(item.id, phanTramThayDoi(item.soTien, truoc.soTien));
   });
   return ketQua;
@@ -182,7 +182,7 @@ export const phanTramSoVoiMucTruoc = (dsLuongViTri: IMucLuong[]) => {
 
 /**
  * Lương hiện tại = mức mới nhất của vị trí đang làm (vị trí bắt đầu gần nhất có nhập lương).
- * % tăng = so với mức lương đầu tiên từng nhập cùng loại (gross/net). Đã nghỉ hết => null
+ * % tăng = so với mức lương đầu tiên từng nhập. Đã nghỉ hết => null
  */
 export const tomTatLuong = (dsNoiLamViec: INoiLamViec[], dsLuong: IMucLuong[]): ITomTatLuong => {
   const luongTheoViTri = nhomLuongTheoViTri(dsLuong);
@@ -194,7 +194,7 @@ export const tomTatLuong = (dsNoiLamViec: INoiLamViec[], dsLuong: IMucLuong[]): 
 
   if (!hienTai) return { hienTai: null, phanTramTang: null };
 
-  const dauTien = [...dsLuong].reverse().find((item) => item.loai === hienTai.loai);
+  const dauTien = dsLuong[dsLuong.length - 1];
   return {
     hienTai,
     phanTramTang:

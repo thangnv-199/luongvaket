@@ -116,6 +116,9 @@ const MIGRATIONS: string[][] = [
      SELECT id, batDau, mucLuongDong FROM qua_trinh_dong_bhxh WHERE mucLuongDong IS NOT NULL`,
     'ALTER TABLE qua_trinh_dong_bhxh DROP COLUMN mucLuongDong',
   ],
+  // v6: Bỏ chọn gross/net, mức lương luôn là lương thực nhận (net). Mức cũ nhập gross giữ nguyên số
+  // tiền, coi như net
+  ['ALTER TABLE muc_luong DROP COLUMN loai'],
 ];
 
 /** Chạy các migration chưa chạy. Gọi 1 lần khi mở app (src/Main.tsx), trước khi render. */

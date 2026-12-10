@@ -4,6 +4,8 @@ import {
   FormControl,
   FormControlError,
   FormControlErrorText,
+  FormControlHelper,
+  FormControlHelperText,
   FormControlLabel,
   FormControlLabelAstrick,
   FormControlLabelText,
@@ -21,6 +23,8 @@ export interface IFormInputProps<T extends FieldValues> extends InputFieldProps 
   inputClassName?: string;
   /** Định dạng lại giá trị khi gõ, vd. tự chèn "/" cho ngày */
   formatValue?: (text: string) => string;
+  /** Dòng mô tả dưới ô nhập (ẩn khi đang báo lỗi) */
+  helperText?: string;
 }
 
 /**
@@ -35,6 +39,7 @@ export default function FormInput<T extends FieldValues>({
   isRequired,
   inputClassName = 'h-11',
   formatValue,
+  helperText,
   ...inputProps
 }: IFormInputProps<T>) {
   const { field, fieldState } = useController({ control, name });
@@ -56,6 +61,11 @@ export default function FormInput<T extends FieldValues>({
           {...inputProps}
         />
       </Input>
+      {!!helperText && !fieldState.error && (
+        <FormControlHelper>
+          <FormControlHelperText>{helperText}</FormControlHelperText>
+        </FormControlHelper>
+      )}
       <FormControlError>
         <FormControlErrorText>{fieldState.error?.message}</FormControlErrorText>
       </FormControlError>

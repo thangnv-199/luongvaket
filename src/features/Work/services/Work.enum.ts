@@ -12,14 +12,3 @@ export const HINH_THUC_LAM_VIEC_LABEL: Record<EHINH_THUC_LAM_VIEC, string> = {
   [EHINH_THUC_LAM_VIEC.FREELANCE]: 'Freelance',
   [EHINH_THUC_LAM_VIEC.THUC_TAP]: 'Thực tập',
 };
-
-/** Loại lương */
-export enum ELOAI_LUONG {
-  GROSS = 'gross',
-  NET = 'net',
-}
-
-export const LOAI_LUONG_LABEL: Record<ELOAI_LUONG, string> = {
-  [ELOAI_LUONG.GROSS]: 'Gross',
-  [ELOAI_LUONG.NET]: 'Net',
-};
