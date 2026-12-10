@@ -204,8 +204,11 @@ export default function RestoreSection() {
         />
       )}
 
+      {/* key riêng: 2 nút khác variant ở cùng vị trí, dùng lại component => NativeWind phải nâng cấp
+          sau lần render đầu, bản dev in cảnh báo bằng JSON.stringify props và ném lỗi navigation */}
       {daDoc ? (
         <Button
+          key="khoiPhuc"
           variant="destructive"
           className="h-12"
           isDisabled={dangXuLy}
@@ -215,7 +218,13 @@ export default function RestoreSection() {
           <ButtonText>{dangXuLy ? 'Đang xử lý...' : 'Khôi phục (thay thế dữ liệu)'}</ButtonText>
         </Button>
       ) : (
-        <Button variant="outline" className="h-12" isDisabled={dangXuLy} onPress={chonFile}>
+        <Button
+          key="chonFile"
+          variant="outline"
+          className="h-12"
+          isDisabled={dangXuLy}
+          onPress={chonFile}
+        >
           <ButtonText>Chọn file sao lưu</ButtonText>
         </Button>
       )}
