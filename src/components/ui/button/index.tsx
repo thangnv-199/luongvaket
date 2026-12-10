@@ -19,7 +19,7 @@ const UIButton = createButton({
   Spinner: ActivityIndicator,
   Icon: UIIcon,
 });
-// [myappmylife] ép kiểu: type của cssInterop chưa khớp với UIIcon trên RN 0.88 (chỉ là lỗi type, runtime đúng)
+// [luongket] ép kiểu: type của cssInterop chưa khớp với UIIcon trên RN 0.88 (chỉ là lỗi type, runtime đúng)
 cssInterop(UIIcon as React.ComponentType<any>, {
   className: {
     target: 'style',
@@ -173,7 +173,7 @@ const ButtonSpinner = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof UIButton.Spinner>
 >(({ className, size, ...props }, ref) => {
   const { size: parentSize } = useStyleContext(SCOPE);
-  // [myappmylife] size là size của ActivityIndicator, không phải variant của button => truyền thẳng cho Spinner
+  // [luongket] size là size của ActivityIndicator, không phải variant của button => truyền thẳng cho Spinner
   return (
     <UIButton.Spinner
       ref={ref}

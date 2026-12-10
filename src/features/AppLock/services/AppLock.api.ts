@@ -7,7 +7,7 @@ import { APP_NAME } from 'src/constants';
  * lưu 1 giá trị đánh dấu có accessControl sinh trắc học => đọc lại phải xác thực (hệ thống tự hiện hộp thoại).
  * Có giá trị đánh dấu = đang bật khoá.
  */
-const SERVICE = 'myappmylife_app_lock';
+const SERVICE = 'luongket_app_lock';
 const ACCESS_CONTROL = Keychain.ACCESS_CONTROL.BIOMETRY_ANY_OR_DEVICE_PASSCODE;
 
 /** Kết quả xác thực: unavailable = máy không còn khoá màn hình/khoá bị vô hiệu => không thể xác thực nữa */
@@ -70,7 +70,7 @@ export const enableAppLock = async (): Promise<boolean> => {
 export const disableAppLock = () => Keychain.resetGenericPassword({ service: SERVICE });
 
 /** Giá trị đánh dấu riêng cho xác thực trước khi hiện thông tin nhạy cảm (độc lập với khoá app) */
-const SERVICE_XAC_THUC = 'myappmylife_xac_thuc';
+const SERVICE_XAC_THUC = 'luongket_xac_thuc';
 
 /**
  * Xác thực vân tay/khuôn mặt/mã PIN của máy trước thao tác nhạy cảm (vd. hiện số tiền lương),

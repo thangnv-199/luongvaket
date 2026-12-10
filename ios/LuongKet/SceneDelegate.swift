@@ -6,7 +6,7 @@ import UIKit
 class SceneDelegate: RCTDefaultReactNativeFactoryDelegate, UIWindowSceneDelegate {
   var window: UIWindow?
   var reactNativeFactory: RCTReactNativeFactory?
-  /// [myappmylife] Lớp che nội dung khi app không active (danh sách app đang mở)
+  /// [luongket] Lớp che nội dung khi app không active (danh sách app đang mở)
   private var privacyView: UIView?
 
   func scene(
@@ -22,9 +22,9 @@ class SceneDelegate: RCTDefaultReactNativeFactoryDelegate, UIWindowSceneDelegate
     reactNativeFactory = RCTReactNativeFactory(delegate: self)
     window = UIWindow(windowScene: windowScene)
 
-    // [myappmylife] Áp dụng chế độ sáng/tối đã lưu (src/utils/themeModeStorage.ts, Settings => UserDefaults)
+    // [luongket] Áp dụng chế độ sáng/tối đã lưu (src/utils/themeModeStorage.ts, Settings => UserDefaults)
     // trước khi JS chạy => không bị nháy sáng
-    switch UserDefaults.standard.string(forKey: "myappmylife_theme_mode") {
+    switch UserDefaults.standard.string(forKey: "luongket_theme_mode") {
     case "light": window?.overrideUserInterfaceStyle = .light
     case "dark": window?.overrideUserInterfaceStyle = .dark
     default: break
@@ -40,7 +40,7 @@ class SceneDelegate: RCTDefaultReactNativeFactoryDelegate, UIWindowSceneDelegate
     #endif
     
     reactNativeFactory?.startReactNative(
-      withModuleName: "MyAppMyLife",
+      withModuleName: "LuongKet",
       in: window,
       connectionOptions: connectionOptions
     )
@@ -48,10 +48,10 @@ class SceneDelegate: RCTDefaultReactNativeFactoryDelegate, UIWindowSceneDelegate
    
   }
 
-  // [myappmylife] Che nội dung app ở danh sách app đang mở nếu đã bật (src/utils/privacyScreen.ts,
+  // [luongket] Che nội dung app ở danh sách app đang mở nếu đã bật (src/utils/privacyScreen.ts,
   // Settings => UserDefaults). Ảnh chụp cho app switcher lấy sau khi app không còn active
   func sceneWillResignActive(_ scene: UIScene) {
-    guard UserDefaults.standard.bool(forKey: "myappmylife_che_noi_dung"),
+    guard UserDefaults.standard.bool(forKey: "luongket_che_noi_dung"),
       let window = window, privacyView == nil
     else { return }
 

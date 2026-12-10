@@ -1,4 +1,4 @@
-package com.myappmylife.thememode
+package com.luongket.thememode
 
 import android.app.UiModeManager
 import android.content.Context
@@ -9,7 +9,7 @@ import com.facebook.react.bridge.ReactContextBaseJavaModule
 import com.facebook.react.bridge.ReactMethod
 
 /**
- * [myappmylife] Lưu chế độ giao diện (light | dark | system) vào SharedPreferences để native
+ * [luongket] Lưu chế độ giao diện (light | dark | system) vào SharedPreferences để native
  * áp dụng ngay khi mở app (MainApplication), trước khi JS chạy => không bị nháy sáng.
  * JS: src/utils/themeModeStorage.ts
  */
@@ -34,8 +34,8 @@ class ThemeModeModule(reactContext: ReactApplicationContext) :
 
   companion object {
     const val NAME = "ThemeMode"
-    private const val PREFS_NAME = "myappmylife_settings"
-    private const val KEY_THEME_MODE = "myappmylife_theme_mode"
+    private const val PREFS_NAME = "luongket_settings"
+    private const val KEY_THEME_MODE = "luongket_theme_mode"
 
     fun getSavedThemeMode(context: Context): String =
         context

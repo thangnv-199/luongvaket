@@ -1,4 +1,4 @@
-package com.myappmylife.privacyscreen
+package com.luongket.privacyscreen
 
 import android.app.Activity
 import android.content.Context
@@ -9,7 +9,7 @@ import com.facebook.react.bridge.ReactContextBaseJavaModule
 import com.facebook.react.bridge.ReactMethod
 
 /**
- * [myappmylife] Che nội dung app ở danh sách app đang mở (Recents) để người khác không thấy lương.
+ * [luongket] Che nội dung app ở danh sách app đang mở (Recents) để người khác không thấy lương.
  * Lưu bật/tắt vào SharedPreferences, áp dụng ở MainActivity.onCreate và ngay khi đổi.
  * Dùng FLAG_SECURE (đồng thời chặn chụp/quay màn hình): setRecentsScreenshotEnabled(false) của
  * Android 13+ chỉ ẩn ảnh lưu sẵn, vuốt thẳng từ app sang Recents vẫn thấy nội dung đang chạy.
@@ -37,8 +37,8 @@ class PrivacyScreenModule(reactContext: ReactApplicationContext) :
 
   companion object {
     const val NAME = "PrivacyScreen"
-    private const val PREFS_NAME = "myappmylife_settings"
-    private const val KEY_CHE_NOI_DUNG = "myappmylife_che_noi_dung"
+    private const val PREFS_NAME = "luongket_settings"
+    private const val KEY_CHE_NOI_DUNG = "luongket_che_noi_dung"
 
     fun getSaved(context: Context): Boolean =
         context

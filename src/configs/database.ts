@@ -8,7 +8,7 @@ import { open, type DB, type Scalar } from '@op-engineering/op-sqlite';
  *   await db.execute('INSERT INTO giao_dich (soTien, ngay) VALUES (?, ?)', [soTien, ngay]);
  * rồi .query.ts/.mutation.ts (TanStack Query) giữ nguyên, sau khi ghi gọi invalidateQueries.
  */
-export const db: DB = open({ name: 'myappmylife.sqlite' });
+export const db: DB = open({ name: 'luongket.sqlite' });
 
 /**
  * Migration: mỗi phần tử là 1 version, chạy theo thứ tự, CHỈ THÊM VÀO CUỐI, không sửa/xoá

@@ -4,7 +4,7 @@ import { THEME_MODE } from 'src/constants/asyncStorageKeys';
 
 /**
  * Lưu chế độ giao diện ở nơi native đọc được để áp dụng ngay khi mở app (không nháy sáng):
- * - iOS: Settings (UserDefaults), đọc ở ios/MyAppMyLife/SceneDelegate.swift
+ * - iOS: Settings (UserDefaults), đọc ở ios/LuongKet/SceneDelegate.swift
  * - Android: module ThemeMode (SharedPreferences), áp dụng ở MainApplication.kt
  * Đọc đồng bộ nên giá trị có ngay ở lần render đầu.
  */

@@ -1,6 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  // [myappmylife] 'class': chế độ sáng/tối do app chọn (src/configs/theme.ts), không theo media
+  // [luongket] 'class': chế độ sáng/tối do app chọn (src/configs/theme.ts), không theo media
   darkMode: 'class',
   content: [
     './src/**/*.{js,jsx,ts,tsx}',
@@ -87,7 +87,7 @@ module.exports = {
           foreground: 'rgb(var(--accent-foreground)/<alpha-value>)',
         },
 
-        // [myappmylife] Màu theo Figma (src/configs/theme.light.ts)
+        // [luongket] Màu theo Figma (src/configs/theme.light.ts)
         bluegray: {
           1: 'rgb(var(--bluegray-1)/<alpha-value>)',
           2: 'rgb(var(--bluegray-2)/<alpha-value>)',
@@ -100,7 +100,7 @@ module.exports = {
         'success-green': 'rgb(var(--success-green)/<alpha-value>)',
       },
       fontFamily: {
-        // [myappmylife] Font của app: Lexend (src/configs/fonts.ts), độ đậm dùng font-medium/font-semibold/font-bold
+        // [luongket] Font của app: Lexend (src/configs/fonts.ts), độ đậm dùng font-medium/font-semibold/font-bold
         heading: ['Lexend'],
         body: ['Lexend'],
         mono: 'var(--font-mono)',

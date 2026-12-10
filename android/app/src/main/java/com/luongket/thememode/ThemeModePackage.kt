@@ -1,4 +1,4 @@
-package com.myappmylife.thememode
+package com.luongket.thememode
 
 import com.facebook.react.ReactPackage
 import com.facebook.react.bridge.NativeModule

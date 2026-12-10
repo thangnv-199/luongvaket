@@ -94,9 +94,9 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace "com.myappmylife"
+    namespace "com.luongket"
     defaultConfig {
-        applicationId "com.myappmylife"
+        applicationId "com.luongket"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode project.env.get("VERSION_CODE") ? project.env.get("VERSION_CODE").toInteger() : 1
@@ -139,16 +139,16 @@ android {
         development {
             dimension "default"
             applicationIdSuffix ".development"
-            resValue "string", "build_config_package", "com.myappmylife"
+            resValue "string", "build_config_package", "com.luongket"
         }
         staging {
             dimension "default"
             applicationIdSuffix ".staging"
-            resValue "string", "build_config_package", "com.myappmylife"
+            resValue "string", "build_config_package", "com.luongket"
         }
         production {
             dimension "default"
-            resValue "string", "build_config_package", "com.myappmylife"
+            resValue "string", "build_config_package", "com.luongket"
         }
     }
 }

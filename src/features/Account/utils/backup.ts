@@ -160,9 +160,9 @@ export const giaiMaFileSaoLuu = async (
   }
 };
 
-/** Tên file gợi ý: MyLife_2026-12-10.mylife */
+/** Tên file gợi ý: LuongKet_2026-12-10.luongket */
 export const tenFileSaoLuu = (ngay: moment.Moment = moment()) =>
-  `MyLife_${ngay.format('YYYY-MM-DD')}.${DUOI_FILE_SAO_LUU}`;
+  `LuongKet_${ngay.format('YYYY-MM-DD')}.${DUOI_FILE_SAO_LUU}`;
 
 /**
  * Trạng thái nhắc sao lưu: chưa có dữ liệu => không nhắc; đã có mà chưa từng sao lưu hoặc quá 30

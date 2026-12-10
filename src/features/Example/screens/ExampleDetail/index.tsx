@@ -11,7 +11,7 @@ import { useGetExampleDetail } from '../../services';
 
 /**
  * @screen
- * @description Màn hình chi tiết ví dụ. Mở được bằng deep link myappmylife://ExampleDetail?exampleId=1
+ * @description Màn hình chi tiết ví dụ. Mở được bằng deep link luongket://ExampleDetail?exampleId=1
  * @author thangnv
  * @createdAt 16/11/2026
  */

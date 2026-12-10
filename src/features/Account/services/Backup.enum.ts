@@ -1,7 +1,7 @@
-/** Định dạng file sao lưu (.mylife, nội dung JSON) */
-export const DINH_DANG_SAO_LUU = 'myappmylife-backup';
+/** Định dạng file sao lưu (.luongket, nội dung JSON) */
+export const DINH_DANG_SAO_LUU = 'luongket-backup';
 export const PHIEN_BAN_DINH_DANG = 1;
-export const DUOI_FILE_SAO_LUU = 'mylife';
+export const DUOI_FILE_SAO_LUU = 'luongket';
 
 /**
  * Tham số scrypt tạo khoá AES-256 từ mật khẩu (lưu trong file để đổi sau vẫn đọc được bản cũ).
@@ -44,7 +44,7 @@ export enum ELOI_SAO_LUU {
 }
 
 export const LOI_SAO_LUU_LABEL: Record<ELOI_SAO_LUU, string> = {
-  [ELOI_SAO_LUU.KHONG_HOP_LE]: 'File không phải bản sao lưu MyLife hoặc đã bị hỏng',
+  [ELOI_SAO_LUU.KHONG_HOP_LE]: 'File không phải bản sao lưu Lương & Két hoặc đã bị hỏng',
   [ELOI_SAO_LUU.MOI_HON]: 'File được tạo từ phiên bản app mới hơn. Hãy cập nhật app rồi thử lại',
   [ELOI_SAO_LUU.CAN_MAT_KHAU]: 'File được bảo vệ bằng mật khẩu',
   [ELOI_SAO_LUU.SAI_MAT_KHAU]: 'Sai mật khẩu',

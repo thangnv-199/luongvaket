@@ -112,7 +112,7 @@ const formControlLabelTextStyle = tva({
 });
 
 const formControlLabelAstrickStyle = tva({
-  base: 'font-medium text-destructive text-base', // [myappmylife] text-typography không có màu DEFAULT => chữ đen, không thấy ở dark mode
+  base: 'font-medium text-destructive text-base', // [luongket] text-typography không có màu DEFAULT => chữ đen, không thấy ở dark mode
   variants: {
     isTruncated: {
       true: 'web:truncate',
@@ -168,7 +168,7 @@ export const UIFormControl = createFormControl({
   HelperText: Text,
 });
 
-// [myappmylife] ép kiểu: type của cssInterop chưa khớp với UIIcon trên RN 0.88 (chỉ là lỗi type, runtime đúng)
+// [luongket] ép kiểu: type của cssInterop chưa khớp với UIIcon trên RN 0.88 (chỉ là lỗi type, runtime đúng)
 cssInterop(UIIcon as React.ComponentType<any>, {
   className: {
     target: 'style',

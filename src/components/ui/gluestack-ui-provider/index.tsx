@@ -33,7 +33,7 @@ export function GluestackUIProvider({
 
   return (
     <View
-      // [myappmylife] mode light/dark dùng luôn ở frame đầu (không chờ useEffect setColorScheme) => không nháy
+      // [luongket] mode light/dark dùng luôn ở frame đầu (không chờ useEffect setColorScheme) => không nháy
       style={[
         config[mode === 'system' ? colorScheme! : mode],
         { flex: 1, height: '100%', width: '100%' },

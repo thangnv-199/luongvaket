@@ -186,7 +186,7 @@ export default function RestoreSection() {
         </VStack>
       ) : (
         <Text size="sm" className="text-muted-foreground">
-          Chọn file .mylife đã sao lưu. Toàn bộ dữ liệu hiện tại sẽ được thay bằng dữ liệu trong
+          Chọn file .luongket đã sao lưu. Toàn bộ dữ liệu hiện tại sẽ được thay bằng dữ liệu trong
           file.
         </Text>
       )}

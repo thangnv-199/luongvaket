@@ -13,7 +13,7 @@ import { SO_NGAY_NHAC_SAO_LUU } from '../../services';
 /**
  * @screen
  * @description Sao lưu & khôi phục: trạng thái lần sao lưu gần nhất, sao lưu toàn bộ dữ liệu +
- * cài đặt ra file .mylife (mật khẩu tuỳ chọn), khôi phục từ file (thay thế toàn bộ, có hoàn tác)
+ * cài đặt ra file .luongket (mật khẩu tuỳ chọn), khôi phục từ file (thay thế toàn bộ, có hoàn tác)
  * @author thangnv
  * @createdAt 10/12/2026
  */

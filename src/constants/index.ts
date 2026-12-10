@@ -6,7 +6,7 @@ import * as PATTERNS from './patterns';
 import * as SCREENS_NAME from './screenName';
 import * as SECURE_STORAGE_KEYS from './secureStorageKeys';
 
-export const APP_NAME = 'MyAppMyLife';
+export const APP_NAME = 'Lương & Két';
 
 export const DATE_FORMAT = 'DD/MM/YYYY';
 export const MONTH_FORMAT = 'MM/YYYY';

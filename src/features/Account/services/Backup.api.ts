@@ -20,6 +20,7 @@ import {
   isAppLockEnabled,
 } from 'src/features/AppLock/services';
 import { docFileSaoLuu, giaiMaFileSaoLuu, taoFileSaoLuu, tenFileSaoLuu } from '../utils/backup';
+import { DUOI_FILE_SAO_LUU } from './Backup.enum';
 import type { IDongDuLieu, IFileSaoLuuDaDoc, INoiDungSaoLuu } from './Backup.type';
 
 /** Cài đặt (AsyncStorage) đưa vào file sao lưu. Không có: trạng thái khoá app, lần sao lưu */
@@ -31,7 +32,7 @@ export const KEY_CAI_DAT = [
 ];
 
 /** Bản dự phòng dữ liệu ngay trước lần khôi phục gần nhất (trong máy), để hoàn tác */
-export const FILE_DU_PHONG = `${FS.DocumentDirectoryPath}/truoc_khi_khoi_phuc.mylife`;
+export const FILE_DU_PHONG = `${FS.DocumentDirectoryPath}/truoc_khi_khoi_phuc.${DUOI_FILE_SAO_LUU}`;
 
 /** Các bảng dữ liệu của 1 DB (bỏ bảng hệ thống) */
 export const dsBang = (target: DB) =>
@@ -130,7 +131,7 @@ export const chonFileSaoLuu = async (): Promise<IFileSaoLuuDaDoc | null> => {
   }
 
   const [banSao] = await keepLocalCopy({
-    files: [{ uri: file.uri, fileName: file.name ?? 'sao_luu.mylife' }],
+    files: [{ uri: file.uri, fileName: file.name ?? `sao_luu.${DUOI_FILE_SAO_LUU}` }],
     destination: 'cachesDirectory',
   });
   if (banSao.status !== 'success') throw new Error(banSao.copyError);

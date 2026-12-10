@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- [myappmylife] Font Lexend: 1 family nhiều độ đậm, dùng fontFamily: 'Lexend' + fontWeight trong JS.
+<!-- [luongket] Font Lexend: 1 family nhiều độ đậm, dùng fontFamily: 'Lexend' + fontWeight trong JS.
      Đăng ký với React Native ở MainApplication (ReactFontManager.addCustomFont) -->
 <font-family xmlns:app="http://schemas.android.com/apk/res-auto">
     <font app:fontStyle="normal" app:fontWeight="400" app:font="@font/lexend_regular" />

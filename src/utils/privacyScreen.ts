@@ -3,7 +3,7 @@ import { CHE_NOI_DUNG } from 'src/constants/asyncStorageKeys';
 
 /**
  * Che nội dung app ở danh sách app đang mở. Lưu ở nơi native đọc được:
- * - iOS: Settings (UserDefaults), ios/MyAppMyLife/SceneDelegate.swift phủ lớp che khi app không active
+ * - iOS: Settings (UserDefaults), ios/LuongKet/SceneDelegate.swift phủ lớp che khi app không active
  * - Android: module PrivacyScreen (SharedPreferences), áp dụng ở MainActivity + ngay khi đổi
  */
 const PrivacyScreenNative = NativeModules.PrivacyScreen as

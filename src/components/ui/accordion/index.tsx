@@ -10,7 +10,7 @@ import { AnimatedHeight } from './AccordionAnimatedHeight';
 import { AnimatedIcon } from './AccordionAnimatedIcon';
 import { accordionAnimationConfig } from './animation-config';
 
-/** Styles. [myappmylife] thêm font-body (Lexend) cho chữ: Text gốc RN không tự có font app */
+/** Styles. [luongket] thêm font-body (Lexend) cho chữ: Text gốc RN không tự có font app */
 
 const accordionStyle = tva({
   base: 'w-full',
@@ -58,7 +58,7 @@ const UIAccordion = createAccordion({
   Content: View,
 });
 
-// [myappmylife] ép kiểu: type của cssInterop chưa khớp với UIIcon trên RN 0.88 (chỉ là lỗi type, runtime đúng)
+// [luongket] ép kiểu: type của cssInterop chưa khớp với UIIcon trên RN 0.88 (chỉ là lỗi type, runtime đúng)
 cssInterop(UIIcon as React.ComponentType<any>, {
   className: {
     target: 'style',

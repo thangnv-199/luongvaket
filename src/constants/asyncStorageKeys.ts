@@ -1,20 +1,20 @@
 // Key lưu trong AsyncStorage (dữ liệu không nhạy cảm)
-export const EXAMPLE_LAYOUT = 'myappmylife_example_layout';
+export const EXAMPLE_LAYOUT = 'luongket_example_layout';
 // Chế độ giao diện: light | dark | system. Lưu ở storage native (src/utils/themeModeStorage.ts),
 // KHÔNG phải AsyncStorage; native đọc cùng key này (MainApplication.kt/ThemeModeModule.kt, SceneDelegate.swift)
-export const THEME_MODE = 'myappmylife_theme_mode';
+export const THEME_MODE = 'luongket_theme_mode';
 // Mặc định hiện số tiền lương (tab Công việc > Nơi làm việc): boolean, bật/tắt ở tab Tài khoản
-export const HIEN_LUONG_MAC_DINH = 'myappmylife_hien_luong_mac_dinh';
+export const HIEN_LUONG_MAC_DINH = 'luongket_hien_luong_mac_dinh';
 // Vùng lương tối thiểu (1–4) để tính trần trợ cấp thất nghiệp (màn Bảo hiểm xã hội)
-export const VUNG_LUONG = 'myappmylife_vung_luong';
+export const VUNG_LUONG = 'luongket_vung_luong';
 // Giả định tăng lương đóng BHXH mỗi năm (%) khi ước tính lương hưu
-export const TANG_LUONG_GIA_DINH = 'myappmylife_tang_luong_gia_dinh';
+export const TANG_LUONG_GIA_DINH = 'luongket_tang_luong_gia_dinh';
 // Key các vấn đề đã đánh dấu "Đã kiểm tra, bỏ qua" ở màn Kiểm tra quyền lợi BHXH (string[])
-export const VAN_DE_BHXH_DA_BO_QUA = 'myappmylife_van_de_bhxh_da_bo_qua';
+export const VAN_DE_BHXH_DA_BO_QUA = 'luongket_van_de_bhxh_da_bo_qua';
 // Thời điểm sao lưu dữ liệu gần nhất (ISO 8601), để nhắc sao lưu ở tab Tài khoản. Không đưa vào file sao lưu
-export const LAN_SAO_LUU_GAN_NHAT = 'myappmylife_lan_sao_luu_gan_nhat';
+export const LAN_SAO_LUU_GAN_NHAT = 'luongket_lan_sao_luu_gan_nhat';
 // Thời gian rời app thì tự khoá lại (ms): 0 | 30000 | 300000. Cài trong máy, không đưa vào file sao lưu
-export const THOI_GIAN_TU_KHOA = 'myappmylife_thoi_gian_tu_khoa';
+export const THOI_GIAN_TU_KHOA = 'luongket_thoi_gian_tu_khoa';
 // Che nội dung app ở danh sách app đang mở (boolean). Lưu ở storage native (src/utils/privacyScreen.ts),
 // KHÔNG phải AsyncStorage; native đọc cùng key (PrivacyScreenModule.kt, SceneDelegate.swift)
-export const CHE_NOI_DUNG = 'myappmylife_che_noi_dung';
+export const CHE_NOI_DUNG = 'luongket_che_noi_dung';

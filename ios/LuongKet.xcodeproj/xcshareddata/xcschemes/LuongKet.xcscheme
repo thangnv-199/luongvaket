@@ -15,9 +15,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
-               BuildableName = "MyAppMyLife.app"
-               BlueprintName = "MyAppMyLife"
-               ReferencedContainer = "container:MyAppMyLife.xcodeproj">
+               BuildableName = "LuongKet.app"
+               BlueprintName = "LuongKet"
+               ReferencedContainer = "container:LuongKet.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -33,9 +33,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "00E356ED1AD99517003FC87E"
-               BuildableName = "MyAppMyLifeTests.xctest"
-               BlueprintName = "MyAppMyLifeTests"
-               ReferencedContainer = "container:MyAppMyLife.xcodeproj">
+               BuildableName = "LuongKetTests.xctest"
+               BlueprintName = "LuongKetTests"
+               ReferencedContainer = "container:LuongKet.xcodeproj">
             </BuildableReference>
          </TestableReference>
       </Testables>
@@ -55,9 +55,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
-            BuildableName = "MyAppMyLife.app"
-            BlueprintName = "MyAppMyLife"
-            ReferencedContainer = "container:MyAppMyLife.xcodeproj">
+            BuildableName = "LuongKet.app"
+            BlueprintName = "LuongKet"
+            ReferencedContainer = "container:LuongKet.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -72,9 +72,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
-            BuildableName = "MyAppMyLife.app"
-            BlueprintName = "MyAppMyLife"
-            ReferencedContainer = "container:MyAppMyLife.xcodeproj">
+            BuildableName = "LuongKet.app"
+            BlueprintName = "LuongKet"
+            ReferencedContainer = "container:LuongKet.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

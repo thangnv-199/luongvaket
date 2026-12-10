@@ -2,8 +2,8 @@ import { LinkingOptions } from '@react-navigation/native';
 import { SCREENS_NAME } from 'src/constants';
 import { RootStackParamList } from './navigation';
 
-// Deep link: myappmylife://<path>. Scheme phải khai báo ở AndroidManifest + Info.plist (SKILL.md mục 8)
-export const prefix = 'myappmylife://';
+// Deep link: luongket://<path>. Scheme phải khai báo ở AndroidManifest + Info.plist (SKILL.md mục 8)
+export const prefix = 'luongket://';
 
 const getLinking = (url: string) => prefix + url;
 

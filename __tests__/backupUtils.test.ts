@@ -20,7 +20,7 @@ const NOI_DUNG: INoiDungSaoLuu = {
     ],
     muc_luong: [{ id: 1, noiLamViecId: 1, tuThang: '2024-01', soTien: 30_000_000 }],
   },
-  caiDat: { myappmylife_vung_luong: 2 },
+  caiDat: { luongket_vung_luong: 2 },
 };
 const THONG_TIN = {
   taoLuc: '2026-12-10T08:00:00.000Z',
@@ -98,7 +98,7 @@ describe('features/Account/utils/backup', () => {
 
   it('tên file, nhắc sao lưu', () => {
     const homNay = moment('2026-12-10T09:00:00');
-    expect(tenFileSaoLuu(homNay)).toBe('MyLife_2026-12-10.mylife');
+    expect(tenFileSaoLuu(homNay)).toBe('LuongKet_2026-12-10.luongket');
     expect(trangThaiSaoLuu(null, false, homNay)).toEqual({ soNgay: null, canNhac: false });
     expect(trangThaiSaoLuu(null, true, homNay)).toEqual({ soNgay: null, canNhac: true });
     expect(trangThaiSaoLuu('2026-11-10T23:00:00', true, homNay)).toEqual({

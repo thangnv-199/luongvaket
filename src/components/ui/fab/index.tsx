@@ -16,7 +16,7 @@ const UIFab = createFab({
   Icon: UIIcon,
 });
 
-// [myappmylife] ép kiểu: type của cssInterop chưa khớp với UIIcon trên RN 0.88 (chỉ là lỗi type, runtime đúng)
+// [luongket] ép kiểu: type của cssInterop chưa khớp với UIIcon trên RN 0.88 (chỉ là lỗi type, runtime đúng)
 cssInterop(UIIcon as React.ComponentType<any>, {
   className: {
     target: 'style',

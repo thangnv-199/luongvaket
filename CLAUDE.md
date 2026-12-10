@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Tổng quan
 
-MyAppMyLife là app mobile React Native 0.88 (New Architecture, React 19) + TypeScript, khởi tạo theo skill `react-native-feature-architecture` (kiến trúc feature folder, styled-components). Khi viết code mới, làm theo quy ước của skill đó; phân vân thì xem feature mẫu `src/features/Example`.
+**Lương & Két** (tên kỹ thuật `LuongKet`) là app mobile React Native 0.88 (New Architecture, React 19) + TypeScript, khởi tạo theo skill `react-native-feature-architecture` (kiến trúc feature folder, styled-components). Khi viết code mới, làm theo quy ước của skill đó; phân vân thì xem feature mẫu `src/features/Example`.
 
 **Stack hiện tại** (nâng cấp 11/2026, skill đã cập nhật theo):
 - `@tanstack/react-query` v5 thay react-query v3: `useMutation({ mutationFn })`, mutation dùng `isPending`, `invalidateQueries({ queryKey })`, infinite query cần `initialPageParam`, `gcTime` thay `cacheTime`.
@@ -21,7 +21,7 @@ MyAppMyLife là app mobile React Native 0.88 (New Architecture, React 19) + Type
 - Secure storage dùng `react-native-keychain` (`src/utils/secureStorage.ts`).
 - **Trợ giúp** (`src/features/Help`, tab Tài khoản › Hỗ trợ): câu hỏi thường gặp `CAU_HOI_THUONG_GAP` và lịch sử phiên bản `LICH_SU_PHIEN_BAN` ở `services/Help.enum.ts`. Phát hành bản mới thì thêm phần tử vào đầu `LICH_SU_PHIEN_BAN` (`phienBan` = `VERSION_NAME`); luật đổi (giảm trừ, tỷ lệ, trần đóng...) thì sửa cả số liệu trong câu trả lời.
 - **Dữ liệu người dùng lưu cục bộ bằng SQLite** (`@op-engineering/op-sqlite`, app chạy local, không có backend cho dữ liệu này): `src/configs/database.ts` (`db`, `queryRows<T>()`). Bảng tạo qua mảng `MIGRATIONS` (version ở `PRAGMA user_version`, chạy ở `src/Main.tsx` trước khi render): chỉ thêm phần tử mới vào cuối, không sửa phần tử cũ. Feature gọi SQLite trong `services/<Feature>.api.ts` thay axios, `.query.ts`/`.mutation.ts` giữ nguyên (ghi xong `invalidateQueries`). Gỡ app là mất dữ liệu.
-- Font **Lexend** (Regular/Medium/SemiBold/Bold) cho toàn app: dùng `fontFamily: 'Lexend'` + `fontWeight` (`src/configs/fonts.ts`); Tailwind `font-sans/body/heading` = Lexend. Android: `res/font/lexend.xml` + `ReactFontManager` trong `MainApplication.kt`; iOS: `ios/MyAppMyLife/Fonts` + `UIAppFonts`. Thêm độ đậm mới phải sửa cả 2 nền tảng và build lại native.
+- Font **Lexend** (Regular/Medium/SemiBold/Bold) cho toàn app: dùng `fontFamily: 'Lexend'` + `fontWeight` (`src/configs/fonts.ts`); Tailwind `font-sans/body/heading` = Lexend. Android: `res/font/lexend.xml` + `ReactFontManager` trong `MainApplication.kt`; iOS: `ios/LuongKet/Fonts` + `UIAppFonts`. Thêm độ đậm mới phải sửa cả 2 nền tảng và build lại native.
 - SVG từ Figma: lưu ở `src/assets/svgs`, import như component. `.svgrrc` bỏ `style`/`overflow`/`preserveAspectRatio` trên thẻ gốc (Figma xuất `display: block` / `preserveAspectRatio="none"` làm react-native-svg Android không vẽ) và đổi màu `#7A8A99`/`#217CD9` → prop `color`, `#46B649` → prop `accentColor`. Sửa `.svgrrc` phải `yarn start --reset-cache`.
 - Đã gỡ i18n (i18next/react-i18next, `src/i18n`, chọn ngôn ngữ): bỏ qua các phần i18n trong skill.
 - iOS là Swift (`AppDelegate.swift` + `SceneDelegate.swift`).
@@ -60,7 +60,8 @@ yarn format                # prettier
 - API (`src/configs/axios.ts`, không có baseURL vì app không có backend riêng, gọi API bên thứ 3 bằng URL đầy đủ): mọi method trả thẳng body `response.data`; lỗi tự hiện Toast.
 - QueryClient: `staleTime: Infinity`, không tự refetch — dùng `useRefreshQueryOnScreenFocus` / `invalidateQueries`.
 - Không dùng i18n: app chỉ có tiếng Việt, viết chuỗi hiển thị trực tiếp trong code (không tạo `src/i18n`, không cài i18next).
-- Deep link `myappmylife://` (`src/configs/linking.ts`).
+- Deep link `luongket://` (`src/configs/linking.ts`).
+- Định danh: applicationId + package Kotlin (`namespace`) Android, bundle id iOS đều là `com.luongket` (flavor thêm `.development`, `.staging`); project/target/scheme Xcode và module AppRegistry `LuongKet`; key storage, tag comment native dùng tiền tố `luongket_` / `[luongket]`.
 
 ## Code style
 
