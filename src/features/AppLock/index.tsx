@@ -1,8 +1,8 @@
 import { useAtomValue } from 'jotai';
-import { ReactNode, useEffect, useRef, useState } from 'react';
+import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, BackHandler, StyleSheet, View } from 'react-native';
 import { Ionicon } from 'src/components/Icons';
-import { Button, ButtonText } from 'src/components/ui/button';
+import { Button, ButtonSpinner, ButtonText } from 'src/components/ui/button';
 import { Heading } from 'src/components/ui/heading';
 import { Text } from 'src/components/ui/text';
 import { useAppTheme } from 'src/configs/theme';
@@ -33,6 +33,9 @@ function AppLockGateInner({ children }: { children: ReactNode }) {
   const theme = useAppTheme();
   const { enabled, locked, setEnabled, setLocked, unlock } = useAppLock();
   const [failed, setFailed] = useState(false);
+  // Đang xác thực: từ lúc hiện hộp thoại tới khi keychain giải mã xong (sau khi nhận vân tay còn
+  // một khoảng chờ nhỏ) => hiện trạng thái đang mở khoá thay vì nút bấm
+  const [dangMoKhoa, setDangMoKhoa] = useState(false);
   const thoiGianTuKhoa = useAtomValue(thoiGianTuKhoaAtom);
   const backgroundAtRef = useRef<number | null>(null);
 
@@ -63,12 +66,20 @@ function AppLockGateInner({ children }: { children: ReactNode }) {
 
   const isLocked = enabled === null || (enabled && locked);
 
+  const thuMoKhoa = useCallback(async () => {
+    setFailed(false);
+    setDangMoKhoa(true);
+    const ok = await unlock();
+    if (ok === null) return; // lần xác thực khác đang chạy, nó sẽ tự cập nhật trạng thái
+    setDangMoKhoa(false);
+    setFailed(!ok);
+  }, [unlock]);
+
   // Đang khoá: tự hiện hộp thoại xác thực
   useEffect(() => {
     if (!enabled || !locked) return;
-    setFailed(false);
-    unlock().then((ok) => setFailed(!ok));
-  }, [enabled, locked, unlock]);
+    thuMoKhoa();
+  }, [enabled, locked, thuMoKhoa]);
 
   // Đang khoá: nút Back thoát app thay vì điều hướng phía dưới
   useEffect(() => {
@@ -101,10 +112,14 @@ function AppLockGateInner({ children }: { children: ReactNode }) {
                   : 'Xác thực bằng vân tay hoặc mã PIN của máy để tiếp tục.'}
               </Text>
               <Button
-                className="mt-8 h-12 w-full"
-                onPress={() => unlock().then((ok) => setFailed(!ok))}
+                // Đang mở khoá: chặn bấm nhưng không làm mờ để spinner, chữ vẫn rõ
+                className="mt-8 h-12 w-full data-[disabled=true]:opacity-100"
+                isDisabled={dangMoKhoa}
+                accessibilityState={{ busy: dangMoKhoa, disabled: dangMoKhoa }}
+                onPress={thuMoKhoa}
               >
-                <ButtonText>Mở khoá</ButtonText>
+                {dangMoKhoa && <ButtonSpinner color={theme.PRIMARY_FOREGROUND} />}
+                <ButtonText>{dangMoKhoa ? 'Đang mở khoá…' : 'Mở khoá'}</ButtonText>
               </Button>
             </>
           )}

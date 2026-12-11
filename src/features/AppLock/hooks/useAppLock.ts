@@ -23,9 +23,12 @@ export default function useAppLock() {
   const [isPending, setIsPending] = useState(false);
   const authenticatingRef = useRef(false);
 
-  /** Hiện hộp thoại xác thực, thành công thì mở khoá. Trả về true nếu đã mở */
-  const unlock = useCallback(async () => {
-    if (authenticatingRef.current) return false;
+  /**
+   * Hiện hộp thoại xác thực, thành công thì mở khoá. Trả về true nếu đã mở, false nếu huỷ/sai,
+   * null nếu đang có lần xác thực khác chạy (bỏ qua lần gọi này)
+   */
+  const unlock = useCallback(async (): Promise<boolean | null> => {
+    if (authenticatingRef.current) return null;
     authenticatingRef.current = true;
     const result = await authenticateAppLock();
     authenticatingRef.current = false;
