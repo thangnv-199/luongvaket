@@ -61,6 +61,36 @@ export const CAU_HOI_THUONG_GAP: INhomCauHoi[] = [
     ],
   },
   {
+    tieuDe: 'Đầu tư vàng',
+    dsCauHoi: [
+      {
+        id: 'gia-vang-nguon',
+        cauHoi: 'Giá vàng lấy từ đâu?',
+        traLoi:
+          'App lấy bảng giá vàng PNJ (khu vực TP.HCM) khi bạn mở tab Đầu tư, giá cũ hơn 5 phút thì tự lấy lại, kéo xuống để lấy ngay. Đây là giá tham khảo, mỗi tiệm và mỗi khu vực có thể khác. Mất mạng vẫn hiện giá lấy được lần gần nhất. Loại "Vàng khác" (tiệm nhỏ, vàng không có trong bảng giá) thì bạn tự nhập giá.',
+      },
+      {
+        id: 'gia-the-gioi',
+        cauHoi: 'Giá vàng thế giới quy đổi thế nào?',
+        traLoi:
+          'Giá vàng thế giới (XAU) tính bằng USD cho 1 ounce (31,1035 g), lấy từ gold-api.com; tỷ giá là giá bán USD của Vietcombank. Giá quy đổi = giá USD/oz × tỷ giá ÷ 31,1035 × 3,75 (gram/chỉ), chưa gồm thuế, phí nhập khẩu và gia công. Dòng chênh lệch so với giá bán ra vàng miếng SJC cho biết vàng trong nước đang đắt hơn thế giới bao nhiêu. Giá thế giới chỉ để tham khảo, không dùng tính lãi/lỗ danh mục. App lưu lại lịch sử giá thế giới và tỷ giá mỗi lần cập nhật.',
+      },
+      {
+        id: 'gia-mua-vao',
+        cauHoi: 'Vì sao vừa mua đã thấy lỗ?',
+        traLoi:
+          'Giá trị vàng đang giữ được tính theo giá tiệm mua vào, tức số tiền bạn thực sự nhận nếu bán hôm nay. Tiệm bán ra luôn cao hơn giá mua vào (thường 3–5%), nên ngay sau khi mua sẽ lỗ đúng khoản chênh lệch này. Khi giá mua vào vượt giá vốn bình quân của bạn thì bắt đầu có lãi.',
+      },
+      {
+        id: 'gia-von-binh-quan',
+        cauHoi: 'Giá vốn bình quân tính thế nào?',
+        traLoi:
+          'Mỗi loại vàng tính riêng: giá vốn bình quân = tổng tiền đã mua (gồm phí) / tổng số chỉ. Ví dụ mua 2 chỉ giá 13 triệu rồi 3 chỉ giá 13,5 triệu thì vốn bình quân là 13,3 triệu/chỉ. Khi bán, phần vốn của số chỉ bán ra tính theo giá bình quân này, phần chênh lệch là lãi/lỗ đã chốt; giá vốn của số còn lại không đổi.',
+        lienKet: { nhan: 'Mở danh mục vàng', manHinh: SCREENS_NAME.GOLD_PORTFOLIO },
+      },
+    ],
+  },
+  {
     tieuDe: 'Dữ liệu & bảo mật',
     dsCauHoi: [
       {
@@ -104,6 +134,7 @@ export const LICH_SU_PHIEN_BAN: IPhienBan[] = [
       'Kiểm tra quyền lợi BHXH: tháng đi làm chưa đóng, đóng dưới tối thiểu, đóng thấp so với lương',
       'Ước tính lương hưu, trợ cấp thất nghiệp và BHXH một lần',
       'Người phụ thuộc giảm trừ gia cảnh tính theo từng tháng',
+      'Danh mục vàng: ghi các lần mua bán, giá vốn bình quân, lãi/lỗ theo giá vàng PNJ cập nhật tự động, kèm giá vàng thế giới quy đổi và chênh lệch với SJC',
       'Khoá app bằng vân tay/mã PIN, che nội dung khi chuyển app',
       'Sao lưu & khôi phục dữ liệu, có thể đặt mật khẩu cho file',
       'Giao diện sáng/tối',

@@ -146,6 +146,37 @@ const MIGRATIONS: string[][] = [
       capNhatLuc TEXT NOT NULL DEFAULT (datetime('now'))
     )`,
     'CREATE INDEX idx_nguoi_phu_thuoc_tu_thang ON nguoi_phu_thuoc (tuThang)',
+    // Giao dịch mua/bán tài sản đầu tư (tab Đầu tư). Số đang giữ + giá vốn bình quân tính từ
+    // toàn bộ giao dịch. Đơn vị gốc theo loại tài sản: vàng = chỉ
+    `CREATE TABLE giao_dich_dau_tu (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      loaiTaiSan TEXT NOT NULL,      -- ELOAI_TAI_SAN (vang)
+      maSanPham TEXT NOT NULL,       -- vàng: ELOAI_VANG (vang_mieng_sjc, nhan_9999...)
+      loaiGiaoDich TEXT NOT NULL,    -- ELOAI_GIAO_DICH (mua | ban)
+      soLuong REAL NOT NULL,         -- theo đơn vị gốc
+      donGia INTEGER NOT NULL,       -- đồng / 1 đơn vị gốc
+      phi INTEGER NOT NULL DEFAULT 0,
+      ngay TEXT NOT NULL,            -- YYYY-MM-DD
+      noiGiaoDich TEXT,
+      ghiChu TEXT,
+      taoLuc TEXT NOT NULL DEFAULT (datetime('now')),
+      capNhatLuc TEXT NOT NULL DEFAULT (datetime('now'))
+    )`,
+    'CREATE INDEX idx_giao_dich_dau_tu_san_pham ON giao_dich_dau_tu (loaiTaiSan, maSanPham, ngay)',
+    // Lịch sử giá tài sản (đơn vị gốc). Lấy giá mà không đổi => chỉ cập nhật denLuc của dòng cuối,
+    // đổi => thêm dòng mới. Giá mới nhất = dòng có id lớn nhất của sản phẩm
+    `CREATE TABLE gia_tai_san (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      loaiTaiSan TEXT NOT NULL,
+      maSanPham TEXT NOT NULL,
+      giaMuaVao INTEGER NOT NULL,    -- giá tiệm mua lại (định giá danh mục theo giá này)
+      giaBanRa INTEGER,              -- giá tiệm bán ra (gợi ý khi nhập giao dịch mua)
+      nguon TEXT NOT NULL,           -- ENGUON_GIA (pnj | tay)
+      niemYetLuc TEXT,               -- ISO, giờ nguồn niêm yết (nhập tay: NULL)
+      tuLuc TEXT NOT NULL,           -- ISO, lần đầu thấy giá này
+      denLuc TEXT NOT NULL           -- ISO, lần gần nhất xác nhận giá này
+    )`,
+    'CREATE INDEX idx_gia_tai_san_san_pham ON gia_tai_san (loaiTaiSan, maSanPham, id)',
   ],
 ];
 

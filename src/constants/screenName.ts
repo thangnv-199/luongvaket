@@ -1,8 +1,8 @@
 // Tên màn hình. Giá trị phải trùng key trong RootStackParamList (src/configs/navigation.ts)
 export const HOME_BOTTOMS_TABS = 'HomeBottomTabs'; //Tab chính
 export const HOME = 'Home'; //Trang chủ
-export const GAME = 'Game'; //Trò chơi
-export const NEWS = 'News'; //Tin tức & Sự kiện
+export const INVESTMENT = 'Investment'; //Đầu tư (tab)
+export const WORK = 'Work'; //Công việc (tab)
 export const ACCOUNT = 'Account'; //Hồ sơ
 export const PERSONAL_INFO = 'PersonalInfo'; //Thông tin cá nhân
 export const BACKUP_RESTORE = 'BackupRestore'; //Sao lưu & khôi phục dữ liệu
@@ -23,6 +23,9 @@ export const DEPENDENT_LIST = 'DependentList'; //Người phụ thuộc (giảm 
 export const DEPENDENT_FORM = 'DependentForm'; //Thêm/sửa người phụ thuộc
 export const HELP_CENTER = 'HelpCenter'; //Trợ giúp (câu hỏi thường gặp)
 export const CHANGELOG = 'Changelog'; //Có gì mới
+export const GOLD_PORTFOLIO = 'GoldPortfolio'; //Danh mục vàng
+export const GOLD_TRANSACTION_FORM = 'GoldTransactionForm'; //Thêm/sửa giao dịch mua/bán vàng
+export const GOLD_PRICE_FORM = 'GoldPriceForm'; //Nhập giá vàng tay
 
 //Ví dụ - xoá khi đã có feature thật
 export const EXAMPLE_LIST = 'ExampleList'; //Danh sách ví dụ

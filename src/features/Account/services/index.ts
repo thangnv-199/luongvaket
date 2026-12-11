@@ -10,3 +10,5 @@ export * from './Backup.type';
 export * from './Data.api';
 export * from './Data.query';
 export * from './Data.type';
+export * from './Help.enum';
+export * from './Help.type';

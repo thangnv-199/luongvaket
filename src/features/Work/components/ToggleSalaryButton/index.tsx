@@ -27,7 +27,7 @@ export default function ToggleSalaryButton() {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={hienLuong ? 'Ẩn số tiền lương' : 'Hiện số tiền lương'}
+      accessibilityLabel={hienLuong ? 'Ẩn số tiền' : 'Hiện số tiền'}
       hitSlop={8}
       onPress={onPress}
       className="px-2 active:opacity-60"

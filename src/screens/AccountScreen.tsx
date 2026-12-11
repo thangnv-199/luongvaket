@@ -3,8 +3,8 @@ import { SCREENS_NAME } from 'src/constants';
 import BackupRestore from 'src/features/Account/screens/BackupRestore';
 import DataManagement from 'src/features/Account/screens/DataManagement';
 import PersonalInfo from 'src/features/Account/screens/PersonalInfo';
-import Changelog from 'src/features/Help/screens/Changelog';
-import HelpCenter from 'src/features/Help/screens/HelpCenter';
+import Changelog from 'src/features/Account/screens/Changelog';
+import HelpCenter from 'src/features/Account/screens/HelpCenter';
 
 /** Màn hình mở từ tab Tài khoản */
 export const ACCOUNT_SCREEN: RootScreenConfig[] = [

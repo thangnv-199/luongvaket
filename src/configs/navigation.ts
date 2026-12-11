@@ -9,6 +9,7 @@ import {
 import { StackNavigationOptions } from '@react-navigation/stack';
 import { IExample } from 'src/features/Example/services';
 import type { IGoiYQuaTrinhDong } from 'src/features/Work/services/SocialInsurance.type';
+import type { ELOAI_GIAO_DICH, ELOAI_VANG } from 'src/features/Investment/services/Gold.enum';
 
 /**
  * Danh sách màn hình + params. Thêm màn hình mới:
@@ -19,8 +20,8 @@ import type { IGoiYQuaTrinhDong } from 'src/features/Work/services/SocialInsuran
 export type RootStackParamList = {
   HomeBottomTabs: undefined; //Tab chính
   Home: undefined; //Trang chủ (tab)
-  Game: undefined; //Trò chơi (tab)
-  News: undefined; //Tin tức & Sự kiện (tab)
+  Investment: undefined; //Đầu tư (tab)
+  Work: undefined; //Công việc (tab)
   Account: undefined; //Hồ sơ (tab)
   PersonalInfo: undefined; //Thông tin cá nhân
   BackupRestore: undefined; //Sao lưu & khôi phục dữ liệu
@@ -44,6 +45,12 @@ export type RootStackParamList = {
   DependentForm: { nguoiPhuThuocId?: number } | undefined; //Thêm (không có id) / sửa người phụ thuộc
   HelpCenter: undefined; //Trợ giúp (câu hỏi thường gặp)
   Changelog: undefined; //Có gì mới
+  GoldPortfolio: undefined; //Danh mục vàng
+  //Thêm (không có giaoDichId, maSanPham/loaiGiaoDich = chọn sẵn) / sửa giao dịch mua/bán vàng
+  GoldTransactionForm:
+    | { giaoDichId?: number; maSanPham?: ELOAI_VANG; loaiGiaoDich?: ELOAI_GIAO_DICH }
+    | undefined;
+  GoldPriceForm: { maSanPham: ELOAI_VANG }; //Nhập giá tay cho 1 loại vàng
 
   //Ví dụ - xoá khi đã có feature thật
   ExampleList: undefined; //Danh sách ví dụ

@@ -27,12 +27,12 @@ const TAB_CONFIG: Record<string, ITabConfig> = {
     label: 'Trang chủ',
     renderIcon: ({ color }) => <Ionicon name="home" color={color} />,
   },
-  [SCREENS_NAME.GAME]: {
-    label: 'Thị trường',
+  [SCREENS_NAME.INVESTMENT]: {
+    label: 'Đầu tư',
     // Icon lệch phải 3px so với tâm (Figma: left calc(50% + 3px))
     renderIcon: ({ color }) => <MaterialCommunityIcon color={color} name="finance" />,
   },
-  [SCREENS_NAME.NEWS]: {
+  [SCREENS_NAME.WORK]: {
     label: 'Công việc',
     renderIcon: ({ color }) => <MaterialCommunityIcon name="facebook-workplace" color={color} />,
   },
