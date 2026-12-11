@@ -1,6 +1,8 @@
 // Chỉ import type/hằng số (không kéo theo SQLite) để test được thuần JS
 import { MA_COINGECKO_USDT, SO_LE_GIA_USDT } from '../services/Crypto.enum';
 import type {
+  ICoinThiTruong,
+  ICoinThiTruongResponse,
   IGiaCoinGeckoResponse,
   IGiaMoi,
   IKetQuaTimCoin,
@@ -70,3 +72,23 @@ export const chuyenKetQuaTimCoin = (body: ITimCoinGeckoResponse): IKetQuaTimCoin
       hang: item.market_cap_rank ?? null,
     }))
     .slice(0, 20);
+
+/**
+ * Body /coins/markets của CoinGecko => coin theo thứ tự trả về, giá làm tròn USDT, % 24h 1 số lẻ (đúng
+ * số hiển thị: -0,03% => 0, không tô đỏ / thêm dấu +)
+ */
+export const chuyenThiTruongCoin = (body: ICoinThiTruongResponse[]): ICoinThiTruong[] =>
+  (Array.isArray(body) ? body : []).map((item) => ({
+    ma: item.id,
+    ten: item.name,
+    tenNgan: item.symbol.toUpperCase(),
+    hang: item.market_cap_rank ?? null,
+    gia:
+      typeof item.current_price === 'number' && item.current_price > 0
+        ? lamTronGiaUsdt(item.current_price)
+        : null,
+    phanTram24h:
+      typeof item.price_change_percentage_24h === 'number'
+        ? Math.round(item.price_change_percentage_24h * 10) / 10 || 0
+        : null,
+  }));

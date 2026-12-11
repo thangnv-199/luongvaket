@@ -27,7 +27,6 @@ import {
   formatUsd,
   gopTongDanhMuc,
   quyDoiGiaTheGioi,
-  quyDoiTongDanhMuc,
   sangDonViGoc,
   soLuongBanVuot,
   soLuongSangSo,
@@ -35,11 +34,13 @@ import {
   tinhNamGiu,
   tongDanhMuc,
   tuDonViGoc,
+  chuanHoaThuTu,
 } from 'src/features/Investment/utils/common';
 import {
   chuanHoaTuKhoaCoin,
   chuyenGiaCoinGecko,
   chuyenKetQuaTimCoin,
+  chuyenThiTruongCoin,
 } from 'src/features/Investment/utils/crypto';
 import { chuyenGiaPnj } from 'src/features/Investment/utils/gold';
 import { chuyenGiaPhuQuy, giaiMaHtml } from 'src/features/Investment/utils/silver';
@@ -430,12 +431,57 @@ describe('tiền số', () => {
     expect(chuanHoaTuKhoaCoin('Đồng  coin')).toBe('Dong coin');
   });
 
-  it('quy tổng danh mục USDT ra đồng để cộng vào tổng tài sản', () => {
-    const [btc] = tinhNamGiu([gd(BTC, MUA, 0.01, 40_000, '2026-01-01', 1)]);
-    const tong = tongDanhMuc([btc], () => 50_000);
-    expect(tong).toMatchObject({ tongVon: 401, giaTri: 500 });
-    const vnd = quyDoiTongDanhMuc(tong, 26_000);
-    expect(vnd).toMatchObject({ tongVon: 10_426_000, giaTri: 13_000_000, laiTamTinh: 2_574_000 });
-    expect(vnd.phanTram).toBeCloseTo(tong.phanTram);
+  it('bảng giá thị trường: ký hiệu viết hoa, làm tròn giá, giá lỗi => null', () => {
+    const ds = chuyenThiTruongCoin([
+      {
+        id: 'bitcoin',
+        name: 'Bitcoin',
+        symbol: 'btc',
+        current_price: 98123.456,
+        price_change_percentage_24h: -1.23456,
+        market_cap_rank: 1,
+      },
+      {
+        id: 'pepe',
+        name: 'Pepe',
+        symbol: 'pepe',
+        current_price: 0.0000123456789,
+        price_change_percentage_24h: null,
+        market_cap_rank: 49,
+      },
+      {
+        id: 'chet',
+        name: 'Chết',
+        symbol: 'die',
+        current_price: null,
+        price_change_percentage_24h: -0.03,
+        market_cap_rank: null,
+      },
+    ]);
+    expect(ds).toEqual([
+      {
+        ma: 'bitcoin',
+        ten: 'Bitcoin',
+        tenNgan: 'BTC',
+        hang: 1,
+        gia: 98123.456,
+        phanTram24h: -1.2,
+      },
+      { ma: 'pepe', ten: 'Pepe', tenNgan: 'PEPE', hang: 49, gia: 0.00001235, phanTram24h: null },
+      { ma: 'chet', ten: 'Chết', tenNgan: 'DIE', hang: null, gia: null, phanTram24h: 0 },
+    ]);
+    expect(chuyenThiTruongCoin(null as never)).toEqual([]);
+  });
+});
+
+describe('thứ tự danh mục', () => {
+  it('giữ thứ tự đã lưu, bỏ loại lạ / trùng, nối loại còn thiếu', () => {
+    expect(chuanHoaThuTu(['tien_so', 'vang'])).toEqual(['tien_so', 'vang', 'bac']);
+    expect(chuanHoaThuTu(['bac', 'xyz', 'bac', 'vang', 'tien_so'])).toEqual([
+      'bac',
+      'vang',
+      'tien_so',
+    ]);
+    expect(chuanHoaThuTu(null)).toEqual(['vang', 'bac', 'tien_so']);
   });
 });

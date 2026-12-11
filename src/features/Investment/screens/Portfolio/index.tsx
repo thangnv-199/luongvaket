@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { useAtomValue } from 'jotai';
 import { useCallback, useState } from 'react';
 import { RefreshControl, ScrollView } from 'react-native';
@@ -13,6 +14,7 @@ import { useAppTheme } from 'src/configs/theme';
 import { SCREENS_NAME } from 'src/constants';
 import { hienLuongAtom } from 'src/features/Work/services';
 import useRefreshControl from 'src/hooks/useRefreshControl';
+import CoinMarketList from '../../components/CoinMarketList';
 import HoldingBreakdown from '../../components/HoldingBreakdown';
 import ManualPriceList from '../../components/ManualPriceList';
 import PortfolioSummary from '../../components/PortfolioSummary';
@@ -22,7 +24,7 @@ import TransactionItem from '../../components/TransactionItem';
 import WorldPrice from '../../components/WorldPrice';
 import useDanhMuc from '../../hooks/useDanhMuc';
 import useGiaTheGioi from '../../hooks/useGiaTheGioi';
-import { tenSanPham } from '../../services';
+import { layThiTruongCoinKey, tenSanPham } from '../../services';
 import { formatLaiLo, formatSoLuong, mauLaiLo } from '../../utils/common';
 
 type TTab = 'gia' | 'giaoDich';
@@ -56,9 +58,17 @@ export default function Portfolio() {
     lamMoi,
   } = useDanhMuc(loaiTaiSan);
   const { lamMoi: lamMoiTheGioi } = useGiaTheGioi(loaiTaiSan);
+  const queryClient = useQueryClient();
+  const motGia = !!cauHinh.motGia;
+  // Bảng thị trường tiền số: chỉ lấy lại trang đầu (đỡ tốn lượt gọi CoinGecko)
   const lamMoiTatCa = useCallback(
-    () => Promise.all([lamMoi(), lamMoiTheGioi()]),
-    [lamMoi, lamMoiTheGioi]
+    () =>
+      Promise.all([
+        lamMoi(),
+        lamMoiTheGioi(),
+        motGia ? queryClient.resetQueries({ queryKey: [layThiTruongCoinKey] }) : undefined,
+      ]),
+    [lamMoi, lamMoiTheGioi, motGia, queryClient]
   );
   const { refreshing, handleRefresh } = useRefreshControl(lamMoiTatCa);
   const daBanHet = dsNamGiu.filter((item) => !item.soLuong && Math.round(item.laiDaChot * 100));
@@ -121,7 +131,7 @@ export default function Portfolio() {
           {tab === 'gia' ? (
             <VStack space="xl">
               <WorldPrice loaiTaiSan={loaiTaiSan} />
-              <PriceTable loaiTaiSan={loaiTaiSan} />
+              {motGia ? <CoinMarketList /> : <PriceTable loaiTaiSan={loaiTaiSan} />}
               <ManualPriceList cauHinh={cauHinh} dsDangGiu={dsDangGiu} />
             </VStack>
           ) : (

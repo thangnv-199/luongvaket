@@ -104,7 +104,7 @@ export interface ICauHinhDauTu {
   donViTheoSanPham?: boolean;
   /** Chỉ có 1 giá thị trường (giaBanRa null, có % 24h), không có giá tiệm mua vào / bán ra */
   motGia?: boolean;
-  /** Cho thêm sản phẩm ngoài dsSanPham (tiền số: tìm coin), lưu ở bảng san_pham_dau_tu */
+  /** Cho thêm sản phẩm ngoài dsSanPham (tiền số: chip "+ Coin khác" ở form giao dịch), lưu ở bảng san_pham_dau_tu */
   choThemSanPham?: boolean;
   /** Form giao dịch cho nhập tổng tiền thay đơn giá */
   choNhapTongTien?: boolean;

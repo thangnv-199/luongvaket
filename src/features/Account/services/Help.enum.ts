@@ -68,7 +68,7 @@ export const CAU_HOI_THUONG_GAP: INhomCauHoi[] = [
         id: 'chon-danh-muc',
         cauHoi: 'Sao tab Đầu tư không hiện đủ vàng, bạc, tiền số?',
         traLoi:
-          'Tab Đầu tư chỉ hiện các danh mục bạn chọn. Bấm nút điều chỉnh ở góc trên hoặc "Thêm danh mục" ở cuối tab để bật/tắt từng danh mục. Danh mục đã có giao dịch luôn được hiện; muốn ẩn thì xoá hết giao dịch của danh mục đó trước. Danh mục đang ẩn không tự lấy giá.',
+          'Tab Đầu tư chỉ hiện các danh mục bạn chọn. Bấm nút điều chỉnh ở góc trên hoặc "Thêm danh mục" ở cuối tab để bật/tắt từng danh mục. Danh mục đã có giao dịch luôn được hiện; muốn ẩn thì xoá hết giao dịch của danh mục đó trước. Danh mục đang ẩn không tự lấy giá. Muốn đổi thứ tự (vd. đưa tiền số lên đầu), bấm mũi tên lên/xuống cạnh từng danh mục ở cùng chỗ đó.',
       },
       {
         id: 'gia-vang-nguon',
@@ -86,7 +86,7 @@ export const CAU_HOI_THUONG_GAP: INhomCauHoi[] = [
         id: 'gia-tien-so',
         cauHoi: 'Tiền số tính giá và lãi/lỗ thế nào?',
         traLoi:
-          'Giá tiền số lấy từ CoinGecko (giá USD trung bình các sàn, coi 1 USD = 1 USDT), kèm % thay đổi 24 giờ. Giao dịch tiền số nhập và tính theo USDT: đơn giá, phí, vốn, lãi/lỗ đều bằng USDT; có thể nhập tổng tiền đã trả thay cho đơn giá. Nếu sàn trừ phí bằng coin thì nhập số coin thực nhận. Ngoài 10 coin có sẵn, bấm "Thêm coin khác" để tìm coin bất kỳ; nhấn giữ coin tự thêm ở bảng giá để bỏ (khi chưa có giao dịch). Thẻ tổng tài sản đầu tư quy tiền số ra đồng theo tỷ giá USDT của CoinGecko. App không kết nối ví hay tài khoản sàn.',
+          'Giá tiền số lấy từ CoinGecko (giá USD trung bình các sàn, coi 1 USD = 1 USDT), kèm % thay đổi 24 giờ. Giao dịch tiền số nhập và tính theo USDT: đơn giá, phí, vốn, lãi/lỗ đều bằng USDT; có thể nhập tổng tiền đã trả thay cho đơn giá. Nếu sàn trừ phí bằng coin thì nhập số coin thực nhận. Tab Giá tiền số hiện bảng giá thị trường xếp theo vốn hoá (mỗi lần 50 coin, bấm "Xem thêm" để tải tiếp), gõ mã hoặc tên coin (vd. PEPE) để tìm nhanh; nhiều coin có thể trùng mã nên xem kỹ tên và hạng vốn hoá. Khi ghi giao dịch, gõ tên hoặc mã vào ô Coin để chọn coin bất kỳ (chưa gõ thì gợi ý coin bạn đã giao dịch và 10 coin phổ biến). Thẻ tổng tài sản đầu tư để riêng phần tiền số bằng USDT, không quy đổi ra đồng. App không kết nối ví hay tài khoản sàn.',
       },
       {
         id: 'gia-the-gioi',
@@ -159,8 +159,8 @@ export const LICH_SU_PHIEN_BAN: IPhienBan[] = [
       'Người phụ thuộc giảm trừ gia cảnh tính theo từng tháng',
       'Danh mục vàng: ghi các lần mua bán, giá vốn bình quân, lãi/lỗ theo giá vàng PNJ cập nhật tự động, kèm giá vàng thế giới quy đổi và chênh lệch với SJC',
       'Danh mục bạc theo giá Phú Quý (tính theo lượng, nhập được lượng/kg/gram), giá bạc thế giới, thẻ tổng tài sản đầu tư',
-      'Danh mục tiền số theo USDT: giá CoinGecko kèm % 24h, 10 coin có sẵn và tìm thêm coin bất kỳ, nhập theo đơn giá hoặc tổng tiền',
-      'Tab Đầu tư chỉ hiện danh mục bạn chọn, danh mục đang ẩn không tự lấy giá',
+      'Danh mục tiền số theo USDT: bảng giá CoinGecko theo vốn hoá kèm % 24h, tìm theo mã coin, giao dịch được coin bất kỳ, nhập theo đơn giá hoặc tổng tiền',
+      'Tab Đầu tư chỉ hiện danh mục bạn chọn, theo thứ tự bạn xếp; danh mục đang ẩn không tự lấy giá',
       'Khoá app bằng vân tay/mã PIN, che nội dung khi chuyển app',
       'Sao lưu & khôi phục dữ liệu, có thể đặt mật khẩu cho file',
       'Thông tin ứng dụng: có gì mới, nguồn dữ liệu, quyền riêng tư, góp ý và thông tin kỹ thuật để báo lỗi',

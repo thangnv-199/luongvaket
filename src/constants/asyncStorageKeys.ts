@@ -22,3 +22,5 @@ export const CHE_NOI_DUNG = 'luongket_che_noi_dung';
 export const PHIEN_BAN_DA_XEM = 'luongket_phien_ban_da_xem';
 // Danh mục đầu tư người dùng chọn hiện ở tab Đầu tư (TLoaiDauTu[]). Có trong file sao lưu
 export const DANH_MUC_DAU_TU = 'luongket_danh_muc_dau_tu';
+// Thứ tự danh mục đầu tư ở tab Đầu tư (TLoaiDauTu[], đủ mọi loại kể cả đang ẩn). Có trong file sao lưu
+export const THU_TU_DANH_MUC_DAU_TU = 'luongket_thu_tu_danh_muc_dau_tu';

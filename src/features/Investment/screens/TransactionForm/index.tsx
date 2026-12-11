@@ -22,7 +22,7 @@ import { Textarea, TextareaInput } from 'src/components/ui/textarea';
 import { VStack } from 'src/components/ui/vstack';
 import { useAppNavigation, useAppRoute } from 'src/configs/navigation';
 import { useAppTheme } from 'src/configs/theme';
-import { DATE_FORMAT, SCREENS_NAME } from 'src/constants';
+import { DATE_FORMAT } from 'src/constants';
 import {
   formatNgayKhiGo,
   isNgayHopLe,
@@ -31,9 +31,11 @@ import {
 } from 'src/features/Account/utils';
 import { formatTienKhiGo, tienSangSo } from 'src/features/Work/utils';
 import * as Yup from 'yup';
+import CoinAutocomplete from '../../components/CoinAutocomplete';
 import useCauHinh from '../../hooks/useCauHinh';
 import useGiaTaiSan from '../../hooks/useGiaTaiSan';
 import {
+  CAU_HINH_DAU_TU,
   ELOAI_GIAO_DICH,
   ETIEN_TE,
   LOAI_GIAO_DICH_LABEL,
@@ -125,9 +127,9 @@ const Chip = ({
  * @description Thêm/sửa 1 giao dịch mua/bán vàng, bạc, tiền số (route param loaiTaiSan, SQLite): loại
  * giao dịch, sản phẩm, số lượng + đơn giá theo các đơn vị trong cấu hình (lưu theo đơn vị gốc: vàng
  * chỉ, bạc lượng, tiền số coin), phí, ngày, nơi giao dịch, ghi chú. Tiền tệ theo cấu hình (tiền số:
- * USDT), tiền số cho nhập tổng tiền thay đơn giá và tìm thêm coin. Gợi ý đơn giá từ giá hôm nay (mua:
+ * USDT), tiền số cho nhập tổng tiền thay đơn giá, chọn coin bằng ô gõ gợi ý (CoinAutocomplete). Gợi ý đơn giá từ giá hôm nay (mua:
  * giá bán ra, bán: giá mua vào; tiền số: giá thị trường). Chặn bán vượt số đang giữ tính theo thứ tự
- * ngày. Có giaoDichId => sửa (kèm nút xoá). Từ màn tìm coin quay về với param maSanPham => chọn coin đó
+ * ngày. Có giaoDichId => sửa (kèm nút xoá). Param maSanPham => chọn sẵn sản phẩm đó
  * @author thangnv
  * @createdAt 11/12/2026
  */
@@ -194,11 +196,6 @@ export default function TransactionForm() {
     // Chỉ chạy khi tải xong giao dịch (tienSangChuoi tạo lại mỗi lần render, không đưa vào deps)
   }, [giaoDich, reset]);
 
-  // Quay về từ màn tìm coin => chọn coin vừa thêm
-  useEffect(() => {
-    if (params.maSanPham) setValue('maSanPham', params.maSanPham);
-  }, [params.maSanPham, setValue]);
-
   const [loaiGiaoDich, maSanPham, donVi, soLuong, donGia, phi] = watch([
     'loaiGiaoDich',
     'maSanPham',
@@ -226,6 +223,13 @@ export default function TransactionForm() {
 
   // Đang giữ của sản phẩm đang chọn (không tính giao dịch đang sửa), để nhắc khi bán
   const dsKhac = (dsGiaoDich ?? []).filter((item) => item.id !== giaoDichId);
+  // Gợi ý sẵn ở ô chọn coin: coin đã có giao dịch trước, rồi tới coin có sẵn
+  const dsMaGoiY = [
+    ...new Set([
+      ...(dsGiaoDich ?? []).map((item) => item.maSanPham),
+      ...CAU_HINH_DAU_TU[loaiTaiSan].dsSanPham.map((item) => item.ma),
+    ]),
+  ];
   const dangGiu = dsKhac
     .filter((item) => item.maSanPham === maSanPham)
     .reduce(
@@ -378,25 +382,25 @@ export default function TransactionForm() {
                 <Text size="sm" className="font-medium text-foreground">
                   {cauHinh.donViTheoSanPham ? 'Coin' : `Loại ${cauHinh.tenThuong}`}
                 </Text>
-                <HStack className="flex-wrap gap-2">
-                  {cauHinh.dsSanPham.map((item) => (
-                    <Chip
-                      key={item.ma}
-                      nhan={item.tenNgan}
-                      selected={field.value === item.ma}
-                      onPress={() => field.onChange(item.ma)}
-                    />
-                  ))}
-                  {cauHinh.choThemSanPham && (
-                    <Chip
-                      nhan="+ Coin khác"
-                      selected={false}
-                      onPress={() =>
-                        navigation.navigate(SCREENS_NAME.COIN_SEARCH, { tuForm: true })
-                      }
-                    />
-                  )}
-                </HStack>
+                {cauHinh.choThemSanPham ? (
+                  <CoinAutocomplete
+                    cauHinh={cauHinh}
+                    value={field.value}
+                    onChange={field.onChange}
+                    dsMaGoiY={dsMaGoiY}
+                  />
+                ) : (
+                  <HStack className="flex-wrap gap-2">
+                    {cauHinh.dsSanPham.map((item) => (
+                      <Chip
+                        key={item.ma}
+                        nhan={item.tenNgan}
+                        selected={field.value === item.ma}
+                        onPress={() => field.onChange(item.ma)}
+                      />
+                    ))}
+                  </HStack>
+                )}
                 {!laMua && (
                   <Text size="xs" className="text-muted-foreground">
                     Đang giữ {formatSoLuong(Math.max(dangGiu, 0), cauHinh, maSanPham)}

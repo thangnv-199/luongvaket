@@ -80,6 +80,26 @@ export interface IKetQuaTimCoin {
   hang: number | null;
 }
 
+/** 1 phần tử body /coins/markets của CoinGecko (phần dùng tới) */
+export interface ICoinThiTruongResponse {
+  id: string;
+  symbol: string;
+  name: string;
+  current_price: number | null;
+  price_change_percentage_24h: number | null;
+  market_cap_rank: number | null;
+}
+
+/** 1 coin trong bảng giá thị trường (giá USDT, coi 1 USD = 1 USDT) */
+export interface ICoinThiTruong {
+  ma: string;
+  ten: string;
+  tenNgan: string;
+  hang: number | null;
+  gia: number | null;
+  phanTram24h: number | null;
+}
+
 /** Body giá kim loại thế giới gold-api.com (phần dùng tới) */
 export interface IGiaTheGioiResponse {
   price: number; // USD/ounce

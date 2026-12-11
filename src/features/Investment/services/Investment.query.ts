@@ -1,7 +1,20 @@
-import { useQuery, useQueryClient, UseQueryResult } from '@tanstack/react-query';
-import { IQueryParams } from 'src/services/types';
+import {
+  InfiniteData,
+  useInfiniteQuery,
+  useQuery,
+  useQueryClient,
+  UseQueryResult,
+} from '@tanstack/react-query';
+import { IInfiniteQueryParams, IQueryParams } from 'src/services/types';
 import { chuanHoaTuKhoaCoin } from '../utils/crypto';
-import { capNhatGiaTienSo, timCoin, timCoinKey } from './Crypto.api';
+import {
+  capNhatGiaTienSo,
+  layThiTruongCoin,
+  layThiTruongCoinKey,
+  timCoin,
+  timCoinKey,
+} from './Crypto.api';
+import { SO_COIN_MOI_TRANG } from './Crypto.enum';
 import { capNhatGiaVang } from './Gold.api';
 import {
   capNhatGiaTheGioi,
@@ -16,7 +29,13 @@ import {
   getSanPhamThemKey,
 } from './Investment.api';
 import { ELOAI_TAI_SAN, THOI_GIAN_GIA_CU, TLoaiDauTu } from './Investment.enum';
-import { IGiaoDichDauTu, IGiaTaiSan, IKetQuaTimCoin, ISanPhamThem } from './Investment.type';
+import {
+  ICoinThiTruong,
+  IGiaoDichDauTu,
+  IGiaTaiSan,
+  IKetQuaTimCoin,
+  ISanPhamThem,
+} from './Investment.type';
 import { capNhatGiaBac } from './Silver.api';
 
 /** Hàm lấy giá tự động (lưu SQLite, trả thời điểm lấy) theo loại tài sản */
@@ -100,6 +119,34 @@ export const useTimCoin = ({ params, options }: IQueryParams<string> & { params:
     queryFn: () => timCoin(tuKhoa),
     enabled: tuKhoa.length >= 2,
     staleTime: THOI_GIAN_GIA_CU,
+    retry: false,
+    ...options,
+  });
+};
+
+/**
+ * @query
+ * @description Bảng giá thị trường tiền số (CoinGecko), phân trang theo vốn hoá. params = từ khoá tìm
+ * theo mã / tên (từ 2 ký tự, ngắn hơn => toàn bộ; tìm thì chỉ 1 trang). Giữ THOI_GIAN_GIA_CU
+ * (CoinGecko giới hạn số lần gọi), trang sau chỉ có khi trang cuối đủ SO_COIN_MOI_TRANG coin
+ */
+export const useThiTruongCoin = ({ params, options }: IInfiniteQueryParams<string> = {}) => {
+  const tuKhoa = chuanHoaTuKhoaCoin(params ?? '');
+  const tim = tuKhoa.length >= 2 ? tuKhoa : '';
+  return useInfiniteQuery<
+    ICoinThiTruong[],
+    Error,
+    InfiniteData<ICoinThiTruong[]>,
+    string[],
+    number
+  >({
+    queryKey: [layThiTruongCoinKey, tim.toLowerCase()],
+    queryFn: ({ pageParam }) => layThiTruongCoin({ trang: pageParam, tuKhoa: tim || undefined }),
+    initialPageParam: 1,
+    getNextPageParam: (trangCuoi, dsTrang) =>
+      !tim && trangCuoi.length >= SO_COIN_MOI_TRANG ? dsTrang.length + 1 : undefined,
+    staleTime: THOI_GIAN_GIA_CU,
+    gcTime: THOI_GIAN_GIA_CU,
     retry: false,
     ...options,
   });

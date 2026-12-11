@@ -1,5 +1,6 @@
 import moment from 'moment';
 import { formatLuong } from 'src/features/Work/utils';
+import { DS_LOAI_DAU_TU } from '../services/Investment.config';
 // Chỉ import type/hằng số (không kéo theo SQLite) để test được thuần JS
 import {
   ELOAI_GIAO_DICH,
@@ -7,6 +8,7 @@ import {
   ETIEN_TE,
   GRAM_MOI_OUNCE,
   type ICauHinhDauTu,
+  type TLoaiDauTu,
 } from '../services/Investment.enum';
 import type { IGiaMoi, IGiaoDichDauTu, IGiaTheGioiResponse } from '../services/Investment.type';
 
@@ -280,15 +282,6 @@ export const gopTongDanhMuc = (dsTong: ITongDanhMuc[]): ITongDanhMuc => {
   };
 };
 
-/** Quy tổng danh mục sang tiền tệ khác (tiền số USDT => đồng theo tỷ giá USDT/VND) */
-export const quyDoiTongDanhMuc = (tong: ITongDanhMuc, tyGia: number): ITongDanhMuc => ({
-  ...tong,
-  tongVon: tong.tongVon * tyGia,
-  giaTri: tong.giaTri * tyGia,
-  laiTamTinh: tong.laiTamTinh * tyGia,
-  laiDaChot: tong.laiDaChot * tyGia,
-});
-
 /** Ký hiệu tiền ghép sau số: "đ", " USDT" */
 export const kyHieuTien = (tienTe: ETIEN_TE = ETIEN_TE.VND) =>
   tienTe === ETIEN_TE.USDT ? ' USDT' : 'đ';
@@ -349,3 +342,16 @@ export const mauLaiLo = (soTien: number | null) =>
     : soTien > 0
     ? 'text-success-green'
     : 'text-destructive';
+
+/**
+ * Thứ tự đã lưu => đủ mọi loại, không trùng: loại hợp lệ theo thứ tự đã lưu, loại chưa có (dữ liệu cũ,
+ * loại mới thêm) nối cuối theo DS_LOAI_DAU_TU
+ */
+export const chuanHoaThuTu = (value: unknown): TLoaiDauTu[] => {
+  const daLuu = Array.isArray(value)
+    ? (value.filter(
+        (loai, index) => DS_LOAI_DAU_TU.includes(loai) && value.indexOf(loai) === index
+      ) as TLoaiDauTu[])
+    : [];
+  return [...daLuu, ...DS_LOAI_DAU_TU.filter((loai) => !daLuu.includes(loai))];
+};

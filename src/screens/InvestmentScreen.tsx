@@ -1,6 +1,5 @@
 import { RootScreenConfig, RootStackParamList, ScreenOptions } from 'src/configs/navigation';
 import { SCREENS_NAME } from 'src/constants';
-import CoinSearch from 'src/features/Investment/screens/CoinSearch';
 import Portfolio from 'src/features/Investment/screens/Portfolio';
 import PriceForm from 'src/features/Investment/screens/PriceForm';
 import TransactionForm from 'src/features/Investment/screens/TransactionForm';
@@ -42,11 +41,5 @@ export const INVESTMENT_SCREEN: RootScreenConfig[] = [
       presentation: 'modal',
       headerTitle: `Nhập giá ${layCauHinh(route).tenThuong}`,
     }),
-  },
-  {
-    //Tìm coin
-    name: SCREENS_NAME.COIN_SEARCH,
-    component: CoinSearch,
-    options: { presentation: 'modal', headerTitle: 'Thêm coin' },
   },
 ];

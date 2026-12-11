@@ -57,7 +57,6 @@ export type RootStackParamList = {
     loaiGiaoDich?: ELOAI_GIAO_DICH;
   };
   AssetPriceForm: { loaiTaiSan: TLoaiDauTu; maSanPham: string }; //Nhập giá tay cho 1 sản phẩm
-  CoinSearch: { tuForm?: boolean } | undefined; //Tìm coin (tuForm: thêm xong quay về form giao dịch)
 
   //Ví dụ - xoá khi đã có feature thật
   ExampleList: undefined; //Danh sách ví dụ

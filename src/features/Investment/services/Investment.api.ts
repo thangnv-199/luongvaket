@@ -152,14 +152,6 @@ export const themSanPham = async (sanPham: ISanPhamThem): Promise<void> => {
   );
 };
 
-//Bỏ sản phẩm tự thêm (màn hình chỉ cho bỏ khi không có giao dịch). Lịch sử giá giữ lại
-export const xoaSanPham = async ({
-  loaiTaiSan,
-  ma,
-}: Pick<ISanPhamThem, 'loaiTaiSan' | 'ma'>): Promise<void> => {
-  await db.execute('DELETE FROM san_pham_dau_tu WHERE loaiTaiSan = ? AND ma = ?', [loaiTaiSan, ma]);
-};
-
 /**
  * Lấy giá vàng + bạc thế giới (gold-api.com) và tỷ giá USD (Vietcombank) rồi lưu lịch sử giá (loại
  * tài sản THE_GIOI). Các nguồn độc lập: nguồn nào lấy được thì lưu nguồn đó, tất cả lỗi mới báo lỗi.

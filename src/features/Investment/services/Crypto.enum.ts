@@ -10,6 +10,8 @@ import {
 export const URL_COINGECKO = 'https://api.coingecko.com/api/v3';
 /** Id CoinGecko của USDT: lấy kèm để có tỷ giá USDT/VND */
 export const MA_COINGECKO_USDT = 'tether';
+/** Số coin mỗi trang của bảng giá thị trường (/coins/markets, theo vốn hoá giảm dần) */
+export const SO_COIN_MOI_TRANG = 50;
 /** Số chữ số lẻ tối đa của đơn giá USDT (coin giá rất nhỏ như PEPE ~0,00001) */
 export const SO_LE_GIA_USDT = 8;
 

@@ -9,7 +9,6 @@ import {
   nhapGiaTay,
   themSanPham,
   xoaGiaoDich,
-  xoaSanPham,
 } from './Investment.api';
 import { capNhatGiaKey } from './Investment.query';
 
@@ -81,23 +80,6 @@ export const useThemSanPham = () => {
     },
     onError: (error) => {
       Toast.show({ type: 'error', text1: 'Không thêm được', text2: String(error) });
-    },
-  });
-};
-
-/**
- * @mutation
- * @description Bỏ sản phẩm tự thêm
- */
-export const useXoaSanPham = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: xoaSanPham,
-    onSuccess: (_, { loaiTaiSan }) =>
-      queryClient.invalidateQueries({ queryKey: [getSanPhamThemKey, loaiTaiSan] }),
-    onError: (error) => {
-      Toast.show({ type: 'error', text1: 'Không bỏ được', text2: String(error) });
     },
   });
 };

@@ -22,8 +22,6 @@ interface IPortfolioSummaryProps {
   chuThichSoLuong?: string;
   /** Cảnh báo khi có sản phẩm chưa có giá (tong.thieuGia) */
   canhBaoThieuGia?: string;
-  /** Cảnh báo luôn hiện (vd. chưa có tỷ giá USDT ở thẻ tổng tài sản), ưu tiên hơn canhBaoThieuGia */
-  canhBaoRieng?: string;
   /** Tiền tệ của tong (tiền số: USDT) */
   tienTe?: ETIEN_TE;
   /** Thêm vào cuối thẻ (vd. chi tiết từng loại đang giữ) */
@@ -42,7 +40,6 @@ export default function PortfolioSummary({
   chuThichSoLuong,
   canhBaoThieuGia = 'Có sản phẩm chưa có giá, đang tạm tính bằng giá vốn',
   tienTe = ETIEN_TE.VND,
-  canhBaoRieng,
   children,
 }: IPortfolioSummaryProps) {
   const hien = useAtomValue(hienLuongAtom);
@@ -88,9 +85,9 @@ export default function PortfolioSummary({
           </>
         )}
       </Text>
-      {(tong.thieuGia || !!canhBaoRieng) && (
+      {tong.thieuGia && (
         <Text size="xs" className="mt-1 text-point-orange">
-          {canhBaoRieng ?? canhBaoThieuGia}
+          {canhBaoThieuGia}
         </Text>
       )}
       {children}
