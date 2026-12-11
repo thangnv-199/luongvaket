@@ -1,4 +1,5 @@
 import { SCREENS_NAME } from 'src/constants';
+import { ELOAI_TAI_SAN } from 'src/features/Investment/services/Investment.enum';
 import type { INhomCauHoi, IPhienBan } from './Help.type';
 
 /**
@@ -61,13 +62,19 @@ export const CAU_HOI_THUONG_GAP: INhomCauHoi[] = [
     ],
   },
   {
-    tieuDe: 'Đầu tư vàng',
+    tieuDe: 'Đầu tư vàng, bạc',
     dsCauHoi: [
       {
         id: 'gia-vang-nguon',
         cauHoi: 'Giá vàng lấy từ đâu?',
         traLoi:
           'App lấy bảng giá vàng PNJ (khu vực TP.HCM) khi bạn mở tab Đầu tư, giá cũ hơn 5 phút thì tự lấy lại, kéo xuống để lấy ngay. Đây là giá tham khảo, mỗi tiệm và mỗi khu vực có thể khác. Mất mạng vẫn hiện giá lấy được lần gần nhất. Loại "Vàng khác" (tiệm nhỏ, vàng không có trong bảng giá) thì bạn tự nhập giá.',
+      },
+      {
+        id: 'gia-bac-nguon',
+        cauHoi: 'Giá bạc lấy từ đâu?',
+        traLoi:
+          'App lấy bảng giá bạc Phú Quý (giabac.phuquygroup.vn), cập nhật như giá vàng. Bạc tính theo lượng (37,5 gram), nhập giao dịch theo lượng, kg hoặc gram đều được, app tự quy đổi; giá thỏi 1 kg được quy về đồng/lượng. Bạc của thương hiệu khác (Ancarat, DOJI...) thì chọn "Bạc khác" và tự nhập giá. Giá bạc thế giới (XAG) quy đổi giống vàng, so chênh lệch với giá bán ra bạc miếng/thỏi Phú Quý 999.',
       },
       {
         id: 'gia-the-gioi',
@@ -85,8 +92,12 @@ export const CAU_HOI_THUONG_GAP: INhomCauHoi[] = [
         id: 'gia-von-binh-quan',
         cauHoi: 'Giá vốn bình quân tính thế nào?',
         traLoi:
-          'Mỗi loại vàng tính riêng: giá vốn bình quân = tổng tiền đã mua (gồm phí) / tổng số chỉ. Ví dụ mua 2 chỉ giá 13 triệu rồi 3 chỉ giá 13,5 triệu thì vốn bình quân là 13,3 triệu/chỉ. Khi bán, phần vốn của số chỉ bán ra tính theo giá bình quân này, phần chênh lệch là lãi/lỗ đã chốt; giá vốn của số còn lại không đổi.',
-        lienKet: { nhan: 'Mở danh mục vàng', manHinh: SCREENS_NAME.GOLD_PORTFOLIO },
+          'Mỗi loại vàng, bạc tính riêng: giá vốn bình quân = tổng tiền đã mua (gồm phí) / tổng số chỉ. Ví dụ mua 2 chỉ giá 13 triệu rồi 3 chỉ giá 13,5 triệu thì vốn bình quân là 13,3 triệu/chỉ. Khi bán, phần vốn của số chỉ bán ra tính theo giá bình quân này, phần chênh lệch là lãi/lỗ đã chốt; giá vốn của số còn lại không đổi. Bạc tính tương tự theo lượng.',
+        lienKet: {
+          nhan: 'Mở danh mục vàng',
+          manHinh: SCREENS_NAME.ASSET_PORTFOLIO,
+          params: { loaiTaiSan: ELOAI_TAI_SAN.VANG },
+        },
       },
     ],
   },
@@ -135,6 +146,7 @@ export const LICH_SU_PHIEN_BAN: IPhienBan[] = [
       'Ước tính lương hưu, trợ cấp thất nghiệp và BHXH một lần',
       'Người phụ thuộc giảm trừ gia cảnh tính theo từng tháng',
       'Danh mục vàng: ghi các lần mua bán, giá vốn bình quân, lãi/lỗ theo giá vàng PNJ cập nhật tự động, kèm giá vàng thế giới quy đổi và chênh lệch với SJC',
+      'Danh mục bạc theo giá Phú Quý (tính theo lượng, nhập được lượng/kg/gram), giá bạc thế giới, thẻ tổng tài sản đầu tư',
       'Khoá app bằng vân tay/mã PIN, che nội dung khi chuyển app',
       'Sao lưu & khôi phục dữ liệu, có thể đặt mật khẩu cho file',
       'Giao diện sáng/tối',

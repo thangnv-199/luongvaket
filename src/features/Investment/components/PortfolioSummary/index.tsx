@@ -10,7 +10,7 @@ import {
   formatTien,
   ITongDanhMuc,
   mauLaiLo,
-} from '../../utils/gold';
+} from '../../utils/common';
 
 interface IPortfolioSummaryProps {
   tieuDe: string;
@@ -19,6 +19,8 @@ interface IPortfolioSummaryProps {
   soLuong?: string;
   /** Dòng nhỏ dưới soLuong (vd. "3 lần tích luỹ") */
   chuThichSoLuong?: string;
+  /** Cảnh báo khi có sản phẩm chưa có giá (tong.thieuGia) */
+  canhBaoThieuGia?: string;
   /** Thêm vào cuối thẻ (vd. chi tiết từng loại đang giữ) */
   children?: ReactNode;
 }
@@ -33,6 +35,7 @@ export default function PortfolioSummary({
   tong,
   soLuong,
   chuThichSoLuong,
+  canhBaoThieuGia = 'Có sản phẩm chưa có giá, đang tạm tính bằng giá vốn',
   children,
 }: IPortfolioSummaryProps) {
   const hien = useAtomValue(hienLuongAtom);
@@ -80,7 +83,7 @@ export default function PortfolioSummary({
       </Text>
       {tong.thieuGia && (
         <Text size="xs" className="mt-1 text-point-orange">
-          Có loại vàng chưa có giá, đang tạm tính bằng giá vốn. Nhập giá ở tab Giá vàng
+          {canhBaoThieuGia}
         </Text>
       )}
       {children}

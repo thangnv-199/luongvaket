@@ -8,54 +8,64 @@ import { Fab, FabIcon } from 'src/components/ui/fab';
 import { AddIcon } from 'src/components/ui/icon';
 import { Text } from 'src/components/ui/text';
 import { VStack } from 'src/components/ui/vstack';
-import { useAppNavigation } from 'src/configs/navigation';
+import { useAppNavigation, useAppRoute } from 'src/configs/navigation';
 import { useAppTheme } from 'src/configs/theme';
 import { SCREENS_NAME } from 'src/constants';
 import { hienLuongAtom } from 'src/features/Work/services';
 import useRefreshControl from 'src/hooks/useRefreshControl';
-import GoldHoldingBreakdown from '../../components/GoldHoldingBreakdown';
-import GoldPriceTable from '../../components/GoldPriceTable';
-import GoldTransactionItem from '../../components/GoldTransactionItem';
+import HoldingBreakdown from '../../components/HoldingBreakdown';
 import ManualPriceList from '../../components/ManualPriceList';
 import PortfolioSummary from '../../components/PortfolioSummary';
+import PriceTable from '../../components/PriceTable';
 import SegmentTabs from '../../components/SegmentTabs';
-import WorldGoldPrice from '../../components/WorldGoldPrice';
-import useDanhMucVang from '../../hooks/useDanhMucVang';
+import TransactionItem from '../../components/TransactionItem';
+import WorldPrice from '../../components/WorldPrice';
+import useDanhMuc from '../../hooks/useDanhMuc';
 import useGiaTheGioi from '../../hooks/useGiaTheGioi';
-import { ELOAI_GIAO_DICH, ELOAI_VANG, LOAI_VANG_THEO_MA } from '../../services';
-import { formatLaiLo, formatSoChi, lamTronSoLuong, mauLaiLo } from '../../utils/gold';
+import { tenSanPham } from '../../services';
+import { formatLaiLo, formatSoLuong, mauLaiLo } from '../../utils/common';
 
 type TTab = 'gia' | 'giaoDich';
-const TABS: { key: TTab; label: string }[] = [
-  { key: 'gia', label: 'Giá vàng' },
-  { key: 'giaoDich', label: 'Mua bán' },
-];
 
 /**
  * @screen
- * @description Danh mục vàng. Phần chung: thẻ vàng đang giữ (giá trị theo giá mua vào hôm nay, lãi/lỗ
- * tạm tính, chi tiết từng loại). Tab Giá vàng: bảng giá PNJ, giá thế giới, giá tự nhập. Tab Mua bán:
- * lịch sử giao dịch, lãi/lỗ đã chốt. Nút + thêm giao dịch mua/bán
+ * @description Danh mục 1 loại tài sản (vàng, bạc: route param loaiTaiSan). Phần chung: thẻ đang giữ
+ * (giá trị theo giá mua vào hôm nay, lãi/lỗ tạm tính, tổng số lượng, số lần tích luỹ, chi tiết từng
+ * sản phẩm). Tab Giá: giá tự nhập, bảng giá nguồn tự động, giá thế giới. Tab Mua bán: lịch sử giao
+ * dịch, lãi/lỗ đã chốt. Nút + thêm giao dịch mua/bán
  * @author thangnv
  * @createdAt 11/12/2026
  */
-export default function GoldPortfolio() {
+export default function Portfolio() {
   const theme = useAppTheme();
   const navigation = useAppNavigation();
   const insets = useSafeAreaInsets();
   const hien = useAtomValue(hienLuongAtom);
+  const { params } = useAppRoute<'AssetPortfolio'>();
+  const loaiTaiSan = params.loaiTaiSan;
   const [tab, setTab] = useState<TTab>('gia');
-  const { dsDangGiu, dsNamGiu, dsGiaoDich, tong, isLoading, lamMoi } = useDanhMucVang();
-  const { lamMoi: lamMoiTheGioi } = useGiaTheGioi();
+  const {
+    cauHinh,
+    dsDangGiu,
+    dsNamGiu,
+    dsGiaoDich,
+    tong,
+    tongSoLuong,
+    soLanMua,
+    isLoading,
+    lamMoi,
+  } = useDanhMuc(loaiTaiSan);
+  const { lamMoi: lamMoiTheGioi } = useGiaTheGioi(loaiTaiSan);
   const lamMoiTatCa = useCallback(
     () => Promise.all([lamMoi(), lamMoiTheGioi()]),
     [lamMoi, lamMoiTheGioi]
   );
   const { refreshing, handleRefresh } = useRefreshControl(lamMoiTatCa);
-  const tongChi = lamTronSoLuong(dsDangGiu.reduce((sum, item) => sum + item.soLuong, 0));
-  // Số lần tích luỹ = số giao dịch mua (mọi loại vàng, kể cả loại đã bán hết)
-  const soLanMua = dsGiaoDich.filter((item) => item.loaiGiaoDich === ELOAI_GIAO_DICH.MUA).length;
   const daBanHet = dsNamGiu.filter((item) => !item.soLuong && Math.round(item.laiDaChot));
+  const tabs: { key: TTab; label: string }[] = [
+    { key: 'gia', label: `Giá ${cauHinh.tenThuong}` },
+    { key: 'giaoDich', label: 'Mua bán' },
+  ];
 
   if (isLoading) return <LoadingScreen />;
 
@@ -76,30 +86,32 @@ export default function GoldPortfolio() {
         <VStack space="lg">
           {!dsGiaoDich.length ? (
             <VStack className="gap-1 rounded-2xl bg-primary/10 p-4">
-              <Text className="font-semibold">Chưa có giao dịch vàng</Text>
+              <Text className="font-semibold">Chưa có giao dịch {cauHinh.tenThuong}</Text>
               <Text size="sm" className="text-muted-foreground">
-                Bấm + để thêm các lần mua (và bán) vàng: app tính số vàng đang giữ, giá vốn bình
-                quân và lãi/lỗ theo giá mua vào của tiệm hôm nay.
+                Bấm + để thêm các lần mua (và bán) {cauHinh.tenThuong}: app tính số{' '}
+                {cauHinh.tenThuong} đang giữ, giá vốn bình quân và lãi/lỗ theo giá mua vào của tiệm
+                hôm nay.
               </Text>
             </VStack>
           ) : (
             <PortfolioSummary
-              tieuDe="Vàng đang giữ"
+              tieuDe={`${cauHinh.ten} đang giữ`}
               tong={tong}
-              soLuong={tongChi ? formatSoChi(tongChi) : undefined}
+              soLuong={tongSoLuong ? formatSoLuong(tongSoLuong, cauHinh) : undefined}
               chuThichSoLuong={soLanMua ? `${soLanMua} lần tích luỹ` : undefined}
+              canhBaoThieuGia={`Có loại ${cauHinh.tenThuong} chưa có giá, đang tạm tính bằng giá vốn. Nhập giá ở tab Giá ${cauHinh.tenThuong}`}
             >
-              <GoldHoldingBreakdown dsDangGiu={dsDangGiu} />
+              <HoldingBreakdown cauHinh={cauHinh} dsDangGiu={dsDangGiu} />
             </PortfolioSummary>
           )}
 
-          <SegmentTabs tabs={TABS} value={tab} onChange={setTab} />
+          <SegmentTabs tabs={tabs} value={tab} onChange={setTab} />
 
           {tab === 'gia' ? (
             <VStack space="xl">
-              <WorldGoldPrice />
-              <GoldPriceTable />
-              <ManualPriceList dsDangGiu={dsDangGiu} />
+              <WorldPrice loaiTaiSan={loaiTaiSan} />
+              <PriceTable loaiTaiSan={loaiTaiSan} />
+              <ManualPriceList cauHinh={cauHinh} dsDangGiu={dsDangGiu} />
             </VStack>
           ) : (
             <VStack space="lg">
@@ -109,8 +121,7 @@ export default function GoldPortfolio() {
                   {daBanHet.map((item, index) => (
                     <Text key={item.maSanPham} size="sm">
                       {index ? ', ' : ''}
-                      {LOAI_VANG_THEO_MA[item.maSanPham as ELOAI_VANG]?.tenNgan ??
-                        item.maSanPham}{' '}
+                      {tenSanPham(cauHinh, item.maSanPham)}{' '}
                       <Text size="sm" className={mauLaiLo(item.laiDaChot)}>
                         {formatLaiLo(item.laiDaChot, hien)}
                       </Text>
@@ -126,11 +137,13 @@ export default function GoldPortfolio() {
               ) : (
                 <VStack space="sm">
                   {dsGiaoDich.map((item) => (
-                    <GoldTransactionItem
+                    <TransactionItem
                       key={item.id}
+                      cauHinh={cauHinh}
                       item={item}
                       onPress={() =>
-                        navigation.navigate(SCREENS_NAME.GOLD_TRANSACTION_FORM, {
+                        navigation.navigate(SCREENS_NAME.ASSET_TRANSACTION_FORM, {
+                          loaiTaiSan,
                           giaoDichId: item.id,
                         })
                       }
@@ -141,8 +154,9 @@ export default function GoldPortfolio() {
 
               {!!dsGiaoDich.length && (
                 <Text size="xs" className="text-muted-foreground">
-                  Giá trị vàng đang giữ tính theo giá tiệm mua vào (số tiền nhận được nếu bán hôm
-                  nay), nên ngay sau khi mua thường lỗ khoảng chênh lệch giữa giá bán ra và mua vào.
+                  Giá trị {cauHinh.tenThuong} đang giữ tính theo giá tiệm mua vào (số tiền nhận được
+                  nếu bán hôm nay), nên ngay sau khi mua thường lỗ khoảng chênh lệch giữa giá bán ra
+                  và mua vào.
                 </Text>
               )}
             </VStack>
@@ -155,8 +169,8 @@ export default function GoldPortfolio() {
         placement="bottom right"
         className="h-14 w-14 p-0"
         style={{ marginBottom: insets.bottom }}
-        accessibilityLabel="Thêm giao dịch vàng"
-        onPress={() => navigation.navigate(SCREENS_NAME.GOLD_TRANSACTION_FORM)}
+        accessibilityLabel={`Thêm giao dịch ${cauHinh.tenThuong}`}
+        onPress={() => navigation.navigate(SCREENS_NAME.ASSET_TRANSACTION_FORM, { loaiTaiSan })}
       >
         <FabIcon as={AddIcon} />
       </Fab>

@@ -1,29 +1,32 @@
 import moment from 'moment';
 import 'moment/locale/vi';
+import { CAU_HINH_VANG, ELOAI_VANG } from 'src/features/Investment/services/Gold.enum';
+import { ELOAI_GIAO_DICH, EMA_THE_GIOI } from 'src/features/Investment/services/Investment.enum';
 import {
-  EDON_VI_VANG,
-  ELOAI_GIAO_DICH,
-  ELOAI_VANG,
-  EMA_THE_GIOI,
-} from 'src/features/Investment/services/Gold.enum';
+  CAU_HINH_BAC,
+  ELOAI_BAC,
+  LUONG_MOI_KG,
+} from 'src/features/Investment/services/Silver.enum';
 import {
-  chuyenGiaPnj,
-  chuyenGiaVangTheGioi,
+  chuyenGiaTheGioi,
   chuyenTyGiaVietcombank,
   dinhGiaNamGiu,
   formatPhanTramLai,
-  formatSoChi,
+  formatSoLuong,
   formatSoLuongKhiGo,
   formatSoThapPhan,
   formatUsd,
+  gopTongDanhMuc,
   quyDoiGiaTheGioi,
-  sangChi,
+  sangDonViGoc,
   soLuongBanVuot,
   soLuongSangSo,
   tinhNamGiu,
   tongDanhMuc,
-  tuChi,
-} from 'src/features/Investment/utils/gold';
+  tuDonViGoc,
+} from 'src/features/Investment/utils/common';
+import { chuyenGiaPnj } from 'src/features/Investment/utils/gold';
+import { chuyenGiaPhuQuy, giaiMaHtml } from 'src/features/Investment/utils/silver';
 
 const SJC = ELOAI_VANG.MIENG_SJC;
 const NHAN = ELOAI_VANG.NHAN_9999;
@@ -38,13 +41,25 @@ const gd = (
 ) => ({ id: ++id, maSanPham, loaiGiaoDich, soLuong, donGia, phi, ngay });
 const { MUA, BAN } = ELOAI_GIAO_DICH;
 
+/** Hệ số đơn vị theo mã trong cấu hình */
+const heSo = (cauHinh: typeof CAU_HINH_VANG, ma: string) =>
+  cauHinh.dsDonVi.find((item) => item.ma === ma)!.heSo;
+
 describe('quy đổi đơn vị', () => {
-  it('lượng, gram sang chỉ và ngược lại', () => {
-    expect(sangChi(1, EDON_VI_VANG.LUONG)).toBe(10);
-    expect(sangChi(7.5, EDON_VI_VANG.GRAM)).toBe(2);
-    expect(sangChi(1, EDON_VI_VANG.GRAM)).toBe(0.2667);
-    expect(tuChi(25, EDON_VI_VANG.LUONG)).toBe(2.5);
-    expect(tuChi(2, EDON_VI_VANG.GRAM)).toBe(7.5);
+  it('vàng: lượng, gram sang chỉ và ngược lại', () => {
+    expect(CAU_HINH_VANG.dsDonVi[0].nhan).toBe('chỉ');
+    expect(sangDonViGoc(1, heSo(CAU_HINH_VANG, 'luong'))).toBe(10);
+    expect(sangDonViGoc(7.5, heSo(CAU_HINH_VANG, 'gram'))).toBe(2);
+    expect(sangDonViGoc(1, heSo(CAU_HINH_VANG, 'gram'))).toBe(0.2667);
+    expect(tuDonViGoc(25, heSo(CAU_HINH_VANG, 'luong'))).toBe(2.5);
+    expect(tuDonViGoc(2, heSo(CAU_HINH_VANG, 'gram'))).toBe(7.5);
+  });
+
+  it('bạc: kg, gram sang lượng (không có chỉ)', () => {
+    expect(CAU_HINH_BAC.dsDonVi.map((item) => item.nhan)).toEqual(['lượng', 'kg', 'gram']);
+    expect(sangDonViGoc(1, heSo(CAU_HINH_BAC, 'kg'))).toBe(26.6667);
+    expect(sangDonViGoc(75, heSo(CAU_HINH_BAC, 'gram'))).toBe(2);
+    expect(tuDonViGoc(LUONG_MOI_KG * 2, heSo(CAU_HINH_BAC, 'kg'))).toBe(2);
   });
 });
 
@@ -56,9 +71,11 @@ describe('định dạng', () => {
     expect(formatSoThapPhan(-2.04, 1)).toBe('-2');
   });
 
-  it('số chỉ, kèm lượng từ 10 chỉ', () => {
-    expect(formatSoChi(2.5)).toBe('2,5 chỉ');
-    expect(formatSoChi(25)).toBe('25 chỉ (2,5 lượng)');
+  it('số lượng theo đơn vị gốc, kèm đơn vị phụ khi đủ lớn', () => {
+    expect(formatSoLuong(2.5, CAU_HINH_VANG)).toBe('2,5 chỉ');
+    expect(formatSoLuong(25, CAU_HINH_VANG)).toBe('25 chỉ (2,5 lượng)');
+    expect(formatSoLuong(5, CAU_HINH_BAC)).toBe('5 lượng');
+    expect(formatSoLuong(30, CAU_HINH_BAC)).toBe('30 lượng (1,13 kg)');
   });
 
   it('gõ số lượng: 1 dấu phẩy, bỏ ký tự lạ, tối đa 4 số lẻ', () => {
@@ -178,19 +195,97 @@ describe('định giá', () => {
     expect(tong.laiTamTinh).toBe(-1_300_000);
     expect(tong.thieuGia).toBe(true);
   });
+
+  it('gộp tổng nhiều danh mục (vàng + bạc)', () => {
+    const vang = tongDanhMuc([sjc, nhan], (ma) => (ma === SJC ? 12_350_000 : null));
+    const [bac] = tinhNamGiu([gd(ELOAI_BAC.PHU_QUY_999, MUA, 10, 1_500_000, '2026-01-01')]);
+    const tongBac = tongDanhMuc([bac], () => 1_600_000);
+    const tong = gopTongDanhMuc([vang, tongBac]);
+    expect(tong.tongVon).toBe(53_000_000);
+    expect(tong.giaTri).toBe(36_700_000 + 16_000_000);
+    expect(tong.laiTamTinh).toBe(-300_000);
+    expect(tong.thieuGia).toBe(true);
+    expect(gopTongDanhMuc([]).phanTram).toBe(0);
+  });
 });
 
-describe('giá vàng thế giới', () => {
-  it('đọc giá gold-api.com, làm tròn 2 số lẻ', () => {
-    expect(chuyenGiaVangTheGioi({ price: 3648.459961, updatedAt: '2026-12-11T03:17:24Z' })).toEqual(
-      {
-        maSanPham: EMA_THE_GIOI.XAU_USD,
-        giaMuaVao: 3648.46,
-        giaBanRa: null,
-        niemYetLuc: '2026-12-11T03:17:24.000Z',
-      }
-    );
-    expect(chuyenGiaVangTheGioi({ price: 0 })).toBeNull();
+describe('chuyenGiaPhuQuy', () => {
+  const html = `<html><body>
+<span id="last-update-time">10:56</span> <span id="last-update-date">11/12/2026</span>
+<table class="table silver-price-table">
+  <thead><tr><th>S&#x1EA2;N PH&#x1EA8;M</th></tr></thead>
+  <tbody>
+    <tr class="silver-price-group-row"><td colspan="4">B&#x1EA0;C TH&#x1AF;&#x1A0;NG HI&#x1EC6;U PH&#xDA; QU&#xDD;</td></tr>
+    <tr>
+      <td class="silver-product-name">B&#x1EA1;c mi&#x1EBF;ng Ph&#xFA; Qu&#xFD; 999 1 l&#x1B0;&#x1EE3;ng</td>
+      <td class="silver-unit">VN&#x110;/L&#x1AF;&#x1EE2;NG</td>
+      <td class="silver-buy-price">1,526,000</td>
+      <td class="silver-sell-price">1,573,000</td>
+    </tr>
+    <tr>
+      <td class="silver-product-name">B&#x1EA1;c th&#x1ECF;i Ph&#xFA; Qu&#xFD; 999 10 l&#x1B0;&#x1EE3;ng</td>
+      <td class="silver-unit">VN&#x110;/L&#x1AF;&#x1EE2;NG</td>
+      <td class="silver-buy-price">1,500,000</td>
+      <td class="silver-sell-price">1,550,000</td>
+    </tr>
+    <tr>
+      <td class="silver-product-name">&#x110;&#x1ED3;ng b&#x1EA1;c m&#x1EF9; ngh&#x1EC7; Ph&#xFA; Qu&#xFD;</td>
+      <td class="silver-unit">VN&#x110;/KG</td>
+      <td class="silver-buy-price">40,693,232</td>
+      <td class="silver-sell-price">47,866,666</td>
+    </tr>
+    <tr class="silver-price-group-row"><td colspan="4">B&#x1EA0;C TH&#x1AF;&#x1A0;NG HI&#x1EC6;U KH&#xC1;C</td></tr>
+    <tr>
+      <td class="silver-product-name">B&#x1EA1;c 999</td>
+      <td class="silver-unit">VN&#x110;/L&#x1AF;&#x1EE2;NG</td>
+      <td class="silver-buy-price">1,281,790</td>
+      <td class="silver-sell-price">_</td>
+    </tr>
+  </tbody>
+</table></body></html>`;
+
+  it('giải mã ký tự HTML', () => {
+    expect(giaiMaHtml('B&#x1EA0;C &amp; V&#192;NG')).toBe('BẠC & VÀNG');
+  });
+
+  it('lấy dòng đầu mỗi loại, đổi giá kg ra lượng, "_" => không có giá bán', () => {
+    const ds = chuyenGiaPhuQuy(html);
+    expect(ds.map((item) => item.maSanPham)).toEqual([
+      ELOAI_BAC.PHU_QUY_999,
+      ELOAI_BAC.MY_NGHE_PHU_QUY,
+      ELOAI_BAC.BAC_999_KHAC,
+    ]);
+    expect(ds[0]).toMatchObject({ giaMuaVao: 1_526_000, giaBanRa: 1_573_000 });
+    // 40.693.232 đ/kg ÷ 26,667 lượng/kg
+    expect(ds[1]).toMatchObject({ giaMuaVao: 1_525_996, giaBanRa: 1_795_000 });
+    expect(ds[2]).toMatchObject({ giaMuaVao: 1_281_790, giaBanRa: null });
+    expect(moment(ds[0].niemYetLuc).format('DD/MM/YYYY HH:mm')).toBe('11/12/2026 10:56');
+  });
+
+  it('không có bảng giá => rỗng', () => {
+    expect(chuyenGiaPhuQuy('<html>Bảo trì</html>')).toEqual([]);
+  });
+});
+
+describe('giá thế giới', () => {
+  it('đọc giá gold-api.com (XAU, XAG), làm tròn 2 số lẻ', () => {
+    expect(
+      chuyenGiaTheGioi(
+        { price: 3648.459961, updatedAt: '2026-12-11T03:17:24Z' },
+        EMA_THE_GIOI.XAU_USD
+      )
+    ).toEqual({
+      maSanPham: EMA_THE_GIOI.XAU_USD,
+      giaMuaVao: 3648.46,
+      giaBanRa: null,
+      niemYetLuc: '2026-12-11T03:17:24.000Z',
+    });
+    expect(chuyenGiaTheGioi({ price: 42.6249 }, EMA_THE_GIOI.XAG_USD)).toMatchObject({
+      maSanPham: EMA_THE_GIOI.XAG_USD,
+      giaMuaVao: 42.62,
+      niemYetLuc: null,
+    });
+    expect(chuyenGiaTheGioi({ price: 0 }, EMA_THE_GIOI.XAU_USD)).toBeNull();
   });
 
   it('đọc tỷ giá USD từ XML Vietcombank', () => {
@@ -215,9 +310,11 @@ describe('giá vàng thế giới', () => {
     expect(chuyenTyGiaVietcombank('<ExrateList></ExrateList>')).toBeNull();
   });
 
-  it('quy đổi USD/oz sang đồng/chỉ', () => {
+  it('quy đổi USD/oz sang đồng/chỉ (vàng), đồng/lượng (bạc)', () => {
     // 3648,46 × 26.240 ÷ 31,1034768 × 3,75
-    expect(quyDoiGiaTheGioi(3648.46, 26240)).toBe(11542390);
+    expect(quyDoiGiaTheGioi(3648.46, 26240, CAU_HINH_VANG.gramMoiDonViGoc)).toBe(11542390);
+    // 42,62 × 26.240 ÷ 31,1034768 × 37,5
+    expect(quyDoiGiaTheGioi(42.62, 26240, CAU_HINH_BAC.gramMoiDonViGoc)).toBe(1348341);
     expect(formatUsd(3648.46)).toBe('3.648,46');
   });
 });

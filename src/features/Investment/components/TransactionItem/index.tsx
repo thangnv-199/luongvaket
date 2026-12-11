@@ -9,22 +9,24 @@ import { isoSangNgayHienThi } from 'src/features/Account/utils';
 import { hienLuongAtom } from 'src/features/Work/services';
 import {
   ELOAI_GIAO_DICH,
-  ELOAI_VANG,
+  ICauHinhDauTu,
   IGiaoDichDauTu,
   LOAI_GIAO_DICH_LABEL,
-  LOAI_VANG_THEO_MA,
+  tenSanPham,
 } from '../../services';
-import { formatGia, formatSoChi, formatTien } from '../../utils/gold';
+import { formatGia, formatSoLuong, formatTien } from '../../utils/common';
 
 /**
  * @component
- * @description 1 giao dịch mua/bán vàng: loại, số lượng × đơn giá, ngày, nơi giao dịch, thành tiền
+ * @description 1 giao dịch mua/bán: loại, số lượng × đơn giá, ngày, nơi giao dịch, thành tiền
  * (mua: + phí, bán: − phí). Bấm để sửa
  */
-export default function GoldTransactionItem({
+export default function TransactionItem({
+  cauHinh,
   item,
   onPress,
 }: {
+  cauHinh: ICauHinhDauTu;
   item: IGiaoDichDauTu;
   onPress: () => void;
 }) {
@@ -32,7 +34,6 @@ export default function GoldTransactionItem({
   const hien = useAtomValue(hienLuongAtom);
   const laMua = item.loaiGiaoDich === ELOAI_GIAO_DICH.MUA;
   const thanhTien = item.soLuong * item.donGia + (laMua ? item.phi : -item.phi);
-  const loai = LOAI_VANG_THEO_MA[item.maSanPham as ELOAI_VANG];
   const phu = [isoSangNgayHienThi(item.ngay), item.noiGiaoDich].filter(Boolean).join(' · ');
 
   return (
@@ -52,10 +53,10 @@ export default function GoldTransactionItem({
         </Text>
         <VStack className="flex-1 gap-0.5">
           <Text className="font-medium" numberOfLines={1}>
-            {loai?.tenNgan ?? item.maSanPham} · {formatSoChi(item.soLuong)}
+            {tenSanPham(cauHinh, item.maSanPham)} · {formatSoLuong(item.soLuong, cauHinh)}
           </Text>
           <Text size="sm" className="text-muted-foreground" numberOfLines={2}>
-            {hien ? formatGia(item.donGia) : '••••••'}đ/chỉ · {phu}
+            {hien ? formatGia(item.donGia) : '••••••'}đ/{cauHinh.dsDonVi[0].nhan} · {phu}
           </Text>
         </VStack>
         <Text size="sm" className="font-medium">

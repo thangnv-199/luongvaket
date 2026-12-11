@@ -1,47 +1,54 @@
 import { useMemo } from 'react';
 import {
+  CAU_HINH_DAU_TU,
   ELOAI_TAI_SAN,
-  ELOAI_VANG,
   EMA_THE_GIOI,
+  TLoaiDauTu,
   useCapNhatGiaTheGioi,
   useGetGiaMoiNhat,
 } from '../services';
-import { quyDoiGiaTheGioi } from '../utils/gold';
+import { quyDoiGiaTheGioi } from '../utils/common';
 import useLamMoiKhiFocus from './useLamMoiKhiFocus';
 
 /**
  * @hook
- * @description Giá vàng thế giới (USD/oz), tỷ giá USD Vietcombank, giá quy đổi đ/chỉ và chênh lệch
- * với giá bán ra vàng miếng SJC. Giá đã lưu SQLite + tự lấy lại khi vào màn mà giá đã cũ
+ * @description Giá thế giới của 1 loại tài sản (USD/oz), tỷ giá USD Vietcombank, giá quy đổi theo đơn
+ * vị gốc (vàng đ/chỉ, bạc đ/lượng) và chênh lệch với giá bán ra của sản phẩm so sánh (SJC miếng, bạc
+ * Phú Quý 999). Giá đã lưu SQLite + tự lấy lại khi vào màn mà giá đã cũ
  */
-const useGiaTheGioi = () => {
+const useGiaTheGioi = (loaiTaiSan: TLoaiDauTu) => {
+  const cauHinh = CAU_HINH_DAU_TU[loaiTaiSan];
   const { data, isLoading } = useGetGiaMoiNhat({ params: ELOAI_TAI_SAN.THE_GIOI });
-  const { data: dsGiaVang } = useGetGiaMoiNhat();
+  const { data: dsGiaTrongNuoc } = useGetGiaMoiNhat({ params: loaiTaiSan });
   const capNhat = useCapNhatGiaTheGioi();
   useLamMoiKhiFocus(capNhat);
 
   return useMemo(() => {
-    const vang = data?.find((item) => item.maSanPham === EMA_THE_GIOI.XAU_USD) ?? null;
+    const kimLoai = data?.find((item) => item.maSanPham === cauHinh.maTheGioi) ?? null;
     const tyGia = data?.find((item) => item.maSanPham === EMA_THE_GIOI.USD_VND) ?? null;
     // Quy đổi theo tỷ giá bán (giá phải trả để mua USD), không có thì dùng giá mua
     const tyGiaQuyDoi = tyGia ? tyGia.giaBanRa ?? tyGia.giaMuaVao : null;
-    const quyDoi = vang && tyGiaQuyDoi ? quyDoiGiaTheGioi(vang.giaMuaVao, tyGiaQuyDoi) : null;
+    const quyDoi =
+      kimLoai && tyGiaQuyDoi
+        ? quyDoiGiaTheGioi(kimLoai.giaMuaVao, tyGiaQuyDoi, cauHinh.gramMoiDonViGoc)
+        : null;
 
-    const giaSjc =
-      dsGiaVang?.find((item) => item.maSanPham === ELOAI_VANG.MIENG_SJC)?.giaBanRa ?? null;
-    const chenhLech = quyDoi && giaSjc ? giaSjc - quyDoi : null;
+    const giaSoSanh =
+      dsGiaTrongNuoc?.find((item) => item.maSanPham === cauHinh.maSoSanh)?.giaBanRa ?? null;
+    const chenhLech = quyDoi && giaSoSanh ? giaSoSanh - quyDoi : null;
 
-    const capNhatLuc = (data ?? []).reduce<string | null>(
-      (max, item) => (!max || item.denLuc > max ? item.denLuc : max),
+    // Thời điểm cập nhật của 2 dòng đang dùng (kim loại + tỷ giá)
+    const capNhatLuc = [kimLoai, tyGia].reduce<string | null>(
+      (max, item) => (item && (!max || item.denLuc > max) ? item.denLuc : max),
       null
     );
 
     return {
-      vang,
+      kimLoai,
       tyGia,
       tyGiaQuyDoi,
       quyDoi,
-      giaSjc,
+      giaSoSanh,
       chenhLech,
       phanTramChenh: chenhLech !== null && quyDoi ? (chenhLech / quyDoi) * 100 : null,
       capNhatLuc,
@@ -50,7 +57,15 @@ const useGiaTheGioi = () => {
       loiCapNhat: capNhat.isError && !capNhat.isFetching,
       lamMoi: capNhat.refetch,
     };
-  }, [data, dsGiaVang, isLoading, capNhat.isFetching, capNhat.isError, capNhat.refetch]);
+  }, [
+    data,
+    dsGiaTrongNuoc,
+    cauHinh,
+    isLoading,
+    capNhat.isFetching,
+    capNhat.isError,
+    capNhat.refetch,
+  ]);
 };
 
 export default useGiaTheGioi;

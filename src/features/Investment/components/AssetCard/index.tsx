@@ -19,7 +19,7 @@ interface IAssetCardProps {
 
 /**
  * @component
- * @description 1 danh mục ở tab Đầu tư (vàng, sau này bạc, tiền số...): hàng tiêu đề (icon, tên,
+ * @description 1 danh mục ở tab Đầu tư (vàng, bạc, sau này tiền số...): hàng tiêu đề (icon, tên,
  * dòng phụ, mũi tên) + phần tóm tắt bên dưới. Bấm để vào màn chi tiết danh mục
  */
 export default function AssetCard({ icon, title, subtitle, children, onPress }: IAssetCardProps) {

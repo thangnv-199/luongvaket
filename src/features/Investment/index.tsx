@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { RefreshControl, ScrollView } from 'react-native';
 import SafeAreaViewCustom from 'src/components/SafeAreaViewCustom';
 import { Heading } from 'src/components/ui/heading';
@@ -6,21 +7,33 @@ import { VStack } from 'src/components/ui/vstack';
 import { useAppTheme } from 'src/configs/theme';
 import ToggleSalaryButton from 'src/features/Work/components/ToggleSalaryButton';
 import useRefreshControl from 'src/hooks/useRefreshControl';
-import GoldAssetCard from './components/GoldAssetCard';
-import useGiaVang from './hooks/useGiaVang';
+import PortfolioCard from './components/PortfolioCard';
+import PortfolioSummary from './components/PortfolioSummary';
+import useDanhMuc from './hooks/useDanhMuc';
+import { DS_LOAI_DAU_TU, ELOAI_TAI_SAN } from './services';
+import { gopTongDanhMuc } from './utils/common';
 
 /**
  * @screen
- * @description Tab Đầu tư: mỗi danh mục đầu tư 1 card tóm tắt (hiện có vàng), bấm vào để xem chi
- * tiết. Kéo xuống để lấy giá mới. Thêm danh mục (bạc, tiền số...): thêm 1 card; từ 2 danh mục trở
- * lên thì thêm thẻ tổng tài sản đầu tư (PortfolioSummary) ở đầu
+ * @description Tab Đầu tư: thẻ tổng tài sản đầu tư (khi đã có giao dịch) + mỗi danh mục (vàng, bạc)
+ * 1 card tóm tắt, bấm vào để xem chi tiết. Kéo xuống để lấy giá mới. Thêm danh mục: thêm cấu hình
+ * vào CAU_HINH_DAU_TU + 1 dòng useDanhMuc ở đây
  * @author thangnv
  * @createdAt 11/12/2026
  */
 export default function Investment() {
   const theme = useAppTheme();
-  const { lamMoi } = useGiaVang();
+  const vang = useDanhMuc(ELOAI_TAI_SAN.VANG);
+  const bac = useDanhMuc(ELOAI_TAI_SAN.BAC);
+  const { lamMoi: lamMoiVang } = vang;
+  const { lamMoi: lamMoiBac } = bac;
+  const lamMoi = useCallback(
+    () => Promise.all([lamMoiVang(), lamMoiBac()]),
+    [lamMoiVang, lamMoiBac]
+  );
   const { refreshing, handleRefresh } = useRefreshControl(lamMoi);
+  const dsDanhMuc = [vang, bac];
+  const coGiaoDich = dsDanhMuc.some((item) => item.dsGiaoDich.length);
 
   return (
     <SafeAreaViewCustom>
@@ -42,7 +55,15 @@ export default function Investment() {
         </HStack>
 
         <VStack space="md">
-          <GoldAssetCard />
+          {coGiaoDich && (
+            <PortfolioSummary
+              tieuDe="Tổng tài sản đầu tư"
+              tong={gopTongDanhMuc(dsDanhMuc.map((item) => item.tong))}
+            />
+          )}
+          {DS_LOAI_DAU_TU.map((loai) => (
+            <PortfolioCard key={loai} loaiTaiSan={loai} />
+          ))}
         </VStack>
       </ScrollView>
     </SafeAreaViewCustom>

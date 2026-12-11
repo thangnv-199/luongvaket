@@ -12,8 +12,8 @@ import { useAppNavigation, useAppRoute } from 'src/configs/navigation';
 import { useAppTheme } from 'src/configs/theme';
 import { formatTienKhiGo, tienSangSo } from 'src/features/Work/utils';
 import * as Yup from 'yup';
-import useGiaVang from '../../hooks/useGiaVang';
-import { ELOAI_TAI_SAN, LOAI_VANG_THEO_MA, useNhapGiaTay } from '../../services';
+import useGiaTaiSan from '../../hooks/useGiaTaiSan';
+import { CAU_HINH_DAU_TU, laySanPham, useNhapGiaTay } from '../../services';
 
 interface IFormValues {
   giaMuaVao: string;
@@ -29,18 +29,20 @@ const validationSchema: Yup.ObjectSchema<IFormValues> = Yup.object({
 
 /**
  * @screen
- * @description Nhập giá tay (đồng/chỉ) cho 1 loại vàng không có giá tự động (Vàng khác) hoặc chưa
- * lấy được giá. Giá mua vào dùng để định giá số đang giữ; giá bán ra để gợi ý khi nhập lần mua
+ * @description Nhập giá tay (đồng/đơn vị gốc) cho 1 sản phẩm vàng, bạc không có giá tự động (Vàng
+ * khác, Bạc khác) hoặc chưa lấy được giá. Giá mua vào dùng để định giá số đang giữ; giá bán ra để gợi ý khi nhập lần mua
  * @author thangnv
  * @createdAt 11/12/2026
  */
-export default function GoldPriceForm() {
+export default function PriceForm() {
   const theme = useAppTheme();
   const navigation = useAppNavigation();
   const insets = useSafeAreaInsets();
-  const { params } = useAppRoute<'GoldPriceForm'>();
-  const loai = LOAI_VANG_THEO_MA[params.maSanPham];
-  const { giaTheoMa } = useGiaVang();
+  const { params } = useAppRoute<'AssetPriceForm'>();
+  const cauHinh = CAU_HINH_DAU_TU[params.loaiTaiSan];
+  const donVi = cauHinh.dsDonVi[0].nhan;
+  const sanPham = laySanPham(cauHinh, params.maSanPham);
+  const { giaTheoMa } = useGiaTaiSan(params.loaiTaiSan);
   const giaHienTai = giaTheoMa[params.maSanPham];
   const { mutate: nhapGiaTay, isPending } = useNhapGiaTay();
 
@@ -61,7 +63,7 @@ export default function GoldPriceForm() {
   const onSubmit = handleSubmit((values) => {
     nhapGiaTay(
       {
-        loaiTaiSan: ELOAI_TAI_SAN.VANG,
+        loaiTaiSan: params.loaiTaiSan,
         maSanPham: params.maSanPham,
         giaMuaVao: tienSangSo(values.giaMuaVao),
         giaBanRa: tienSangSo(values.giaBanRa) || null,
@@ -86,11 +88,11 @@ export default function GoldPriceForm() {
         keyboardShouldPersistTaps="handled"
       >
         <VStack space="lg">
-          <Text className="font-semibold">{loai?.ten ?? params.maSanPham}</Text>
+          <Text className="font-semibold">{sanPham?.ten ?? params.maSanPham}</Text>
           <FormInput
             control={control}
             name="giaMuaVao"
-            label="Giá tiệm mua vào (đồng/chỉ)"
+            label={`Giá tiệm mua vào (đồng/${donVi})`}
             isRequired
             keyboardType="number-pad"
             formatValue={formatTienKhiGo}
@@ -99,14 +101,15 @@ export default function GoldPriceForm() {
           <FormInput
             control={control}
             name="giaBanRa"
-            label="Giá tiệm bán ra (đồng/chỉ)"
+            label={`Giá tiệm bán ra (đồng/${donVi})`}
             keyboardType="number-pad"
             formatValue={formatTienKhiGo}
             helperText="Không bắt buộc: dùng để gợi ý đơn giá khi nhập lần mua"
           />
-          {!!loai?.maPnj && (
+          {!!sanPham?.maNguon && (
             <Text size="xs" className="text-muted-foreground">
-              Loại vàng này có giá PNJ: giá tự nhập sẽ được thay khi lấy được giá PNJ mới.
+              Loại {cauHinh.tenThuong} này có giá {cauHinh.tenNguonGia}: giá tự nhập sẽ được thay
+              khi lấy được giá {cauHinh.tenNguonGia} mới.
             </Text>
           )}
           <Button className="mt-2 h-12" isDisabled={isPending} onPress={() => onSubmit()}>

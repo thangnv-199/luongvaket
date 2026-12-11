@@ -1,37 +1,45 @@
-import { RootScreenConfig, ScreenOptions } from 'src/configs/navigation';
+import { RootScreenConfig, RootStackParamList, ScreenOptions } from 'src/configs/navigation';
 import { SCREENS_NAME } from 'src/constants';
-import GoldPortfolio from 'src/features/Investment/screens/GoldPortfolio';
-import GoldPriceForm from 'src/features/Investment/screens/GoldPriceForm';
-import GoldTransactionForm from 'src/features/Investment/screens/GoldTransactionForm';
+import Portfolio from 'src/features/Investment/screens/Portfolio';
+import PriceForm from 'src/features/Investment/screens/PriceForm';
+import TransactionForm from 'src/features/Investment/screens/TransactionForm';
+import { CAU_HINH_DAU_TU } from 'src/features/Investment/services/Investment.config';
 import ToggleSalaryButton from 'src/features/Work/components/ToggleSalaryButton';
 
-/** Màn hình mở từ tab Đầu tư */
+/** Cấu hình loại tài sản theo route param loaiTaiSan */
+const layCauHinh = (route: ScreenOptions['route']) =>
+  CAU_HINH_DAU_TU[(route.params as RootStackParamList['AssetPortfolio']).loaiTaiSan];
+
+/** Màn hình mở từ tab Đầu tư (dùng chung cho vàng, bạc qua param loaiTaiSan) */
 export const INVESTMENT_SCREEN: RootScreenConfig[] = [
   {
-    //Danh mục vàng
-    name: SCREENS_NAME.GOLD_PORTFOLIO,
-    component: GoldPortfolio,
-    options: () => ({
-      headerTitle: 'Vàng',
+    //Danh mục vàng / bạc
+    name: SCREENS_NAME.ASSET_PORTFOLIO,
+    component: Portfolio,
+    options: ({ route }: ScreenOptions) => ({
+      headerTitle: layCauHinh(route).ten,
       // Dùng chung nút mắt với lương: ẩn/hiện số tiền
       headerRight: () => <ToggleSalaryButton />,
     }),
   },
   {
-    //Thêm/sửa giao dịch mua/bán vàng
-    name: SCREENS_NAME.GOLD_TRANSACTION_FORM,
-    component: GoldTransactionForm,
+    //Thêm/sửa giao dịch mua/bán
+    name: SCREENS_NAME.ASSET_TRANSACTION_FORM,
+    component: TransactionForm,
     options: ({ route }: ScreenOptions) => ({
       presentation: 'modal',
-      headerTitle: (route.params as { giaoDichId?: number } | undefined)?.giaoDichId
+      headerTitle: (route.params as RootStackParamList['AssetTransactionForm']).giaoDichId
         ? 'Sửa giao dịch'
-        : 'Thêm giao dịch vàng',
+        : `Thêm giao dịch ${layCauHinh(route).tenThuong}`,
     }),
   },
   {
-    //Nhập giá vàng tay
-    name: SCREENS_NAME.GOLD_PRICE_FORM,
-    component: GoldPriceForm,
-    options: { presentation: 'modal', headerTitle: 'Nhập giá vàng' },
+    //Nhập giá tay
+    name: SCREENS_NAME.ASSET_PRICE_FORM,
+    component: PriceForm,
+    options: ({ route }: ScreenOptions) => ({
+      presentation: 'modal',
+      headerTitle: `Nhập giá ${layCauHinh(route).tenThuong}`,
+    }),
   },
 ];

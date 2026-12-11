@@ -7,28 +7,33 @@ import { Text } from 'src/components/ui/text';
 import { VStack } from 'src/components/ui/vstack';
 import { useAppTheme } from 'src/configs/theme';
 import { DATE_TIME_FORMAT } from 'src/constants';
-import useGiaVang from '../../hooks/useGiaVang';
-import { DS_LOAI_VANG, ENGUON_GIA } from '../../services';
-import { formatGia } from '../../utils/gold';
+import useGiaTaiSan from '../../hooks/useGiaTaiSan';
+import { CAU_HINH_DAU_TU, TLoaiDauTu } from '../../services';
+import { formatGia } from '../../utils/common';
 
 /**
  * @component
- * @description Bảng giá vàng hôm nay (PNJ, đồng/chỉ): giá tiệm mua vào / bán ra từng loại vàng,
- * giờ niêm yết, nút làm mới. Lấy giá lỗi => vẫn hiện giá lưu lần trước kèm cảnh báo
+ * @description Bảng giá hôm nay của 1 loại tài sản (vàng: PNJ đ/chỉ, bạc: Phú Quý đ/lượng): giá tiệm
+ * mua vào / bán ra từng sản phẩm, giờ niêm yết, nút làm mới. Lấy giá lỗi => vẫn hiện giá lưu lần
+ * trước kèm cảnh báo
  */
-export default function GoldPriceTable() {
+export default function PriceTable({ loaiTaiSan }: { loaiTaiSan: TLoaiDauTu }) {
   const theme = useAppTheme();
-  const { giaTheoMa, niemYetLuc, kiemTraLuc, dangCapNhat, loiCapNhat, lamMoi } = useGiaVang();
-  const dsCoGia = DS_LOAI_VANG.filter((loai) => giaTheoMa[loai.ma]?.nguon === ENGUON_GIA.PNJ);
+  const cauHinh = CAU_HINH_DAU_TU[loaiTaiSan];
+  const { giaTheoMa, niemYetLuc, kiemTraLuc, dangCapNhat, loiCapNhat, lamMoi } =
+    useGiaTaiSan(loaiTaiSan);
+  const dsCoGia = cauHinh.dsSanPham.filter(
+    (sanPham) => giaTheoMa[sanPham.ma]?.nguon === cauHinh.nguonGia
+  );
   const luc = niemYetLuc ?? kiemTraLuc;
 
   return (
     <VStack space="sm">
       <HStack className="items-center justify-between">
-        <Text className="font-semibold">Giá vàng hôm nay</Text>
+        <Text className="font-semibold">Giá {cauHinh.tenThuong} hôm nay</Text>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Cập nhật giá vàng"
+          accessibilityLabel={`Cập nhật giá ${cauHinh.tenThuong}`}
           hitSlop={8}
           disabled={dangCapNhat}
           onPress={() => lamMoi()}
@@ -45,7 +50,7 @@ export default function GoldPriceTable() {
       <VStack className="rounded-2xl bg-secondary px-4 py-2">
         <HStack className="border-b border-border py-2">
           <Text size="xs" className="flex-1 text-muted-foreground">
-            Loại vàng (đ/chỉ)
+            Loại {cauHinh.tenThuong} (đ/{cauHinh.dsDonVi[0].nhan})
           </Text>
           <Text size="xs" className="w-[30%] text-right text-muted-foreground">
             Mua vào
@@ -86,7 +91,7 @@ export default function GoldPriceTable() {
           ? `Chưa cập nhật được giá mới${
               luc ? `, đang hiện giá lúc ${moment(luc).format(DATE_TIME_FORMAT)}` : ''
             }. Kiểm tra kết nối mạng rồi thử lại.`
-          : `Nguồn PNJ (TP.HCM)${
+          : `Nguồn ${cauHinh.tenNguonGia}${
               luc ? ` · niêm yết lúc ${moment(luc).format(DATE_TIME_FORMAT)}` : ''
             }. Giá tham khảo, mỗi tiệm có thể khác.`}
       </Text>

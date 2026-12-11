@@ -3,32 +3,35 @@ import { HStack } from 'src/components/ui/hstack';
 import { Text } from 'src/components/ui/text';
 import { VStack } from 'src/components/ui/vstack';
 import { hienLuongAtom } from 'src/features/Work/services';
-import { IVangNamGiu } from '../../hooks/useDanhMucVang';
-import { ELOAI_VANG, LOAI_VANG_THEO_MA } from '../../services';
+import { INamGiuDinhGia } from '../../hooks/useDanhMuc';
+import { ICauHinhDauTu, tenSanPham } from '../../services';
 import {
   formatGia,
   formatLaiLo,
   formatPhanTramLai,
-  formatSoChi,
+  formatSoLuong,
   formatTien,
   mauLaiLo,
-} from '../../utils/gold';
+} from '../../utils/common';
 
-const tenLoai = (item: IVangNamGiu) =>
-  LOAI_VANG_THEO_MA[item.maSanPham as ELOAI_VANG]?.tenNgan ?? item.maSanPham;
+interface IHoldingBreakdownProps {
+  cauHinh: ICauHinhDauTu;
+  dsDangGiu: INamGiuDinhGia[];
+}
 
 /**
  * @component
- * @description Chi tiết vàng đang giữ, đặt cuối thẻ tổng (PortfolioSummary). 1 loại: 1 dòng tên ·
- * số chỉ · vốn bình quân · giá mua vào (+ mức hoà vốn khi lỗ), không lặp lại giá trị / lãi lỗ đã có ở
- * thẻ tổng. Từ 2 loại: mỗi loại 1 dòng gọn có giá trị và lãi/lỗ riêng
+ * @description Chi tiết sản phẩm đang giữ, đặt cuối thẻ tổng (PortfolioSummary). 1 sản phẩm: 1 dòng
+ * tên · số lượng · vốn bình quân · giá mua vào (+ mức hoà vốn khi lỗ), không lặp lại giá trị / lãi lỗ
+ * đã có ở thẻ tổng. Từ 2 sản phẩm: mỗi sản phẩm 1 dòng gọn có giá trị và lãi/lỗ riêng
  */
-export default function GoldHoldingBreakdown({ dsDangGiu }: { dsDangGiu: IVangNamGiu[] }) {
+export default function HoldingBreakdown({ cauHinh, dsDangGiu }: IHoldingBreakdownProps) {
   const hien = useAtomValue(hienLuongAtom);
   if (!dsDangGiu.length) return null;
 
-  const giaVon = (item: IVangNamGiu) =>
-    `Vốn bình quân ${hien ? formatGia(item.giaVonBinhQuan) : '••••••'}đ/chỉ`;
+  const donVi = cauHinh.dsDonVi[0].nhan;
+  const giaVon = (item: INamGiuDinhGia) =>
+    `Vốn bình quân ${hien ? formatGia(item.giaVonBinhQuan) : '••••••'}đ/${donVi}`;
 
   if (dsDangGiu.length === 1) {
     const item = dsDangGiu[0];
@@ -36,17 +39,17 @@ export default function GoldHoldingBreakdown({ dsDangGiu }: { dsDangGiu: IVangNa
       <VStack className="mt-2 gap-0.5 border-t border-primary/20 pt-3">
         <Text size="sm">
           <Text size="sm" className="font-semibold">
-            {tenLoai(item)}
+            {tenSanPham(cauHinh, item.maSanPham)}
           </Text>{' '}
-          · {formatSoChi(item.soLuong)}
+          · {formatSoLuong(item.soLuong, cauHinh)}
         </Text>
         <Text size="sm" className="text-muted-foreground">
           {giaVon(item)}
-          {item.gia ? ` · giá mua vào ${formatGia(item.gia.giaMuaVao)}đ/chỉ` : ''}
+          {item.gia ? ` · giá mua vào ${formatGia(item.gia.giaMuaVao)}đ/${donVi}` : ''}
         </Text>
         {item.laiTamTinh !== null && item.laiTamTinh < 0 && (
           <Text size="xs" className="text-muted-foreground">
-            Hoà vốn khi giá mua vào đạt {hien ? formatGia(item.giaVonBinhQuan) : '••••••'}đ/chỉ
+            Hoà vốn khi giá mua vào đạt {hien ? formatGia(item.giaVonBinhQuan) : '••••••'}đ/{donVi}
           </Text>
         )}
       </VStack>
@@ -59,7 +62,7 @@ export default function GoldHoldingBreakdown({ dsDangGiu }: { dsDangGiu: IVangNa
         <HStack key={item.maSanPham} className="items-start gap-3 pt-3">
           <VStack className="flex-1">
             <Text size="sm" className="font-semibold">
-              {tenLoai(item)} · {formatSoChi(item.soLuong)}
+              {tenSanPham(cauHinh, item.maSanPham)} · {formatSoLuong(item.soLuong, cauHinh)}
             </Text>
             <Text size="xs" className="text-muted-foreground">
               {giaVon(item)}

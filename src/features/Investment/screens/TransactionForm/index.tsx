@@ -31,36 +31,31 @@ import {
 } from 'src/features/Account/utils';
 import { formatTienKhiGo, tienSangSo } from 'src/features/Work/utils';
 import * as Yup from 'yup';
-import useGiaVang from '../../hooks/useGiaVang';
+import useGiaTaiSan from '../../hooks/useGiaTaiSan';
 import {
-  DON_VI_VANG_LABEL,
-  DS_LOAI_VANG,
-  EDON_VI_VANG,
+  CAU_HINH_DAU_TU,
   ELOAI_GIAO_DICH,
-  ELOAI_TAI_SAN,
-  ELOAI_VANG,
   LOAI_GIAO_DICH_LABEL,
-  SO_CHI_MOI_DON_VI,
   useGetDanhSachGiaoDich,
   useGetGiaoDich,
   useLuuGiaoDich,
   useXoaGiaoDich,
 } from '../../services';
 import {
-  formatSoChi,
+  formatSoLuong,
   formatSoLuongKhiGo,
   formatTien,
-  lamTronSoLuong,
-  sangChi,
+  sangDonViGoc,
   soLuongBanVuot,
   soLuongSangSo,
-} from '../../utils/gold';
+  tuDonViGoc,
+} from '../../utils/common';
 
-/** Giá trị form: số lượng + đơn giá theo đơn vị đang chọn, ngày DD/MM/YYYY */
+/** Giá trị form: số lượng + đơn giá theo đơn vị đang chọn (mã trong cauHinh.dsDonVi), ngày DD/MM/YYYY */
 interface IFormValues {
   loaiGiaoDich: ELOAI_GIAO_DICH;
-  maSanPham: ELOAI_VANG;
-  donVi: EDON_VI_VANG;
+  maSanPham: string;
+  donVi: string;
   soLuong: string;
   donGia: string;
   phi: string;
@@ -71,8 +66,8 @@ interface IFormValues {
 
 const validationSchema: Yup.ObjectSchema<IFormValues> = Yup.object({
   loaiGiaoDich: Yup.mixed<ELOAI_GIAO_DICH>().oneOf(Object.values(ELOAI_GIAO_DICH)).required(),
-  maSanPham: Yup.mixed<ELOAI_VANG>().oneOf(Object.values(ELOAI_VANG)).required(),
-  donVi: Yup.mixed<EDON_VI_VANG>().oneOf(Object.values(EDON_VI_VANG)).required(),
+  maSanPham: Yup.string().required(),
+  donVi: Yup.string().required(),
   soLuong: Yup.string()
     .required('Vui lòng nhập số lượng')
     .test('lon-hon-0', 'Số lượng phải lớn hơn 0', (v) => soLuongSangSo(v) > 0),
@@ -116,42 +111,46 @@ const Chip = ({
   </Pressable>
 );
 
-/** Số lượng (chỉ) => chuỗi nhập theo đơn vị: 2.5 chỉ, lượng => "0,25" */
-const soLuongSangChuoi = (soChi: number, donVi: EDON_VI_VANG) =>
-  String(lamTronSoLuong(soChi / SO_CHI_MOI_DON_VI[donVi])).replace('.', ',');
+/** Số lượng theo đơn vị gốc => chuỗi nhập theo đơn vị có hệ số heSo: 2.5 chỉ, lượng => "0,25" */
+const soLuongSangChuoi = (soLuongGoc: number, heSo: number) =>
+  String(tuDonViGoc(soLuongGoc, heSo)).replace('.', ',');
 
-/** Đơn giá theo chỉ => chuỗi nhập theo đơn vị */
-const donGiaSangChuoi = (giaChi: number, donVi: EDON_VI_VANG) =>
-  formatTienKhiGo(String(Math.round(giaChi * SO_CHI_MOI_DON_VI[donVi])));
+/** Đơn giá theo đơn vị gốc => chuỗi nhập theo đơn vị có hệ số heSo */
+const donGiaSangChuoi = (giaGoc: number, heSo: number) =>
+  formatTienKhiGo(String(Math.round(giaGoc * heSo)));
 
 /**
  * @screen
- * @description Thêm/sửa 1 giao dịch mua/bán vàng (SQLite): loại giao dịch, loại vàng, số lượng +
- * đơn giá theo chỉ/lượng/gram (lưu theo chỉ), phí, ngày, nơi giao dịch, ghi chú. Gợi ý đơn giá từ giá
+ * @description Thêm/sửa 1 giao dịch mua/bán vàng, bạc (route param loaiTaiSan, SQLite): loại giao
+ * dịch, sản phẩm, số lượng + đơn giá theo các đơn vị trong cấu hình (lưu theo đơn vị gốc: vàng chỉ,
+ * bạc lượng), phí, ngày, nơi giao dịch, ghi chú. Gợi ý đơn giá từ giá
  * hôm nay (mua: giá bán ra, bán: giá mua vào). Chặn bán vượt số đang giữ tính theo thứ tự ngày.
  * Có giaoDichId => sửa (kèm nút xoá)
  * @author thangnv
  * @createdAt 11/12/2026
  */
-export default function GoldTransactionForm() {
+export default function TransactionForm() {
   const theme = useAppTheme();
   const navigation = useAppNavigation();
   const insets = useSafeAreaInsets();
-  const { params } = useAppRoute<'GoldTransactionForm'>();
-  const giaoDichId = params?.giaoDichId;
+  const { params } = useAppRoute<'AssetTransactionForm'>();
+  const { loaiTaiSan, giaoDichId } = params;
+  const cauHinh = CAU_HINH_DAU_TU[loaiTaiSan];
+  const donViGoc = cauHinh.dsDonVi[0];
+  const layHeSo = (ma: string) => cauHinh.dsDonVi.find((item) => item.ma === ma)?.heSo ?? 1;
 
   const { data: giaoDich, isLoading } = useGetGiaoDich({ params: giaoDichId });
-  const { data: dsGiaoDich } = useGetDanhSachGiaoDich();
-  const { giaTheoMa } = useGiaVang();
+  const { data: dsGiaoDich } = useGetDanhSachGiaoDich({ params: loaiTaiSan });
+  const { giaTheoMa } = useGiaTaiSan(loaiTaiSan);
   const { mutate: luuGiaoDich, isPending: isSaving } = useLuuGiaoDich();
   const { mutate: xoaGiaoDich, isPending: isDeleting } = useXoaGiaoDich();
 
   const { control, handleSubmit, reset, watch, setValue, getValues, setError } =
     useForm<IFormValues>({
       defaultValues: {
-        loaiGiaoDich: params?.loaiGiaoDich ?? ELOAI_GIAO_DICH.MUA,
-        maSanPham: params?.maSanPham ?? ELOAI_VANG.NHAN_9999,
-        donVi: EDON_VI_VANG.CHI,
+        loaiGiaoDich: params.loaiGiaoDich ?? ELOAI_GIAO_DICH.MUA,
+        maSanPham: params.maSanPham ?? cauHinh.maSanPhamMacDinh,
+        donVi: donViGoc.ma,
         soLuong: '',
         donGia: '',
         phi: '',
@@ -167,16 +166,16 @@ export default function GoldTransactionForm() {
     if (!giaoDich) return;
     reset({
       loaiGiaoDich: giaoDich.loaiGiaoDich,
-      maSanPham: giaoDich.maSanPham as ELOAI_VANG,
-      donVi: EDON_VI_VANG.CHI,
-      soLuong: soLuongSangChuoi(giaoDich.soLuong, EDON_VI_VANG.CHI),
-      donGia: donGiaSangChuoi(giaoDich.donGia, EDON_VI_VANG.CHI),
+      maSanPham: giaoDich.maSanPham,
+      donVi: donViGoc.ma,
+      soLuong: soLuongSangChuoi(giaoDich.soLuong, 1),
+      donGia: donGiaSangChuoi(giaoDich.donGia, 1),
       phi: giaoDich.phi ? formatTienKhiGo(String(giaoDich.phi)) : '',
       ngay: isoSangNgayHienThi(giaoDich.ngay),
       noiGiaoDich: giaoDich.noiGiaoDich ?? '',
       ghiChu: giaoDich.ghiChu ?? '',
     });
-  }, [giaoDich, reset]);
+  }, [giaoDich, reset, donViGoc.ma]);
 
   const [loaiGiaoDich, maSanPham, donVi, soLuong, donGia, phi] = watch([
     'loaiGiaoDich',
@@ -187,16 +186,17 @@ export default function GoldTransactionForm() {
     'phi',
   ]);
   const laMua = loaiGiaoDich === ELOAI_GIAO_DICH.MUA;
-  const nhanDonVi = DON_VI_VANG_LABEL[donVi];
+  const heSo = layHeSo(donVi);
+  const nhanDonVi = cauHinh.dsDonVi.find((item) => item.ma === donVi)?.nhan ?? donViGoc.nhan;
 
   // Gợi ý đơn giá hôm nay: mua theo giá tiệm bán ra, bán theo giá tiệm mua vào
   const gia = giaTheoMa[maSanPham];
-  const giaGoiYChi = gia ? (laMua ? gia.giaBanRa : gia.giaMuaVao) : null;
-  const giaGoiY = giaGoiYChi ? Math.round(giaGoiYChi * SO_CHI_MOI_DON_VI[donVi]) : null;
+  const giaGoiYGoc = gia ? (laMua ? gia.giaBanRa : gia.giaMuaVao) : null;
+  const giaGoiY = giaGoiYGoc ? Math.round(giaGoiYGoc * heSo) : null;
   const tienHang = soLuongSangSo(soLuong) * tienSangSo(donGia);
   const thanhTien = tienHang + (laMua ? tienSangSo(phi) : -tienSangSo(phi));
 
-  // Đang giữ của loại vàng đang chọn (không tính giao dịch đang sửa), để nhắc khi bán
+  // Đang giữ của sản phẩm đang chọn (không tính giao dịch đang sửa), để nhắc khi bán
   const dsKhac = (dsGiaoDich ?? []).filter((item) => item.id !== giaoDichId);
   const dangGiu = dsKhac
     .filter((item) => item.maSanPham === maSanPham)
@@ -207,26 +207,25 @@ export default function GoldTransactionForm() {
     );
 
   /** Đổi đơn vị: quy đổi luôn số lượng + đơn giá đang nhập để giữ nguyên ý nghĩa */
-  const doiDonVi = (moi: EDON_VI_VANG) => {
+  const doiDonVi = (moi: string) => {
     const cu = getValues('donVi');
     if (moi === cu) return;
-    const soChi = sangChi(soLuongSangSo(getValues('soLuong')), cu);
-    const giaChi = tienSangSo(getValues('donGia')) / SO_CHI_MOI_DON_VI[cu];
+    const soLuongGoc = sangDonViGoc(soLuongSangSo(getValues('soLuong')), layHeSo(cu));
+    const giaGoc = tienSangSo(getValues('donGia')) / layHeSo(cu);
     setValue('donVi', moi);
-    if (soChi) setValue('soLuong', soLuongSangChuoi(soChi, moi));
-    if (giaChi) setValue('donGia', donGiaSangChuoi(giaChi, moi));
+    if (soLuongGoc) setValue('soLuong', soLuongSangChuoi(soLuongGoc, layHeSo(moi)));
+    if (giaGoc) setValue('donGia', donGiaSangChuoi(giaGoc, layHeSo(moi)));
   };
 
   const onSubmit = handleSubmit((values) => {
-    const soLuongChi = sangChi(soLuongSangSo(values.soLuong), values.donVi);
-    const donGiaChi = Math.round(tienSangSo(values.donGia) / SO_CHI_MOI_DON_VI[values.donVi]);
+    const heSoNhap = layHeSo(values.donVi);
     const payload = {
       id: giaoDichId,
-      loaiTaiSan: ELOAI_TAI_SAN.VANG,
+      loaiTaiSan,
       maSanPham: values.maSanPham,
       loaiGiaoDich: values.loaiGiaoDich,
-      soLuong: soLuongChi,
-      donGia: donGiaChi,
+      soLuong: sangDonViGoc(soLuongSangSo(values.soLuong), heSoNhap),
+      donGia: Math.round(tienSangSo(values.donGia) / heSoNhap),
       phi: tienSangSo(values.phi),
       ngay: ngayHienThiSangIso(values.ngay)!,
       noiGiaoDich: values.noiGiaoDich.trim() || null,
@@ -234,14 +233,17 @@ export default function GoldTransactionForm() {
     };
 
     // Sau khi lưu, không lúc nào được bán vượt số đang giữ (kể cả khi sửa/giảm 1 lần mua cũ).
-    // Đổi loại vàng thì kiểm tra cả loại cũ
+    // Đổi sản phẩm thì kiểm tra cả sản phẩm cũ
     const dsSau = [...dsKhac, { ...payload, id: giaoDichId ?? Number.MAX_SAFE_INTEGER }];
     const dsMa = new Set([values.maSanPham, giaoDich?.maSanPham].filter(Boolean) as string[]);
     for (const ma of dsMa) {
       const vuot = soLuongBanVuot(dsSau, ma);
       if (vuot > 0) {
         setError('soLuong', {
-          message: `Bán vượt số đang giữ ${formatSoChi(vuot)} (tính theo ngày giao dịch)`,
+          message: `Bán vượt số đang giữ ${formatSoLuong(
+            vuot,
+            cauHinh
+          )} (tính theo ngày giao dịch)`,
         });
         return;
       }
@@ -261,14 +263,15 @@ export default function GoldTransactionForm() {
     if (soLuongBanVuot(dsSau, giaoDich.maSanPham) > 0) {
       Alert.alert(
         'Không xoá được',
-        'Xoá lần mua này sẽ làm các lần bán sau đó vượt số vàng đang giữ. Hãy xoá hoặc sửa lần bán trước.'
+        `Xoá lần mua này sẽ làm các lần bán sau đó vượt số ${cauHinh.tenThuong} đang giữ. Hãy xoá hoặc sửa lần bán trước.`
       );
       return;
     }
     Alert.alert(
       'Xoá giao dịch',
-      `Xoá lần ${LOAI_GIAO_DICH_LABEL[giaoDich.loaiGiaoDich].toLowerCase()} ${formatSoChi(
-        giaoDich.soLuong
+      `Xoá lần ${LOAI_GIAO_DICH_LABEL[giaoDich.loaiGiaoDich].toLowerCase()} ${formatSoLuong(
+        giaoDich.soLuong,
+        cauHinh
       )} ngày ${isoSangNgayHienThi(giaoDich.ngay)}? Không thể hoàn tác.`,
       [
         { text: 'Huỷ', style: 'cancel' },
@@ -326,10 +329,10 @@ export default function GoldTransactionForm() {
             render={({ field }) => (
               <VStack space="xs">
                 <Text size="sm" className="font-medium text-foreground">
-                  Loại vàng
+                  Loại {cauHinh.tenThuong}
                 </Text>
                 <HStack className="flex-wrap gap-2">
-                  {DS_LOAI_VANG.map((item) => (
+                  {cauHinh.dsSanPham.map((item) => (
                     <Chip
                       key={item.ma}
                       nhan={item.tenNgan}
@@ -340,7 +343,7 @@ export default function GoldTransactionForm() {
                 </HStack>
                 {!laMua && (
                   <Text size="xs" className="text-muted-foreground">
-                    Đang giữ {formatSoChi(Math.max(dangGiu, 0))}
+                    Đang giữ {formatSoLuong(Math.max(dangGiu, 0), cauHinh)}
                   </Text>
                 )}
               </VStack>
@@ -352,12 +355,12 @@ export default function GoldTransactionForm() {
               Đơn vị
             </Text>
             <HStack className="gap-2">
-              {Object.values(EDON_VI_VANG).map((item) => (
+              {cauHinh.dsDonVi.map((item) => (
                 <Chip
-                  key={item}
-                  nhan={DON_VI_VANG_LABEL[item]}
-                  selected={donVi === item}
-                  onPress={() => doiDonVi(item)}
+                  key={item.ma}
+                  nhan={item.nhan}
+                  selected={donVi === item.ma}
+                  onPress={() => doiDonVi(item.ma)}
                 />
               ))}
             </HStack>
@@ -372,9 +375,9 @@ export default function GoldTransactionForm() {
             keyboardType="decimal-pad"
             formatValue={formatSoLuongKhiGo}
             helperText={
-              donVi !== EDON_VI_VANG.CHI && soLuongSangSo(soLuong) > 0
-                ? `= ${formatSoChi(sangChi(soLuongSangSo(soLuong), donVi))}`
-                : '1 lượng (cây) = 10 chỉ, 1 chỉ = 3,75 gram'
+              donVi !== donViGoc.ma && soLuongSangSo(soLuong) > 0
+                ? `= ${formatSoLuong(sangDonViGoc(soLuongSangSo(soLuong), heSo), cauHinh)}`
+                : cauHinh.goiYDonVi
             }
           />
 
@@ -435,7 +438,7 @@ export default function GoldTransactionForm() {
             control={control}
             name="noiGiaoDich"
             label="Nơi giao dịch"
-            placeholder="VD: PNJ Nguyễn Trãi, tiệm vàng Kim Thành"
+            placeholder={cauHinh.goiYNoiGiaoDich}
             maxLength={100}
           />
 
@@ -450,7 +453,7 @@ export default function GoldTransactionForm() {
                 <Textarea className="h-[90px]">
                   <TextareaInput
                     textAlignVertical="top"
-                    placeholder="VD: Mua làm của hồi môn"
+                    placeholder={cauHinh.goiYGhiChu}
                     value={field.value}
                     onChangeText={field.onChange}
                     onBlur={field.onBlur}

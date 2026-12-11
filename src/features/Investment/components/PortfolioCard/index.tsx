@@ -5,46 +5,45 @@ import { VStack } from 'src/components/ui/vstack';
 import { useAppNavigation } from 'src/configs/navigation';
 import { SCREENS_NAME } from 'src/constants';
 import { hienLuongAtom } from 'src/features/Work/services';
-import useDanhMucVang from '../../hooks/useDanhMucVang';
-import { ELOAI_VANG } from '../../services';
+import useDanhMuc from '../../hooks/useDanhMuc';
+import { tenSanPham, TLoaiDauTu } from '../../services';
 import {
   formatGia,
   formatLaiLo,
   formatPhanTramLai,
-  formatSoChi,
+  formatSoLuong,
   formatTien,
-  lamTronSoLuong,
   mauLaiLo,
-} from '../../utils/gold';
+} from '../../utils/common';
 import AssetCard from '../AssetCard';
 
 /**
  * @component
- * @description Card danh mục vàng ở tab Đầu tư: giá trị đang giữ, lãi/lỗ tạm tính, số chỉ, giá
- * SJC hôm nay. Bấm để vào màn Vàng (chi tiết, bảng giá, lịch sử giao dịch)
+ * @description Card 1 danh mục ở tab Đầu tư: giá trị đang giữ, lãi/lỗ tạm tính, tổng số lượng, giá
+ * hôm nay của sản phẩm so sánh (SJC miếng, bạc Phú Quý 999). Bấm để vào màn danh mục
  */
-export default function GoldAssetCard() {
+export default function PortfolioCard({ loaiTaiSan }: { loaiTaiSan: TLoaiDauTu }) {
   const navigation = useAppNavigation();
   const hien = useAtomValue(hienLuongAtom);
-  const { dsDangGiu, dsGiaoDich, tong, giaTheoMa } = useDanhMucVang();
-  const tongChi = lamTronSoLuong(dsDangGiu.reduce((sum, item) => sum + item.soLuong, 0));
-  const giaSjc = giaTheoMa[ELOAI_VANG.MIENG_SJC];
+  const { cauHinh, dsDangGiu, dsGiaoDich, tong, tongSoLuong, giaTheoMa } = useDanhMuc(loaiTaiSan);
+  const giaSoSanh = giaTheoMa[cauHinh.maSoSanh];
+  const donVi = cauHinh.dsDonVi[0].nhan;
 
   return (
     <AssetCard
-      icon="gold"
-      title="Vàng"
-      subtitle={dsDangGiu.length ? formatSoChi(tongChi) : undefined}
-      onPress={() => navigation.navigate(SCREENS_NAME.GOLD_PORTFOLIO)}
+      icon={cauHinh.icon}
+      title={cauHinh.ten}
+      subtitle={dsDangGiu.length ? formatSoLuong(tongSoLuong, cauHinh) : undefined}
+      onPress={() => navigation.navigate(SCREENS_NAME.ASSET_PORTFOLIO, { loaiTaiSan })}
     >
       <VStack className="gap-1">
         {!dsGiaoDich.length ? (
           <Text size="sm" className="text-muted-foreground">
-            Ghi lại các lần mua bán vàng để theo dõi lãi/lỗ theo giá hôm nay
+            Ghi lại các lần mua bán {cauHinh.tenThuong} để theo dõi lãi/lỗ theo giá hôm nay
           </Text>
         ) : !dsDangGiu.length ? (
           <Text size="sm" className="text-muted-foreground">
-            Không còn giữ vàng
+            Không còn giữ {cauHinh.tenThuong}
             {Math.round(tong.laiDaChot) !== 0 && (
               <>
                 {' · '}đã chốt{' '}
@@ -67,10 +66,10 @@ export default function GoldAssetCard() {
             </HStack>
           </>
         )}
-        {!!giaSjc && (
+        {!!giaSoSanh && (
           <Text size="xs" className="text-muted-foreground">
-            SJC hôm nay: mua {formatGia(giaSjc.giaMuaVao)}
-            {giaSjc.giaBanRa ? ` · bán ${formatGia(giaSjc.giaBanRa)}` : ''} đ/chỉ
+            {tenSanPham(cauHinh, cauHinh.maSoSanh)} hôm nay: mua {formatGia(giaSoSanh.giaMuaVao)}
+            {giaSoSanh.giaBanRa ? ` · bán ${formatGia(giaSoSanh.giaBanRa)}` : ''} đ/{donVi}
           </Text>
         )}
       </VStack>

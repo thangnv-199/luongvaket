@@ -23,9 +23,9 @@ export const DEPENDENT_LIST = 'DependentList'; //Người phụ thuộc (giảm 
 export const DEPENDENT_FORM = 'DependentForm'; //Thêm/sửa người phụ thuộc
 export const HELP_CENTER = 'HelpCenter'; //Trợ giúp (câu hỏi thường gặp)
 export const CHANGELOG = 'Changelog'; //Có gì mới
-export const GOLD_PORTFOLIO = 'GoldPortfolio'; //Danh mục vàng
-export const GOLD_TRANSACTION_FORM = 'GoldTransactionForm'; //Thêm/sửa giao dịch mua/bán vàng
-export const GOLD_PRICE_FORM = 'GoldPriceForm'; //Nhập giá vàng tay
+export const ASSET_PORTFOLIO = 'AssetPortfolio'; //Danh mục 1 loại tài sản (vàng, bạc)
+export const ASSET_TRANSACTION_FORM = 'AssetTransactionForm'; //Thêm/sửa giao dịch mua/bán vàng, bạc
+export const ASSET_PRICE_FORM = 'AssetPriceForm'; //Nhập giá tay vàng, bạc
 
 //Ví dụ - xoá khi đã có feature thật
 export const EXAMPLE_LIST = 'ExampleList'; //Danh sách ví dụ

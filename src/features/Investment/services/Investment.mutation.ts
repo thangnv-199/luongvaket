@@ -7,7 +7,7 @@ import {
   luuGiaoDich,
   nhapGiaTay,
   xoaGiaoDich,
-} from './Gold.api';
+} from './Investment.api';
 
 export const lamMoiGiaoDich = (queryClient: QueryClient) => {
   queryClient.invalidateQueries({ queryKey: [getDanhSachGiaoDichKey] });
