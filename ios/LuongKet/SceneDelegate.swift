@@ -1,6 +1,7 @@
 import React
 import React_RCTAppDelegate
 import ReactAppDependencyProvider
+import RNBootSplash
 import UIKit
 
 class SceneDelegate: RCTDefaultReactNativeFactoryDelegate, UIWindowSceneDelegate {
@@ -46,6 +47,12 @@ class SceneDelegate: RCTDefaultReactNativeFactoryDelegate, UIWindowSceneDelegate
     )
 
    
+  }
+
+  // [luongket] Splash (react-native-bootsplash): giữ đến khi JS gọi BootSplash.hide() (src/utils/splash.ts)
+  override func customize(_ rootView: RCTRootView) {
+    super.customize(rootView)
+    RNBootSplash.initWithStoryboard("BootSplash", rootView: rootView)
   }
 
   // [luongket] Che nội dung app ở danh sách app đang mở nếu đã bật (src/utils/privacyScreen.ts,

@@ -16,6 +16,7 @@ import linking from './configs/linking';
 import queryClient from './configs/react-query';
 import { migrateDatabase } from './configs/database';
 import { AppColors, darkColors, lightColors, useColorSchemeApp } from './configs/theme';
+import { baoXongKhoiDong } from './utils/splash';
 import './global.css';
 
 moment.locale('vi');
@@ -66,7 +67,11 @@ const ThemedApp = () => {
             <GestureHandlerRootView style={{ flex: 1 }}>
               {/* Khoá bằng vân tay: phủ màn khoá lên toàn app khi cần (src/features/AppLock) */}
               <AppLockGate>
-                <NavigationContainer linking={linking} theme={NAVIGATION_THEME[colorScheme]}>
+                <NavigationContainer
+                  linking={linking}
+                  theme={NAVIGATION_THEME[colorScheme]}
+                  onReady={() => baoXongKhoiDong('dieuHuong')}
+                >
                   <App />
                 </NavigationContainer>
               </AppLockGate>

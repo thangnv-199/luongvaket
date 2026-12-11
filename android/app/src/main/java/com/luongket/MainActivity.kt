@@ -6,6 +6,7 @@ import com.facebook.react.ReactActivityDelegate
 import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.fabricEnabled
 import com.facebook.react.defaults.DefaultReactActivityDelegate
 import com.luongket.privacyscreen.PrivacyScreenModule
+import com.zoontek.rnbootsplash.RNBootSplash
 
 class MainActivity : ReactActivity() {
 
@@ -24,6 +25,8 @@ class MainActivity : ReactActivity() {
 
   // [rn-feature-architecture] react-native-screens: tránh crash khi Android khôi phục Activity
   override fun onCreate(savedInstanceState: Bundle?) {
+    // [luongket] Splash (react-native-bootsplash): giữ đến khi JS gọi BootSplash.hide() (src/utils/splash.ts)
+    RNBootSplash.init(this, R.style.BootTheme)
     super.onCreate(null)
     // [luongket] Che nội dung ở danh sách app đang mở nếu đã bật (tab Tài khoản)
     PrivacyScreenModule.applySaved(this)

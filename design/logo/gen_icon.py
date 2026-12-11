@@ -77,3 +77,6 @@ pv=full_svg(SCALE_ANDROID).replace('viewBox="0 0 108 108"','viewBox="18 18 72 72
 render(pv,300,'pv_android.png','border-radius:50%')
 render(full_svg(SCALE_ANDROID,mono=True,bg=False).replace('viewBox="0 0 108 108"','viewBox="18 18 72 72"').replace('#FFFFFF','#0B3D6E'),300,'pv_mono.png','border-radius:50%;background:#FBE7B0')
 print('ok')
+# 6) Logo cho splash (react-native-bootsplash): chỉ két + xu, nền trong suốt, viewBox sát hình.
+# Sinh lại splash: yarn react-native-bootsplash generate design/logo/logo-splash.svg --platforms=android,ios --background=14304F --logo-width=100 --assets-output=assets/bootsplash
+open(f'{ROOT}/design/logo/logo-splash.svg','w').write(f'<svg xmlns="http://www.w3.org/2000/svg" width="60" height="70" viewBox="24 19 60 70">{svg_paths(COLOR)}</svg>')

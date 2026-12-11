@@ -11,11 +11,12 @@
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
 		761780ED2CA45674006654EE /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EC2CA45674006654EE /* AppDelegate.swift */; };
 		761780EF2CA45674006654EF /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EE2CA45674006654EF /* SceneDelegate.swift */; };
-		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
 		A4F004202ABB8E128A55339C /* Lexend-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A17AECBCD654215DFFE0CE63 /* Lexend-Regular.ttf */; };
 		431B5813356CF8F987039465 /* Lexend-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E06174DD781FABA3C59A833C /* Lexend-Medium.ttf */; };
 		59ED8091E5A1EC89E526A281 /* Lexend-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 6430C147A13815AA79794285 /* Lexend-SemiBold.ttf */; };
 		5ACD2631D94C0EA32AB2CBBB /* Lexend-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 9571D575C053D599EFBAFC8E /* Lexend-Bold.ttf */; };
+		7A43B61040734486B7AE9C34 /* BootSplash.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = CC4638111F654673B6993DC8 /* BootSplash.storyboard */; };
+		0F311DF047F548C0A8086B9D /* Colors.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 22A7F242373A4B19B0495269 /* Colors.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -28,12 +29,13 @@
 		5DCACB8F33CDC322A6C60F78 /* libPods-LuongKet.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-LuongKet.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 		761780EC2CA45674006654EE /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = LuongKet/AppDelegate.swift; sourceTree = "<group>"; };
 		761780EE2CA45674006654EF /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SceneDelegate.swift; path = LuongKet/SceneDelegate.swift; sourceTree = "<group>"; };
-		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = LuongKet/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 		A17AECBCD654215DFFE0CE63 /* Lexend-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = Lexend-Regular.ttf; path = LuongKet/Fonts/Lexend-Regular.ttf; sourceTree = "<group>"; };
 		E06174DD781FABA3C59A833C /* Lexend-Medium.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = Lexend-Medium.ttf; path = LuongKet/Fonts/Lexend-Medium.ttf; sourceTree = "<group>"; };
 		6430C147A13815AA79794285 /* Lexend-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = Lexend-SemiBold.ttf; path = LuongKet/Fonts/Lexend-SemiBold.ttf; sourceTree = "<group>"; };
 		9571D575C053D599EFBAFC8E /* Lexend-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = Lexend-Bold.ttf; path = LuongKet/Fonts/Lexend-Bold.ttf; sourceTree = "<group>"; };
+		CC4638111F654673B6993DC8 /* BootSplash.storyboard */ = {isa = PBXFileReference; name = "BootSplash.storyboard"; path = "LuongKet/BootSplash.storyboard"; sourceTree = "<group>"; lastKnownFileType = file.storyboard; };
+		22A7F242373A4B19B0495269 /* Colors.xcassets */ = {isa = PBXFileReference; name = "Colors.xcassets"; path = "LuongKet/Colors.xcassets"; sourceTree = "<group>"; lastKnownFileType = folder.assetcatalog; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -55,12 +57,13 @@
 				761780EC2CA45674006654EE /* AppDelegate.swift */,
 				761780EE2CA45674006654EF /* SceneDelegate.swift */,
 				13B07FB61A68108700A75B9A /* Info.plist */,
-				81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */,
 				13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */,
 				A17AECBCD654215DFFE0CE63 /* Lexend-Regular.ttf */,
 				E06174DD781FABA3C59A833C /* Lexend-Medium.ttf */,
 				6430C147A13815AA79794285 /* Lexend-SemiBold.ttf */,
 				9571D575C053D599EFBAFC8E /* Lexend-Bold.ttf */,
+				CC4638111F654673B6993DC8 /* BootSplash.storyboard */,
+				22A7F242373A4B19B0495269 /* Colors.xcassets */,
 			);
 			name = LuongKet;
 			sourceTree = "<group>";
@@ -172,12 +175,13 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
 				A4F004202ABB8E128A55339C /* Lexend-Regular.ttf in Resources */,
 				431B5813356CF8F987039465 /* Lexend-Medium.ttf in Resources */,
 				59ED8091E5A1EC89E526A281 /* Lexend-SemiBold.ttf in Resources */,
 				5ACD2631D94C0EA32AB2CBBB /* Lexend-Bold.ttf in Resources */,
+				7A43B61040734486B7AE9C34 /* BootSplash.storyboard in Resources */,
+				0F311DF047F548C0A8086B9D /* Colors.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

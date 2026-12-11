@@ -8,4 +8,11 @@
         <item name="android:windowBackground">@color/app_background</item>
     </style>
 
+    <!-- [luongket] Splash (react-native-bootsplash, sinh bằng CLI: xem design/logo/gen_icon.py) -->
+    <style name="BootTheme" parent="Theme.BootSplash">
+        <item name="bootSplashBackground">@color/bootsplash_background</item>
+        <item name="bootSplashLogo">@drawable/bootsplash_logo</item>
+        <item name="postBootSplashTheme">@style/AppTheme</item>
+    </style>
+
 </resources>

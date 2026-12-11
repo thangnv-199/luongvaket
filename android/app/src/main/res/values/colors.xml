@@ -1,4 +1,6 @@
 <resources>
     <!-- [luongket] BACKGROUND_PRIMARY trong src/configs/theme.light.ts -->
     <color name="app_background">#FFFFFF</color>
+    <!-- [luongket] Nền splash = nền logo (xanh đêm), giống nhau ở sáng/tối -->
+    <color name="bootsplash_background">#14304F</color>
 </resources>

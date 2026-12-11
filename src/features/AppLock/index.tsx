@@ -8,6 +8,7 @@ import { Text } from 'src/components/ui/text';
 import { useAppTheme } from 'src/configs/theme';
 import { APP_NAME } from 'src/constants';
 import useAppLock, { SKIP_APP_LOCK } from './hooks/useAppLock';
+import { baoXongKhoiDong } from 'src/utils/splash';
 import { dangChayKhongTuKhoa, isAppLockEnabled, thoiGianTuKhoaAtom } from './services';
 
 /**
@@ -18,8 +19,14 @@ import { dangChayKhongTuKhoa, isAppLockEnabled, thoiGianTuKhoaAtom } from './ser
  * tab Tài khoản). Mở màn hệ thống qua chayKhongTuKhoa (chọn/lưu file) không tính là rời app.
  */
 export default function AppLockGate({ children }: { children: ReactNode }) {
-  if (SKIP_APP_LOCK) return <>{children}</>;
+  if (SKIP_APP_LOCK) return <SkipAppLock>{children}</SkipAppLock>;
   return <AppLockGateInner>{children}</AppLockGateInner>;
+}
+
+/** Bản dev bỏ khoá (SKIP_APP_LOCK): báo splash là phần khoá đã xong ngay */
+function SkipAppLock({ children }: { children: ReactNode }) {
+  useEffect(() => baoXongKhoiDong('khoaApp'), []);
+  return <>{children}</>;
 }
 
 function AppLockGateInner({ children }: { children: ReactNode }) {
@@ -36,6 +43,8 @@ function AppLockGateInner({ children }: { children: ReactNode }) {
       .then((value) => {
         setEnabled(value);
         if (!value) setLocked(false);
+        // Đã biết trạng thái khoá => có thể ẩn splash (đang khoá thì màn khoá hiện ngay sau splash)
+        baoXongKhoiDong('khoaApp');
       });
   }, [setEnabled, setLocked]);
 
