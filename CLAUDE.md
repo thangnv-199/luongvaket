@@ -55,7 +55,7 @@ yarn format                # prettier
 
 - `.env.development` (debug) / `.env.production` (release), không commit; mẫu ở `.env.example`.
 - JS đọc qua `process.env.XXX` (babel plugin `react-native-dotenv`, chọn file theo NODE_ENV). Biến mới: thêm vào `.env.example` và `src/types/env.d.ts`. Đổi `.env` cần chạy `yarn start --reset-cache`.
-- Android gradle đọc `VERSION_NAME`, `VERSION_CODE` qua `react-native-config` theo build variant.
+- Android gradle đọc `VERSION_NAME`, `VERSION_CODE` qua `react-native-config` theo build variant. APK release đặt tên `LuongKet-v<VERSION_NAME>[-<flavor>].apk` (production không ghi flavor) ở `android/app/build/outputs/apk/<flavor>/release/` (`applicationVariants` trong `android/app/build.gradle`, cần `android.newDsl=false`); bản debug giữ tên mặc định vì `run-android` tìm `app-<variant>.apk`.
 
 ## Kiến trúc
 

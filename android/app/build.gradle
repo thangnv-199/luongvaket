@@ -151,6 +151,17 @@ android {
             resValue "string", "build_config_package", "com.luongket"
         }
     }
+
+    // [luongket] Tên file APK release: LuongKet-v<VERSION_NAME>[-<flavor>].apk (production không ghi flavor),
+    // vd. LuongKet-v1.0.0.apk, LuongKet-v1.0.0-staging.apk. Bản debug giữ tên mặc định app-<variant>.apk
+    // vì react-native run-android (cài theo --deviceId) tìm đúng tên đó. Cần android.newDsl=false
+    applicationVariants.all { variant ->
+        if (variant.buildType.name != "release") return
+        variant.outputs.all { output ->
+            def hauTo = variant.flavorName == "production" ? "" : "-${variant.flavorName}"
+            outputFileName = "LuongKet-v${variant.versionName}${hauTo}.apk"
+        }
+    }
 }
 
 dependencies {
