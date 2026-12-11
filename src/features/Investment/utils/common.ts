@@ -4,19 +4,26 @@ import { formatLuong } from 'src/features/Work/utils';
 import {
   ELOAI_GIAO_DICH,
   EMA_THE_GIOI,
+  ETIEN_TE,
   GRAM_MOI_OUNCE,
   type ICauHinhDauTu,
 } from '../services/Investment.enum';
 import type { IGiaMoi, IGiaoDichDauTu, IGiaTheGioiResponse } from '../services/Investment.type';
 
-/** Làm tròn số lượng (đơn vị gốc) để tránh sai số số thực: 4 chữ số thập phân */
-export const lamTronSoLuong = (soLuong: number) => Math.round(soLuong * 10000) / 10000;
+/** Làm tròn số lượng để tránh sai số số thực: `soLe` chữ số thập phân (vàng, bạc 4; tiền số 8) */
+export const lamTronSoLuong = (soLuong: number, soLe = 4) =>
+  Math.round(soLuong * 10 ** soLe) / 10 ** soLe;
+
+/** Cộng dồn số lượng khi tính nắm giữ: làm tròn theo số lẻ lớn nhất (tiền số 8) */
+const SO_LE_TINH = 8;
 
 /** Số lượng theo đơn vị nhập => đơn vị gốc (heSo = số đơn vị gốc trong 1 đơn vị nhập) */
-export const sangDonViGoc = (soLuong: number, heSo: number) => lamTronSoLuong(soLuong * heSo);
+export const sangDonViGoc = (soLuong: number, heSo: number, soLe = 4) =>
+  lamTronSoLuong(soLuong * heSo, soLe);
 
 /** Số lượng theo đơn vị gốc => đơn vị khác */
-export const tuDonViGoc = (soLuong: number, heSo: number) => lamTronSoLuong(soLuong / heSo);
+export const tuDonViGoc = (soLuong: number, heSo: number, soLe = 4) =>
+  lamTronSoLuong(soLuong / heSo, soLe);
 
 /** Số thập phân kiểu Việt: 12.5 => "12,5", 3 => "3", tối đa `soLe` chữ số lẻ */
 export const formatSoThapPhan = (so: number, soLe = 2) => {
@@ -26,30 +33,46 @@ export const formatSoThapPhan = (so: number, soLe = 2) => {
   return phanLe ? `${phanNguyen},${phanLe}` : phanNguyen;
 };
 
+type TCauHinhDonVi = Pick<
+  ICauHinhDauTu,
+  'dsDonVi' | 'donViPhu' | 'donViTheoSanPham' | 'dsSanPham' | 'soLeSoLuong'
+>;
+
+/** Đơn vị gốc để hiện: "chỉ", "lượng"; tiền số: ký hiệu coin ("BTC", không biết coin => "coin") */
+export const donViGoc = (cauHinh: TCauHinhDonVi, maSanPham?: string) =>
+  cauHinh.donViTheoSanPham && maSanPham
+    ? cauHinh.dsSanPham.find((item) => item.ma === maSanPham)?.tenNgan ?? maSanPham
+    : cauHinh.dsDonVi[0].nhan;
+
 /**
  * Số lượng (đơn vị gốc) kèm đơn vị, từ ngưỡng đơn vị phụ thì kèm quy đổi:
- * vàng 25 => "25 chỉ (2,5 lượng)", bạc 30 => "30 lượng (1,13 kg)"
+ * vàng 25 => "25 chỉ (2,5 lượng)", bạc 30 => "30 lượng (1,13 kg)", tiền số => "0,00125 BTC"
  */
-export const formatSoLuong = (
-  soLuong: number,
-  cauHinh: Pick<ICauHinhDauTu, 'dsDonVi' | 'donViPhu'>
-) => {
-  const chinh = `${formatSoThapPhan(soLuong)} ${cauHinh.dsDonVi[0].nhan}`;
+export const formatSoLuong = (soLuong: number, cauHinh: TCauHinhDonVi, maSanPham?: string) => {
+  const soLe = cauHinh.donViTheoSanPham ? cauHinh.soLeSoLuong : 2;
+  const chinh = `${formatSoThapPhan(soLuong, soLe)} ${donViGoc(cauHinh, maSanPham)}`;
   const phu = cauHinh.donViPhu;
   return phu && soLuong >= phu.nguong
     ? `${chinh} (${formatSoThapPhan(soLuong / phu.heSo)} ${phu.nhan})`
     : chinh;
 };
 
-/** Gõ số lượng: chỉ giữ số và 1 dấu thập phân (đổi "." thành ","), tối đa 4 chữ số lẻ */
-export const formatSoLuongKhiGo = (text: string) => {
+/** Gõ số thập phân: chỉ giữ số và 1 dấu thập phân (đổi "." thành ","), tối đa `soLe` chữ số lẻ */
+export const formatSoLuongKhiGo = (text: string, soLe = 4) => {
   const [nguyen, ...phanLe] = text
     .replace(/\./g, ',')
     .replace(/[^\d,]/g, '')
     .split(',');
   const so = nguyen.replace(/^0+(?=\d)/, '');
-  return phanLe.length ? `${so || '0'},${phanLe.join('').slice(0, 4)}` : so;
+  return phanLe.length ? `${so || '0'},${phanLe.join('').slice(0, soLe)}` : so;
 };
+
+/** Số => chuỗi nhập kiểu Việt, tối đa soLe chữ số lẻ, không ra dạng 1e-7: 0.25 => "0,25" */
+export const soSangChuoiNhap = (so: number, soLe: number) =>
+  so
+    .toFixed(soLe)
+    .replace(/\.?0+$/, '')
+    .replace('.', ',');
 
 /** "12,5" => 12.5, rỗng => 0 */
 export const soLuongSangSo = (text: string) => Number(text.replace(',', '.') || 0);
@@ -145,14 +168,14 @@ export const tinhNamGiu = (dsGiaoDich: IGiaoDichTinh[]): INamGiu[] => {
     hienTai.soGiaoDich += 1;
 
     if (gd.loaiGiaoDich === ELOAI_GIAO_DICH.MUA) {
-      hienTai.soLuong = lamTronSoLuong(hienTai.soLuong + gd.soLuong);
+      hienTai.soLuong = lamTronSoLuong(hienTai.soLuong + gd.soLuong, SO_LE_TINH);
       hienTai.tongVon += gd.soLuong * gd.donGia + gd.phi;
     } else {
       const soBan = Math.min(gd.soLuong, hienTai.soLuong);
       const vonPhanBan = hienTai.soLuong ? (hienTai.tongVon * soBan) / hienTai.soLuong : 0;
       hienTai.laiDaChot += gd.soLuong * gd.donGia - gd.phi - vonPhanBan;
       hienTai.tongVon -= vonPhanBan;
-      hienTai.soLuong = lamTronSoLuong(hienTai.soLuong - soBan);
+      hienTai.soLuong = lamTronSoLuong(hienTai.soLuong - soBan, SO_LE_TINH);
     }
 
     if (hienTai.soLuong <= 0) {
@@ -177,7 +200,10 @@ export const soLuongBanVuot = (dsGiaoDich: IGiaoDichTinh[], maSanPham: string) =
     .filter((gd) => gd.maSanPham === maSanPham)
     .sort(theoThuTu as never)
     .forEach((gd: IGiaoDichTinh) => {
-      soDu = lamTronSoLuong(soDu + (gd.loaiGiaoDich === ELOAI_GIAO_DICH.MUA ? 1 : -1) * gd.soLuong);
+      soDu = lamTronSoLuong(
+        soDu + (gd.loaiGiaoDich === ELOAI_GIAO_DICH.MUA ? 1 : -1) * gd.soLuong,
+        SO_LE_TINH
+      );
       if (soDu < 0) vuot = Math.max(vuot, -soDu);
     });
   return vuot;
@@ -254,22 +280,71 @@ export const gopTongDanhMuc = (dsTong: ITongDanhMuc[]): ITongDanhMuc => {
   };
 };
 
-/** Số tiền, ẩn theo nút mắt (dùng chung trạng thái với lương): 13130000 => "13.130.000đ" */
-export const formatTien = (soTien: number, hien = true) => formatLuong(soTien, hien);
+/** Quy tổng danh mục sang tiền tệ khác (tiền số USDT => đồng theo tỷ giá USDT/VND) */
+export const quyDoiTongDanhMuc = (tong: ITongDanhMuc, tyGia: number): ITongDanhMuc => ({
+  ...tong,
+  tongVon: tong.tongVon * tyGia,
+  giaTri: tong.giaTri * tyGia,
+  laiTamTinh: tong.laiTamTinh * tyGia,
+  laiDaChot: tong.laiDaChot * tyGia,
+});
 
-/** Lãi/lỗ có dấu: "+1.300.000đ", "-500.000đ", "0đ"; ẩn => "••••••đ" */
-export const formatLaiLo = (soTien: number, hien = true) => {
-  if (!hien) return formatLuong(soTien, false);
-  const lamTron = Math.round(soTien);
-  return `${lamTron > 0 ? '+' : lamTron < 0 ? '-' : ''}${formatLuong(Math.abs(lamTron), true)}`;
+/** Ký hiệu tiền ghép sau số: "đ", " USDT" */
+export const kyHieuTien = (tienTe: ETIEN_TE = ETIEN_TE.VND) =>
+  tienTe === ETIEN_TE.USDT ? ' USDT' : 'đ';
+
+/** Làm tròn số tiền để so sánh / hiện dấu: đồng => số nguyên, USDT => 2 chữ số lẻ */
+const lamTronTien = (soTien: number, tienTe: ETIEN_TE) =>
+  tienTe === ETIEN_TE.USDT ? Math.round(soTien * 100) / 100 : Math.round(soTien);
+
+/**
+ * Số tiền, ẩn theo nút mắt (dùng chung trạng thái với lương): 13130000 => "13.130.000đ",
+ * USDT 1234.5 => "1.234,5 USDT"
+ */
+export const formatTien = (soTien: number, hien = true, tienTe: ETIEN_TE = ETIEN_TE.VND) => {
+  if (tienTe === ETIEN_TE.VND) return formatLuong(soTien, hien);
+  return `${hien ? formatSoThapPhan(soTien, 2) : '••••••'}${kyHieuTien(tienTe)}`;
 };
 
-/** Giá theo đơn vị gốc, không có "đ": 13130000 => "13.130.000" */
-export const formatGia = (gia: number) => formatSoThapPhan(Math.round(gia), 0);
+/** Lãi/lỗ có dấu: "+1.300.000đ", "-500.000đ", "0đ", "+12,5 USDT"; ẩn => "••••••đ" */
+export const formatLaiLo = (soTien: number, hien = true, tienTe: ETIEN_TE = ETIEN_TE.VND) => {
+  if (!hien) return formatTien(soTien, false, tienTe);
+  const lamTron = lamTronTien(soTien, tienTe);
+  return `${lamTron > 0 ? '+' : lamTron < 0 ? '-' : ''}${formatTien(
+    Math.abs(lamTron),
+    true,
+    tienTe
+  )}`;
+};
 
-/** Class màu chữ lãi/lỗ */
+/**
+ * Giá theo đơn vị gốc, không có ký hiệu tiền: 13130000 => "13.130.000". USDT: từ 1 trở lên 2 chữ số
+ * lẻ (46893.5 => "46.893,5"), nhỏ hơn 1 giữ 4 chữ số có nghĩa (0.00001234 => "0,00001234")
+ */
+export const formatGia = (gia: number, tienTe: ETIEN_TE = ETIEN_TE.VND) => {
+  if (tienTe === ETIEN_TE.VND) return formatSoThapPhan(Math.round(gia), 0);
+  if (!gia || Math.abs(gia) >= 1) return formatSoThapPhan(gia, 2);
+  return formatSoThapPhan(gia, Math.min(12, 3 - Math.floor(Math.log10(Math.abs(gia)))));
+};
+
+/**
+ * Đơn giá kèm tiền + đơn vị: "13.130.000đ/chỉ", "46.893,5 USDT/BTC"; ẩn => "••••••đ/chỉ".
+ * maSanPham để lấy ký hiệu coin (tiền số)
+ */
+export const formatDonGia = (
+  gia: number,
+  cauHinh: TCauHinhDonVi & Pick<ICauHinhDauTu, 'tienTe'>,
+  maSanPham?: string,
+  hien = true
+) =>
+  `${hien ? formatGia(gia, cauHinh.tienTe) : '••••••'}${kyHieuTien(cauHinh.tienTe)}/${donViGoc(
+    cauHinh,
+    maSanPham
+  )}`;
+
+/** Class màu chữ lãi/lỗ (USDT: lệch dưới 0,01 coi như 0) */
 export const mauLaiLo = (soTien: number | null) =>
-  !soTien || Math.round(soTien) === 0
+  !soTien || Math.round(soTien * 100) === 0
     ? 'text-muted-foreground'
     : soTien > 0
     ? 'text-success-green'

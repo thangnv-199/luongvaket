@@ -4,12 +4,19 @@ import type { MaterialCommunityIconProps } from 'src/components/Icons';
 export enum ELOAI_TAI_SAN {
   VANG = 'vang',
   BAC = 'bac',
+  TIEN_SO = 'tien_so',
   /** Giá tham chiếu thế giới (XAU, XAG, tỷ giá USD), chỉ lưu lịch sử giá, không giao dịch */
   THE_GIOI = 'the_gioi',
 }
 
 /** Loại tài sản có danh mục (mua bán được). Thêm loại mới: thêm vào đây + cấu hình ở Investment.config */
-export type TLoaiDauTu = ELOAI_TAI_SAN.VANG | ELOAI_TAI_SAN.BAC;
+export type TLoaiDauTu = ELOAI_TAI_SAN.VANG | ELOAI_TAI_SAN.BAC | ELOAI_TAI_SAN.TIEN_SO;
+
+/** Tiền tệ của giá, vốn, lãi/lỗ trong 1 danh mục (vàng, bạc: đồng; tiền số: USDT) */
+export enum ETIEN_TE {
+  VND = 'vnd',
+  USDT = 'usdt',
+}
 
 export enum ELOAI_GIAO_DICH {
   MUA = 'mua',
@@ -28,6 +35,7 @@ export enum ENGUON_GIA {
   TAY = 'tay', // người dùng tự nhập
   GOLD_API = 'gold_api', // giá vàng/bạc thế giới gold-api.com
   VIETCOMBANK = 'vietcombank', // tỷ giá Vietcombank
+  COINGECKO = 'coingecko', // giá tiền số, tỷ giá USDT/VND
 }
 
 /** Mã sản phẩm của loại tài sản THE_GIOI */
@@ -38,6 +46,8 @@ export enum EMA_THE_GIOI {
   XAG_USD = 'xag_usd',
   /** Tỷ giá USD Vietcombank, đ/USD (giaMuaVao = mua tiền mặt, giaBanRa = bán) */
   USD_VND = 'usd_vnd',
+  /** Tỷ giá USDT, đ/USDT (CoinGecko, lấy cùng giá tiền số): quy danh mục tiền số ra đồng */
+  USDT_VND = 'usdt_vnd',
 }
 
 /** Ký hiệu kim loại ở gold-api.com theo mã thế giới */
@@ -76,30 +86,44 @@ export interface IDonViDauTu {
 
 /**
  * Cấu hình 1 loại tài sản có danh mục: màn hình, form, bảng giá dùng chung đọc cấu hình này.
- * Số lượng lưu DB theo đơn vị gốc (dsDonVi[0], heSo 1), đơn giá theo đồng / đơn vị gốc
+ * Số lượng lưu DB theo đơn vị gốc (dsDonVi[0], heSo 1), đơn giá + phí theo tienTe / đơn vị gốc
  */
 export interface ICauHinhDauTu {
   loaiTaiSan: TLoaiDauTu;
   ten: string; // "Vàng"
   tenThuong: string; // "vàng"
   icon: MaterialCommunityIconProps['name'];
+  tienTe: ETIEN_TE;
+  /** Số chữ số lẻ tối đa của số lượng (vàng, bạc: 4; tiền số: 8) */
+  soLeSoLuong: number;
   /** Đơn vị nhập, phần tử đầu là đơn vị gốc */
   dsDonVi: IDonViDauTu[];
+  /** Đơn vị là chính sản phẩm (tiền số: "0,5 BTC", dùng tenNgan), không cộng số lượng các sản phẩm */
+  donViTheoSanPham?: boolean;
+  /** Chỉ có 1 giá thị trường (giaBanRa null, có % 24h), không có giá tiệm mua vào / bán ra */
+  motGia?: boolean;
+  /** Cho thêm sản phẩm ngoài dsSanPham (tiền số: tìm coin), lưu ở bảng san_pham_dau_tu */
+  choThemSanPham?: boolean;
+  /** Form giao dịch cho nhập tổng tiền thay đơn giá */
+  choNhapTongTien?: boolean;
   /** Hiện kèm đơn vị phụ khi số lượng >= nguong (vàng: "25 chỉ (2,5 lượng)") */
   donViPhu?: IDonViDauTu & { nguong: number };
   /** Gợi ý quy đổi dưới ô số lượng */
-  goiYDonVi: string;
-  gramMoiDonViGoc: number;
+  goiYDonVi?: string;
+  /** Kim loại: số gram của 1 đơn vị gốc (quy đổi giá thế giới) */
+  gramMoiDonViGoc?: number;
   dsSanPham: ISanPhamDauTu[];
   maSanPhamMacDinh: string;
   /** Nguồn giá tự động */
   nguonGia: ENGUON_GIA;
   tenNguonGia: string; // "PNJ (TP.HCM)"
-  /** Giá thế giới tương ứng */
-  maTheGioi: EMA_THE_GIOI;
-  tenTheGioi: string; // "Vàng thế giới (XAU)"
-  /** Sản phẩm so chênh lệch với giá thế giới (theo giá bán ra) */
+  /** Giá thế giới tương ứng (không có => ẩn khung giá thế giới) */
+  maTheGioi?: EMA_THE_GIOI;
+  tenTheGioi?: string; // "Vàng thế giới (XAU)"
+  /** Sản phẩm hiện giá ở card tab Đầu tư + so chênh lệch với giá thế giới (theo giá bán ra) */
   maSoSanh: string;
+  /** Câu giải thích cách định giá ở tab Mua bán */
+  ghiChuDinhGia: string;
   goiYNoiGiaoDich: string;
   goiYGhiChu: string;
 }

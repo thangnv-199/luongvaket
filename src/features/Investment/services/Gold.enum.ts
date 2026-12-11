@@ -1,4 +1,10 @@
-import { ELOAI_TAI_SAN, EMA_THE_GIOI, ENGUON_GIA, ICauHinhDauTu } from './Investment.enum';
+import {
+  ELOAI_TAI_SAN,
+  EMA_THE_GIOI,
+  ENGUON_GIA,
+  ETIEN_TE,
+  ICauHinhDauTu,
+} from './Investment.enum';
 
 /** Loại vàng (maSanPham của giao dịch vàng) */
 export enum ELOAI_VANG {
@@ -26,6 +32,8 @@ export const CAU_HINH_VANG: ICauHinhDauTu = {
   ten: 'Vàng',
   tenThuong: 'vàng',
   icon: 'gold',
+  tienTe: ETIEN_TE.VND,
+  soLeSoLuong: 4,
   dsDonVi: [
     { ma: 'chi', nhan: 'chỉ', heSo: 1 },
     { ma: 'luong', nhan: 'lượng', heSo: 10 },
@@ -58,4 +66,6 @@ export const CAU_HINH_VANG: ICauHinhDauTu = {
   maSoSanh: ELOAI_VANG.MIENG_SJC,
   goiYNoiGiaoDich: 'VD: PNJ Nguyễn Trãi, tiệm vàng Kim Thành',
   goiYGhiChu: 'VD: Mua làm của hồi môn',
+  ghiChuDinhGia:
+    'Giá trị vàng đang giữ tính theo giá tiệm mua vào (số tiền nhận được nếu bán hôm nay), nên ngay sau khi mua thường lỗ khoảng chênh lệch giữa giá bán ra và mua vào.',
 };

@@ -24,8 +24,9 @@ export const NHAN_BANG: Record<string, string> = {
   bao_hiem_xa_hoi: 'Sổ BHXH / thẻ BHYT',
   qua_trinh_dong_bhxh: 'Quá trình đóng BHXH',
   muc_dong_bhxh: 'Mức đóng BHXH',
-  giao_dich_dau_tu: 'Giao dịch đầu tư (vàng, bạc)',
-  gia_tai_san: 'Lịch sử giá vàng, bạc, tỷ giá',
+  giao_dich_dau_tu: 'Giao dịch đầu tư (vàng, bạc, tiền số)',
+  gia_tai_san: 'Lịch sử giá vàng, bạc, tiền số, tỷ giá',
+  san_pham_dau_tu: 'Coin tự thêm',
 };
 
 /** Bảng có dữ liệu do người dùng nhập (để biết đã có gì cần sao lưu chưa) */

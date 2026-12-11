@@ -6,7 +6,7 @@ import { useAppNavigation } from 'src/configs/navigation';
 import { SCREENS_NAME } from 'src/constants';
 import { INamGiuDinhGia } from '../../hooks/useDanhMuc';
 import { ICauHinhDauTu, laySanPham, tenSanPham } from '../../services';
-import { formatGia } from '../../utils/common';
+import { formatDonGia } from '../../utils/common';
 
 interface IManualPriceListProps {
   cauHinh: ICauHinhDauTu;
@@ -21,7 +21,6 @@ interface IManualPriceListProps {
  */
 export default function ManualPriceList({ cauHinh, dsDangGiu }: IManualPriceListProps) {
   const navigation = useAppNavigation();
-  const donVi = cauHinh.dsDonVi[0].nhan;
   const dsCanNhap = dsDangGiu.filter(
     (item) => !laySanPham(cauHinh, item.maSanPham)?.maNguon || !item.gia
   );
@@ -40,7 +39,11 @@ export default function ManualPriceList({ cauHinh, dsDangGiu }: IManualPriceList
               <Text size="sm">{tenSanPham(cauHinh, item.maSanPham)}</Text>
               <Text size="xs" className="text-muted-foreground">
                 {item.gia
-                  ? `Mua vào ${formatGia(item.gia.giaMuaVao)}đ/${donVi}`
+                  ? `${cauHinh.motGia ? 'Giá' : 'Mua vào'} ${formatDonGia(
+                      item.gia.giaMuaVao,
+                      cauHinh,
+                      item.maSanPham
+                    )}`
                   : 'Chưa có giá, đang tạm tính bằng giá vốn'}
               </Text>
             </VStack>

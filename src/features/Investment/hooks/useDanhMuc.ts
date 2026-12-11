@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
-import { CAU_HINH_DAU_TU, ELOAI_GIAO_DICH, TLoaiDauTu, useGetDanhSachGiaoDich } from '../services';
+import { ELOAI_GIAO_DICH, TLoaiDauTu, useGetDanhSachGiaoDich } from '../services';
 import { dinhGiaNamGiu, lamTronSoLuong, tinhNamGiu, tongDanhMuc } from '../utils/common';
+import useCauHinh from './useCauHinh';
 import useGiaTaiSan from './useGiaTaiSan';
 
 /**
@@ -9,7 +10,7 @@ import useGiaTaiSan from './useGiaTaiSan';
  * bình quân, giá trị, lãi/lỗ theo giá mua vào) và tổng danh mục. Kèm trạng thái giá của useGiaTaiSan
  */
 const useDanhMuc = (loaiTaiSan: TLoaiDauTu) => {
-  const cauHinh = CAU_HINH_DAU_TU[loaiTaiSan];
+  const cauHinh = useCauHinh(loaiTaiSan);
   const { data, isLoading: dangTaiGiaoDich } = useGetDanhSachGiaoDich({ params: loaiTaiSan });
   const gia = useGiaTaiSan(loaiTaiSan);
   const dsGiaoDich = useMemo(() => data ?? [], [data]);
@@ -39,8 +40,10 @@ const useDanhMuc = (loaiTaiSan: TLoaiDauTu) => {
     dsDangGiu,
     dsNamGiu,
     tong,
-    /** Tổng số lượng đang giữ (đơn vị gốc) */
-    tongSoLuong: lamTronSoLuong(dsDangGiu.reduce((sum, item) => sum + item.soLuong, 0)),
+    /** Tổng số lượng đang giữ (đơn vị gốc). Tiền số không cộng được giữa các coin => 0 */
+    tongSoLuong: cauHinh.donViTheoSanPham
+      ? 0
+      : lamTronSoLuong(dsDangGiu.reduce((sum, item) => sum + item.soLuong, 0)),
     /** Số lần tích luỹ = số giao dịch mua (kể cả sản phẩm đã bán hết) */
     soLanMua: dsGiaoDich.filter((item) => item.loaiGiaoDich === ELOAI_GIAO_DICH.MUA).length,
     isLoading: dangTaiGiaoDich || gia.isLoading,

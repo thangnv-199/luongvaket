@@ -4,6 +4,7 @@ import { HStack } from 'src/components/ui/hstack';
 import { Text } from 'src/components/ui/text';
 import { VStack } from 'src/components/ui/vstack';
 import { hienLuongAtom } from 'src/features/Work/services';
+import { ETIEN_TE } from '../../services/Investment.enum';
 import {
   formatLaiLo,
   formatPhanTramLai,
@@ -21,6 +22,10 @@ interface IPortfolioSummaryProps {
   chuThichSoLuong?: string;
   /** Cảnh báo khi có sản phẩm chưa có giá (tong.thieuGia) */
   canhBaoThieuGia?: string;
+  /** Cảnh báo luôn hiện (vd. chưa có tỷ giá USDT ở thẻ tổng tài sản), ưu tiên hơn canhBaoThieuGia */
+  canhBaoRieng?: string;
+  /** Tiền tệ của tong (tiền số: USDT) */
+  tienTe?: ETIEN_TE;
   /** Thêm vào cuối thẻ (vd. chi tiết từng loại đang giữ) */
   children?: ReactNode;
 }
@@ -36,6 +41,8 @@ export default function PortfolioSummary({
   soLuong,
   chuThichSoLuong,
   canhBaoThieuGia = 'Có sản phẩm chưa có giá, đang tạm tính bằng giá vốn',
+  tienTe = ETIEN_TE.VND,
+  canhBaoRieng,
   children,
 }: IPortfolioSummaryProps) {
   const hien = useAtomValue(hienLuongAtom);
@@ -61,29 +68,29 @@ export default function PortfolioSummary({
           </VStack>
         )}
       </HStack>
-      <Text className="text-3xl font-bold">{formatTien(tong.giaTri, hien)}</Text>
+      <Text className="text-3xl font-bold">{formatTien(tong.giaTri, hien, tienTe)}</Text>
       <HStack className="flex-wrap items-baseline gap-x-2">
         <Text size="sm" className={`font-semibold ${mauLaiLo(tong.laiTamTinh)}`}>
-          {formatLaiLo(tong.laiTamTinh, hien)} ({formatPhanTramLai(tong.phanTram)})
+          {formatLaiLo(tong.laiTamTinh, hien, tienTe)} ({formatPhanTramLai(tong.phanTram)})
         </Text>
         <Text size="sm" className="text-muted-foreground">
           lãi/lỗ tạm tính
         </Text>
       </HStack>
       <Text size="sm" className="text-muted-foreground">
-        Tổng số vốn: {formatTien(tong.tongVon, hien)}
-        {Math.round(tong.laiDaChot) !== 0 && (
+        Tổng số vốn: {formatTien(tong.tongVon, hien, tienTe)}
+        {Math.round(tong.laiDaChot * 100) !== 0 && (
           <>
             {' · '}đã chốt{' '}
             <Text size="sm" className={mauLaiLo(tong.laiDaChot)}>
-              {formatLaiLo(tong.laiDaChot, hien)}
+              {formatLaiLo(tong.laiDaChot, hien, tienTe)}
             </Text>
           </>
         )}
       </Text>
-      {tong.thieuGia && (
+      {(tong.thieuGia || !!canhBaoRieng) && (
         <Text size="xs" className="mt-1 text-point-orange">
-          {canhBaoThieuGia}
+          {canhBaoRieng ?? canhBaoThieuGia}
         </Text>
       )}
       {children}

@@ -178,6 +178,22 @@ const MIGRATIONS: string[][] = [
     )`,
     'CREATE INDEX idx_gia_tai_san_san_pham ON gia_tai_san (loaiTaiSan, maSanPham, id)',
   ],
+  // 2: danh mục tiền số. Giá, phí của giao dịch / lịch sử giá theo tiền tệ của loại tài sản (tiền số:
+  // USDT, số thực) dù cột khai báo INTEGER (SQLite vẫn giữ số thực)
+  [
+    // Sản phẩm người dùng tự thêm ngoài danh sách có sẵn (tiền số: coin tìm trên CoinGecko)
+    `CREATE TABLE san_pham_dau_tu (
+      loaiTaiSan TEXT NOT NULL,
+      ma TEXT NOT NULL,              -- maSanPham của giao dịch (tiền số: id CoinGecko)
+      ten TEXT NOT NULL,
+      tenNgan TEXT NOT NULL,         -- tiền số: ký hiệu (BTC)
+      maNguon TEXT,                  -- mã ở nguồn giá tự động, NULL = nhập giá tay
+      taoLuc TEXT NOT NULL DEFAULT (datetime('now')),
+      PRIMARY KEY (loaiTaiSan, ma)
+    )`,
+    // % thay đổi 24h theo nguồn (tiền số)
+    'ALTER TABLE gia_tai_san ADD COLUMN phanTram24h REAL',
+  ],
 ];
 
 /** Version dữ liệu hiện tại của app (= số migration), ghi vào file sao lưu */

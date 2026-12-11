@@ -5,9 +5,13 @@ import {
   getGiaMoiNhatKey,
   getGiaoDichKey,
   luuGiaoDich,
+  getSanPhamThemKey,
   nhapGiaTay,
+  themSanPham,
   xoaGiaoDich,
+  xoaSanPham,
 } from './Investment.api';
+import { capNhatGiaKey } from './Investment.query';
 
 export const lamMoiGiaoDich = (queryClient: QueryClient) => {
   queryClient.invalidateQueries({ queryKey: [getDanhSachGiaoDichKey] });
@@ -58,6 +62,42 @@ export const useNhapGiaTay = () => {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: [getGiaMoiNhatKey] }),
     onError: (error) => {
       Toast.show({ type: 'error', text1: 'Không lưu được giá', text2: String(error) });
+    },
+  });
+};
+
+/**
+ * @mutation
+ * @description Thêm sản phẩm tự thêm (tiền số: coin) rồi lấy lại giá để có giá coin mới
+ */
+export const useThemSanPham = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: themSanPham,
+    onSuccess: (_, { loaiTaiSan }) => {
+      queryClient.invalidateQueries({ queryKey: [getSanPhamThemKey, loaiTaiSan] });
+      queryClient.invalidateQueries({ queryKey: [capNhatGiaKey, loaiTaiSan] });
+    },
+    onError: (error) => {
+      Toast.show({ type: 'error', text1: 'Không thêm được', text2: String(error) });
+    },
+  });
+};
+
+/**
+ * @mutation
+ * @description Bỏ sản phẩm tự thêm
+ */
+export const useXoaSanPham = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: xoaSanPham,
+    onSuccess: (_, { loaiTaiSan }) =>
+      queryClient.invalidateQueries({ queryKey: [getSanPhamThemKey, loaiTaiSan] }),
+    onError: (error) => {
+      Toast.show({ type: 'error', text1: 'Không bỏ được', text2: String(error) });
     },
   });
 };

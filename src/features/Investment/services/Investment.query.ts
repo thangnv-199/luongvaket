@@ -1,5 +1,7 @@
 import { useQuery, useQueryClient, UseQueryResult } from '@tanstack/react-query';
 import { IQueryParams } from 'src/services/types';
+import { chuanHoaTuKhoaCoin } from '../utils/crypto';
+import { capNhatGiaTienSo, timCoin, timCoinKey } from './Crypto.api';
 import { capNhatGiaVang } from './Gold.api';
 import {
   capNhatGiaTheGioi,
@@ -10,15 +12,18 @@ import {
   getGiaMoiNhatKey,
   getGiaoDich,
   getGiaoDichKey,
+  getSanPhamThem,
+  getSanPhamThemKey,
 } from './Investment.api';
 import { ELOAI_TAI_SAN, THOI_GIAN_GIA_CU, TLoaiDauTu } from './Investment.enum';
-import { IGiaoDichDauTu, IGiaTaiSan } from './Investment.type';
+import { IGiaoDichDauTu, IGiaTaiSan, IKetQuaTimCoin, ISanPhamThem } from './Investment.type';
 import { capNhatGiaBac } from './Silver.api';
 
 /** Hàm lấy giá tự động (lưu SQLite, trả thời điểm lấy) theo loại tài sản */
 const CAP_NHAT_GIA: Record<TLoaiDauTu, () => Promise<string>> = {
   [ELOAI_TAI_SAN.VANG]: capNhatGiaVang,
   [ELOAI_TAI_SAN.BAC]: capNhatGiaBac,
+  [ELOAI_TAI_SAN.TIEN_SO]: capNhatGiaTienSo,
 };
 export const capNhatGiaKey = 'capNhatGia';
 
@@ -70,7 +75,39 @@ export const useGetGiaMoiNhat = ({
 
 /**
  * @query
- * @description Lấy giá tự động của 1 loại tài sản (vàng: PNJ, bạc: Phú Quý) rồi lưu SQLite
+ * @description Sản phẩm người dùng tự thêm của 1 loại tài sản (tiền số: coin), SQLite
+ */
+export const useGetSanPhamThem = ({
+  params,
+  options,
+}: IQueryParams<TLoaiDauTu> & { params: TLoaiDauTu }): UseQueryResult<ISanPhamThem[]> => {
+  return useQuery({
+    queryKey: [getSanPhamThemKey, params],
+    queryFn: () => getSanPhamThem(params),
+    ...options,
+  });
+};
+
+/**
+ * @query
+ * @description Tìm coin trên CoinGecko (từ 2 ký tự). Kết quả giữ 5 phút để gõ lại không gọi lại
+ * (CoinGecko giới hạn số lần gọi)
+ */
+export const useTimCoin = ({ params, options }: IQueryParams<string> & { params: string }) => {
+  const tuKhoa = chuanHoaTuKhoaCoin(params);
+  return useQuery<IKetQuaTimCoin[]>({
+    queryKey: [timCoinKey, tuKhoa.toLowerCase()],
+    queryFn: () => timCoin(tuKhoa),
+    enabled: tuKhoa.length >= 2,
+    staleTime: THOI_GIAN_GIA_CU,
+    retry: false,
+    ...options,
+  });
+};
+
+/**
+ * @query
+ * @description Lấy giá tự động của 1 loại tài sản (vàng: PNJ, bạc: Phú Quý, tiền số: CoinGecko) rồi lưu SQLite
  * (data = thời điểm lấy). Khác mặc định của app (staleTime Infinity): coi là cũ sau THOI_GIAN_GIA_CU
  * để vào màn lại thì tự lấy giá mới
  */

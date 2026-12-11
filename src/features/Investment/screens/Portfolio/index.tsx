@@ -61,7 +61,7 @@ export default function Portfolio() {
     [lamMoi, lamMoiTheGioi]
   );
   const { refreshing, handleRefresh } = useRefreshControl(lamMoiTatCa);
-  const daBanHet = dsNamGiu.filter((item) => !item.soLuong && Math.round(item.laiDaChot));
+  const daBanHet = dsNamGiu.filter((item) => !item.soLuong && Math.round(item.laiDaChot * 100));
   const tabs: { key: TTab; label: string }[] = [
     { key: 'gia', label: `Giá ${cauHinh.tenThuong}` },
     { key: 'giaoDich', label: 'Mua bán' },
@@ -89,17 +89,28 @@ export default function Portfolio() {
               <Text className="font-semibold">Chưa có giao dịch {cauHinh.tenThuong}</Text>
               <Text size="sm" className="text-muted-foreground">
                 Bấm + để thêm các lần mua (và bán) {cauHinh.tenThuong}: app tính số{' '}
-                {cauHinh.tenThuong} đang giữ, giá vốn bình quân và lãi/lỗ theo giá mua vào của tiệm
-                hôm nay.
+                {cauHinh.tenThuong} đang giữ, giá vốn bình quân và lãi/lỗ theo{' '}
+                {cauHinh.motGia ? 'giá thị trường hiện tại' : 'giá mua vào của tiệm hôm nay'}.
               </Text>
             </VStack>
           ) : (
             <PortfolioSummary
               tieuDe={`${cauHinh.ten} đang giữ`}
               tong={tong}
-              soLuong={tongSoLuong ? formatSoLuong(tongSoLuong, cauHinh) : undefined}
+              tienTe={cauHinh.tienTe}
+              soLuong={
+                cauHinh.donViTheoSanPham
+                  ? dsDangGiu.length
+                    ? `${dsDangGiu.length} coin`
+                    : undefined
+                  : tongSoLuong
+                  ? formatSoLuong(tongSoLuong, cauHinh)
+                  : undefined
+              }
               chuThichSoLuong={soLanMua ? `${soLanMua} lần tích luỹ` : undefined}
-              canhBaoThieuGia={`Có loại ${cauHinh.tenThuong} chưa có giá, đang tạm tính bằng giá vốn. Nhập giá ở tab Giá ${cauHinh.tenThuong}`}
+              canhBaoThieuGia={`Có ${
+                cauHinh.donViTheoSanPham ? 'coin' : `loại ${cauHinh.tenThuong}`
+              } chưa có giá, đang tạm tính bằng giá vốn. Nhập giá ở tab Giá ${cauHinh.tenThuong}`}
             >
               <HoldingBreakdown cauHinh={cauHinh} dsDangGiu={dsDangGiu} />
             </PortfolioSummary>
@@ -123,7 +134,7 @@ export default function Portfolio() {
                       {index ? ', ' : ''}
                       {tenSanPham(cauHinh, item.maSanPham)}{' '}
                       <Text size="sm" className={mauLaiLo(item.laiDaChot)}>
-                        {formatLaiLo(item.laiDaChot, hien)}
+                        {formatLaiLo(item.laiDaChot, hien, cauHinh.tienTe)}
                       </Text>
                     </Text>
                   ))}
@@ -154,9 +165,7 @@ export default function Portfolio() {
 
               {!!dsGiaoDich.length && (
                 <Text size="xs" className="text-muted-foreground">
-                  Giá trị {cauHinh.tenThuong} đang giữ tính theo giá tiệm mua vào (số tiền nhận được
-                  nếu bán hôm nay), nên ngay sau khi mua thường lỗ khoảng chênh lệch giữa giá bán ra
-                  và mua vào.
+                  {cauHinh.ghiChuDinhGia}
                 </Text>
               )}
             </VStack>

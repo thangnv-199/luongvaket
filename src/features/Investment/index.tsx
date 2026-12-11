@@ -10,13 +10,20 @@ import useRefreshControl from 'src/hooks/useRefreshControl';
 import PortfolioCard from './components/PortfolioCard';
 import PortfolioSummary from './components/PortfolioSummary';
 import useDanhMuc from './hooks/useDanhMuc';
-import { DS_LOAI_DAU_TU, ELOAI_TAI_SAN } from './services';
-import { gopTongDanhMuc } from './utils/common';
+import {
+  DS_LOAI_DAU_TU,
+  ELOAI_TAI_SAN,
+  EMA_THE_GIOI,
+  ETIEN_TE,
+  useGetGiaMoiNhat,
+} from './services';
+import { gopTongDanhMuc, quyDoiTongDanhMuc } from './utils/common';
 
 /**
  * @screen
- * @description Tab Đầu tư: thẻ tổng tài sản đầu tư (khi đã có giao dịch) + mỗi danh mục (vàng, bạc)
- * 1 card tóm tắt, bấm vào để xem chi tiết. Kéo xuống để lấy giá mới. Thêm danh mục: thêm cấu hình
+ * @description Tab Đầu tư: thẻ tổng tài sản đầu tư (khi đã có giao dịch, quy về đồng: tiền số USDT
+ * nhân tỷ giá USDT/VND, chưa có thì tỷ giá USD Vietcombank) + mỗi danh mục (vàng, bạc, tiền số) 1
+ * card tóm tắt, bấm vào để xem chi tiết. Kéo xuống để lấy giá mới. Thêm danh mục: thêm cấu hình
  * vào CAU_HINH_DAU_TU + 1 dòng useDanhMuc ở đây
  * @author thangnv
  * @createdAt 11/12/2026
@@ -25,15 +32,31 @@ export default function Investment() {
   const theme = useAppTheme();
   const vang = useDanhMuc(ELOAI_TAI_SAN.VANG);
   const bac = useDanhMuc(ELOAI_TAI_SAN.BAC);
+  const tienSo = useDanhMuc(ELOAI_TAI_SAN.TIEN_SO);
+  const { data: dsTyGia } = useGetGiaMoiNhat({ params: ELOAI_TAI_SAN.THE_GIOI });
   const { lamMoi: lamMoiVang } = vang;
   const { lamMoi: lamMoiBac } = bac;
+  const { lamMoi: lamMoiTienSo } = tienSo;
   const lamMoi = useCallback(
-    () => Promise.all([lamMoiVang(), lamMoiBac()]),
-    [lamMoiVang, lamMoiBac]
+    () => Promise.all([lamMoiVang(), lamMoiBac(), lamMoiTienSo()]),
+    [lamMoiVang, lamMoiBac, lamMoiTienSo]
   );
   const { refreshing, handleRefresh } = useRefreshControl(lamMoi);
-  const dsDanhMuc = [vang, bac];
+  const dsDanhMuc = [vang, bac, tienSo];
   const coGiaoDich = dsDanhMuc.some((item) => item.dsGiaoDich.length);
+
+  // Tỷ giá quy USDT ra đồng
+  const usdt = dsTyGia?.find((item) => item.maSanPham === EMA_THE_GIOI.USDT_VND);
+  const usd = dsTyGia?.find((item) => item.maSanPham === EMA_THE_GIOI.USD_VND);
+  const tyGiaUsdt = usdt?.giaMuaVao ?? usd?.giaBanRa ?? usd?.giaMuaVao ?? null;
+  const dsTongVnd = dsDanhMuc.flatMap((item) =>
+    item.cauHinh.tienTe === ETIEN_TE.VND
+      ? [item.tong]
+      : tyGiaUsdt
+      ? [quyDoiTongDanhMuc(item.tong, tyGiaUsdt)]
+      : []
+  );
+  const thieuTyGia = !tyGiaUsdt && !!tienSo.dsGiaoDich.length;
 
   return (
     <SafeAreaViewCustom>
@@ -58,7 +81,12 @@ export default function Investment() {
           {coGiaoDich && (
             <PortfolioSummary
               tieuDe="Tổng tài sản đầu tư"
-              tong={gopTongDanhMuc(dsDanhMuc.map((item) => item.tong))}
+              tong={gopTongDanhMuc(dsTongVnd)}
+              canhBaoRieng={
+                thieuTyGia
+                  ? 'Chưa có tỷ giá USDT nên chưa cộng tiền số. Kéo xuống để lấy giá.'
+                  : undefined
+              }
             />
           )}
           {DS_LOAI_DAU_TU.map((loai) => (

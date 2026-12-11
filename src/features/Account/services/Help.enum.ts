@@ -62,7 +62,7 @@ export const CAU_HOI_THUONG_GAP: INhomCauHoi[] = [
     ],
   },
   {
-    tieuDe: 'Đầu tư vàng, bạc',
+    tieuDe: 'Đầu tư vàng, bạc, tiền số',
     dsCauHoi: [
       {
         id: 'gia-vang-nguon',
@@ -75,6 +75,12 @@ export const CAU_HOI_THUONG_GAP: INhomCauHoi[] = [
         cauHoi: 'Giá bạc lấy từ đâu?',
         traLoi:
           'App lấy bảng giá bạc Phú Quý (giabac.phuquygroup.vn), cập nhật như giá vàng. Bạc tính theo lượng (37,5 gram), nhập giao dịch theo lượng, kg hoặc gram đều được, app tự quy đổi; giá thỏi 1 kg được quy về đồng/lượng. Bạc của thương hiệu khác (Ancarat, DOJI...) thì chọn "Bạc khác" và tự nhập giá. Giá bạc thế giới (XAG) quy đổi giống vàng, so chênh lệch với giá bán ra bạc miếng/thỏi Phú Quý 999.',
+      },
+      {
+        id: 'gia-tien-so',
+        cauHoi: 'Tiền số tính giá và lãi/lỗ thế nào?',
+        traLoi:
+          'Giá tiền số lấy từ CoinGecko (giá USD trung bình các sàn, coi 1 USD = 1 USDT), kèm % thay đổi 24 giờ. Giao dịch tiền số nhập và tính theo USDT: đơn giá, phí, vốn, lãi/lỗ đều bằng USDT; có thể nhập tổng tiền đã trả thay cho đơn giá. Nếu sàn trừ phí bằng coin thì nhập số coin thực nhận. Ngoài 10 coin có sẵn, bấm "Thêm coin khác" để tìm coin bất kỳ; nhấn giữ coin tự thêm ở bảng giá để bỏ (khi chưa có giao dịch). Thẻ tổng tài sản đầu tư quy tiền số ra đồng theo tỷ giá USDT của CoinGecko. App không kết nối ví hay tài khoản sàn.',
       },
       {
         id: 'gia-the-gioi',
@@ -92,7 +98,7 @@ export const CAU_HOI_THUONG_GAP: INhomCauHoi[] = [
         id: 'gia-von-binh-quan',
         cauHoi: 'Giá vốn bình quân tính thế nào?',
         traLoi:
-          'Mỗi loại vàng, bạc tính riêng: giá vốn bình quân = tổng tiền đã mua (gồm phí) / tổng số chỉ. Ví dụ mua 2 chỉ giá 13 triệu rồi 3 chỉ giá 13,5 triệu thì vốn bình quân là 13,3 triệu/chỉ. Khi bán, phần vốn của số chỉ bán ra tính theo giá bình quân này, phần chênh lệch là lãi/lỗ đã chốt; giá vốn của số còn lại không đổi. Bạc tính tương tự theo lượng.',
+          'Mỗi loại vàng, bạc, coin tính riêng: giá vốn bình quân = tổng tiền đã mua (gồm phí) / tổng số chỉ. Ví dụ mua 2 chỉ giá 13 triệu rồi 3 chỉ giá 13,5 triệu thì vốn bình quân là 13,3 triệu/chỉ. Khi bán, phần vốn của số chỉ bán ra tính theo giá bình quân này, phần chênh lệch là lãi/lỗ đã chốt; giá vốn của số còn lại không đổi. Bạc tính tương tự theo lượng, tiền số theo số coin và USDT.',
         lienKet: {
           nhan: 'Mở danh mục vàng',
           manHinh: SCREENS_NAME.ASSET_PORTFOLIO,
@@ -147,6 +153,7 @@ export const LICH_SU_PHIEN_BAN: IPhienBan[] = [
       'Người phụ thuộc giảm trừ gia cảnh tính theo từng tháng',
       'Danh mục vàng: ghi các lần mua bán, giá vốn bình quân, lãi/lỗ theo giá vàng PNJ cập nhật tự động, kèm giá vàng thế giới quy đổi và chênh lệch với SJC',
       'Danh mục bạc theo giá Phú Quý (tính theo lượng, nhập được lượng/kg/gram), giá bạc thế giới, thẻ tổng tài sản đầu tư',
+      'Danh mục tiền số theo USDT: giá CoinGecko kèm % 24h, 10 coin có sẵn và tìm thêm coin bất kỳ, nhập theo đơn giá hoặc tổng tiền',
       'Khoá app bằng vân tay/mã PIN, che nội dung khi chuyển app',
       'Sao lưu & khôi phục dữ liệu, có thể đặt mật khẩu cho file',
       'Giao diện sáng/tối',

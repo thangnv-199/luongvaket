@@ -1,4 +1,10 @@
-import { ELOAI_TAI_SAN, EMA_THE_GIOI, ENGUON_GIA, ICauHinhDauTu } from './Investment.enum';
+import {
+  ELOAI_TAI_SAN,
+  EMA_THE_GIOI,
+  ENGUON_GIA,
+  ETIEN_TE,
+  ICauHinhDauTu,
+} from './Investment.enum';
 
 /** Loại bạc (maSanPham của giao dịch bạc) */
 export enum ELOAI_BAC {
@@ -28,6 +34,8 @@ export const CAU_HINH_BAC: ICauHinhDauTu = {
   ten: 'Bạc',
   tenThuong: 'bạc',
   icon: 'circle-multiple',
+  tienTe: ETIEN_TE.VND,
+  soLeSoLuong: 4,
   dsDonVi: [
     { ma: 'luong', nhan: 'lượng', heSo: 1 },
     { ma: 'kg', nhan: 'kg', heSo: LUONG_MOI_KG },
@@ -65,4 +73,6 @@ export const CAU_HINH_BAC: ICauHinhDauTu = {
   maSoSanh: ELOAI_BAC.PHU_QUY_999,
   goiYNoiGiaoDich: 'VD: Phú Quý Trần Nhân Tông, Ancarat',
   goiYGhiChu: 'VD: Tích luỹ hằng tháng',
+  ghiChuDinhGia:
+    'Giá trị bạc đang giữ tính theo giá tiệm mua vào (số tiền nhận được nếu bán hôm nay), nên ngay sau khi mua thường lỗ khoảng chênh lệch giữa giá bán ra và mua vào.',
 };

@@ -1,7 +1,12 @@
 import moment from 'moment';
 import 'moment/locale/vi';
+import { CAU_HINH_TIEN_SO } from 'src/features/Investment/services/Crypto.enum';
 import { CAU_HINH_VANG, ELOAI_VANG } from 'src/features/Investment/services/Gold.enum';
-import { ELOAI_GIAO_DICH, EMA_THE_GIOI } from 'src/features/Investment/services/Investment.enum';
+import {
+  ELOAI_GIAO_DICH,
+  EMA_THE_GIOI,
+  ETIEN_TE,
+} from 'src/features/Investment/services/Investment.enum';
 import {
   CAU_HINH_BAC,
   ELOAI_BAC,
@@ -11,20 +16,31 @@ import {
   chuyenGiaTheGioi,
   chuyenTyGiaVietcombank,
   dinhGiaNamGiu,
+  formatDonGia,
+  formatGia,
+  formatLaiLo,
   formatPhanTramLai,
   formatSoLuong,
   formatSoLuongKhiGo,
   formatSoThapPhan,
+  formatTien,
   formatUsd,
   gopTongDanhMuc,
   quyDoiGiaTheGioi,
+  quyDoiTongDanhMuc,
   sangDonViGoc,
   soLuongBanVuot,
   soLuongSangSo,
+  soSangChuoiNhap,
   tinhNamGiu,
   tongDanhMuc,
   tuDonViGoc,
 } from 'src/features/Investment/utils/common';
+import {
+  chuanHoaTuKhoaCoin,
+  chuyenGiaCoinGecko,
+  chuyenKetQuaTimCoin,
+} from 'src/features/Investment/utils/crypto';
 import { chuyenGiaPnj } from 'src/features/Investment/utils/gold';
 import { chuyenGiaPhuQuy, giaiMaHtml } from 'src/features/Investment/utils/silver';
 
@@ -312,9 +328,114 @@ describe('giá thế giới', () => {
 
   it('quy đổi USD/oz sang đồng/chỉ (vàng), đồng/lượng (bạc)', () => {
     // 3648,46 × 26.240 ÷ 31,1034768 × 3,75
-    expect(quyDoiGiaTheGioi(3648.46, 26240, CAU_HINH_VANG.gramMoiDonViGoc)).toBe(11542390);
+    expect(quyDoiGiaTheGioi(3648.46, 26240, CAU_HINH_VANG.gramMoiDonViGoc!)).toBe(11542390);
     // 42,62 × 26.240 ÷ 31,1034768 × 37,5
-    expect(quyDoiGiaTheGioi(42.62, 26240, CAU_HINH_BAC.gramMoiDonViGoc)).toBe(1348341);
+    expect(quyDoiGiaTheGioi(42.62, 26240, CAU_HINH_BAC.gramMoiDonViGoc!)).toBe(1348341);
     expect(formatUsd(3648.46)).toBe('3.648,46');
+  });
+});
+
+describe('tiền số', () => {
+  const BTC = 'bitcoin';
+
+  it('định dạng giá, tiền USDT', () => {
+    expect(formatGia(46893.5, ETIEN_TE.USDT)).toBe('46.893,5');
+    expect(formatGia(1.23456, ETIEN_TE.USDT)).toBe('1,23');
+    expect(formatGia(0.5, ETIEN_TE.USDT)).toBe('0,5');
+    expect(formatGia(0.00001234, ETIEN_TE.USDT)).toBe('0,00001234');
+    expect(formatGia(13130000)).toBe('13.130.000');
+    expect(formatTien(1234.5, true, ETIEN_TE.USDT)).toBe('1.234,5 USDT');
+    expect(formatTien(1234.5, false, ETIEN_TE.USDT)).toBe('•••••• USDT');
+    expect(formatLaiLo(12.5, true, ETIEN_TE.USDT)).toBe('+12,5 USDT');
+    expect(formatLaiLo(-0.001, true, ETIEN_TE.USDT)).toBe('0 USDT');
+    expect(formatLaiLo(-500000)).toBe('-500.000đ');
+  });
+
+  it('số lượng, đơn giá theo ký hiệu coin', () => {
+    expect(formatSoLuong(0.00125, CAU_HINH_TIEN_SO, BTC)).toBe('0,00125 BTC');
+    expect(formatSoLuong(1500000, CAU_HINH_TIEN_SO, 'pepe')).toBe('1.500.000 pepe');
+    expect(formatDonGia(46893.5, CAU_HINH_TIEN_SO, BTC)).toBe('46.893,5 USDT/BTC');
+    expect(formatDonGia(46893.5, CAU_HINH_TIEN_SO, BTC, false)).toBe('•••••• USDT/BTC');
+    expect(formatDonGia(13130000, CAU_HINH_VANG)).toBe('13.130.000đ/chỉ');
+  });
+
+  it('chuỗi nhập không ra dạng mũ, gõ tới 8 số lẻ', () => {
+    expect(soSangChuoiNhap(0.0000001, 8)).toBe('0,0000001');
+    expect(soSangChuoiNhap(2.5, 4)).toBe('2,5');
+    expect(soSangChuoiNhap(3, 8)).toBe('3');
+    expect(formatSoLuongKhiGo('0,123456789', 8)).toBe('0,12345678');
+  });
+
+  it('cộng dồn số lượng tới 8 số lẻ không sai số', () => {
+    const [btc] = tinhNamGiu([
+      gd(BTC, MUA, 0.00000001, 40_000, '2026-01-01'),
+      gd(BTC, MUA, 0.00000002, 40_000, '2026-01-02'),
+      gd(BTC, BAN, 0.00000001, 50_000, '2026-01-03'),
+    ]);
+    expect(btc.soLuong).toBe(0.00000002);
+    expect(
+      soLuongBanVuot([gd(BTC, MUA, 0.1, 1, '2026-01-01'), gd(BTC, BAN, 0.1, 1, '2026-01-02')], BTC)
+    ).toBe(0);
+  });
+
+  it('đọc giá CoinGecko + tỷ giá USDT/VND', () => {
+    const { dsGia, tyGiaUsdt } = chuyenGiaCoinGecko({
+      bitcoin: {
+        usd: 46893,
+        vnd: 1223239928,
+        usd_24h_change: -4.0372,
+        last_updated_at: 1796963341,
+      },
+      pepe: { usd: 0.0000123456789, usd_24h_change: 2.5 },
+      tether: { usd: 0.999375, vnd: 26070.4 },
+      hong: { usd: 0 },
+    });
+    expect(dsGia.map((item) => item.maSanPham)).toEqual(['bitcoin', 'pepe', 'tether']);
+    expect(dsGia[0]).toEqual({
+      maSanPham: 'bitcoin',
+      giaMuaVao: 46893,
+      giaBanRa: null,
+      niemYetLuc: new Date(1796963341 * 1000).toISOString(),
+      phanTram24h: -4.04,
+    });
+    expect(dsGia[1].giaMuaVao).toBe(0.00001235);
+    expect(dsGia[2].phanTram24h).toBeNull();
+    expect(tyGiaUsdt).toMatchObject({ giaMuaVao: 26070 });
+    expect(chuyenGiaCoinGecko({}).tyGiaUsdt).toBeNull();
+  });
+
+  it('kết quả tìm coin: ký hiệu viết hoa, giữ thứ tự, tối đa 20', () => {
+    const ds = chuyenKetQuaTimCoin({
+      coins: [
+        { id: 'pepe', name: 'Pepe', symbol: 'pepe', market_cap_rank: 49 },
+        { id: 'ape-and-pepe', name: 'Ape and Pepe', symbol: 'apepe', market_cap_rank: null },
+      ],
+    });
+    expect(ds).toEqual([
+      { ma: 'pepe', ten: 'Pepe', tenNgan: 'PEPE', hang: 49 },
+      { ma: 'ape-and-pepe', ten: 'Ape and Pepe', tenNgan: 'APEPE', hang: null },
+    ]);
+    const nhieu = Array.from({ length: 30 }, (_, i) => ({
+      id: `c${i}`,
+      name: `C${i}`,
+      symbol: `c${i}`,
+      market_cap_rank: i,
+    }));
+    expect(chuyenKetQuaTimCoin({ coins: nhieu })).toHaveLength(20);
+    expect(chuyenKetQuaTimCoin({})).toEqual([]);
+  });
+
+  it('từ khoá tìm coin bỏ dấu tiếng Việt (Telex)', () => {
+    expect(chuanHoaTuKhoaCoin(' pêp ')).toBe('pep');
+    expect(chuanHoaTuKhoaCoin('Đồng  coin')).toBe('Dong coin');
+  });
+
+  it('quy tổng danh mục USDT ra đồng để cộng vào tổng tài sản', () => {
+    const [btc] = tinhNamGiu([gd(BTC, MUA, 0.01, 40_000, '2026-01-01', 1)]);
+    const tong = tongDanhMuc([btc], () => 50_000);
+    expect(tong).toMatchObject({ tongVon: 401, giaTri: 500 });
+    const vnd = quyDoiTongDanhMuc(tong, 26_000);
+    expect(vnd).toMatchObject({ tongVon: 10_426_000, giaTri: 13_000_000, laiTamTinh: 2_574_000 });
+    expect(vnd.phanTram).toBeCloseTo(tong.phanTram);
   });
 });

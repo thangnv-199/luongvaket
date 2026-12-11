@@ -15,6 +15,7 @@ import {
   IGiaTheGioiResponse,
   ILuuGiaoDichPayload,
   INhapGiaTayPayload,
+  ISanPhamThem,
 } from './Investment.type';
 
 const COLUMNS_GIAO_DICH =
@@ -87,12 +88,17 @@ export const getGiaMoiNhat = (loaiTaiSan: ELOAI_TAI_SAN): Promise<IGiaTaiSan[]> 
     [loaiTaiSan]
   );
 
-/** Thêm 1 mức giá, hoặc chỉ gia hạn denLuc nếu trùng giá + nguồn của dòng mới nhất */
+/**
+ * Thêm 1 mức giá, hoặc chỉ gia hạn denLuc nếu trùng giá + nguồn của dòng mới nhất (% 24h đổi theo
+ * thời gian nên chỉ cập nhật, không tính là giá mới)
+ */
 export const ghiGia = async (
   loaiTaiSan: ELOAI_TAI_SAN,
-  gia: Pick<IGiaTaiSan, 'maSanPham' | 'giaMuaVao' | 'giaBanRa' | 'niemYetLuc' | 'nguon'>,
+  gia: Pick<IGiaTaiSan, 'maSanPham' | 'giaMuaVao' | 'giaBanRa' | 'niemYetLuc' | 'nguon'> &
+    Partial<Pick<IGiaTaiSan, 'phanTram24h'>>,
   luc: string
 ) => {
+  const phanTram24h = gia.phanTram24h ?? null;
   const [cuoi] = await queryRows<IGiaTaiSan>(
     `SELECT * FROM gia_tai_san WHERE loaiTaiSan = ? AND maSanPham = ? ORDER BY id DESC LIMIT 1`,
     [loaiTaiSan, gia.maSanPham]
@@ -103,19 +109,55 @@ export const ghiGia = async (
     cuoi.giaMuaVao === gia.giaMuaVao &&
     cuoi.giaBanRa === gia.giaBanRa
   ) {
-    await db.execute('UPDATE gia_tai_san SET denLuc = ?, niemYetLuc = ? WHERE id = ?', [
-      luc,
-      gia.niemYetLuc,
-      cuoi.id,
-    ]);
+    await db.execute(
+      'UPDATE gia_tai_san SET denLuc = ?, niemYetLuc = ?, phanTram24h = ? WHERE id = ?',
+      [luc, gia.niemYetLuc, phanTram24h, cuoi.id]
+    );
     return;
   }
   await db.execute(
     `INSERT INTO gia_tai_san
-       (loaiTaiSan, maSanPham, giaMuaVao, giaBanRa, nguon, niemYetLuc, tuLuc, denLuc)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-    [loaiTaiSan, gia.maSanPham, gia.giaMuaVao, gia.giaBanRa, gia.nguon, gia.niemYetLuc, luc, luc]
+       (loaiTaiSan, maSanPham, giaMuaVao, giaBanRa, nguon, niemYetLuc, phanTram24h, tuLuc, denLuc)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      loaiTaiSan,
+      gia.maSanPham,
+      gia.giaMuaVao,
+      gia.giaBanRa,
+      gia.nguon,
+      gia.niemYetLuc,
+      phanTram24h,
+      luc,
+      luc,
+    ]
   );
+};
+
+//Sản phẩm người dùng tự thêm của 1 loại tài sản (tiền số: coin), cũ trước
+export const getSanPhamThemKey = 'getSanPhamThem';
+export const getSanPhamThem = (loaiTaiSan: ELOAI_TAI_SAN): Promise<ISanPhamThem[]> =>
+  queryRows<ISanPhamThem>(
+    `SELECT loaiTaiSan, ma, ten, tenNgan, maNguon FROM san_pham_dau_tu WHERE loaiTaiSan = ?
+     ORDER BY taoLuc, ma`,
+    [loaiTaiSan]
+  );
+
+//Thêm sản phẩm (đã có thì cập nhật tên)
+export const themSanPham = async (sanPham: ISanPhamThem): Promise<void> => {
+  await db.execute(
+    `INSERT INTO san_pham_dau_tu (loaiTaiSan, ma, ten, tenNgan, maNguon) VALUES (?, ?, ?, ?, ?)
+     ON CONFLICT (loaiTaiSan, ma) DO UPDATE SET ten = excluded.ten, tenNgan = excluded.tenNgan,
+       maNguon = excluded.maNguon`,
+    [sanPham.loaiTaiSan, sanPham.ma, sanPham.ten, sanPham.tenNgan, sanPham.maNguon]
+  );
+};
+
+//Bỏ sản phẩm tự thêm (màn hình chỉ cho bỏ khi không có giao dịch). Lịch sử giá giữ lại
+export const xoaSanPham = async ({
+  loaiTaiSan,
+  ma,
+}: Pick<ISanPhamThem, 'loaiTaiSan' | 'ma'>): Promise<void> => {
+  await db.execute('DELETE FROM san_pham_dau_tu WHERE loaiTaiSan = ? AND ma = ?', [loaiTaiSan, ma]);
 };
 
 /**

@@ -6,7 +6,7 @@ import { hienLuongAtom } from 'src/features/Work/services';
 import { INamGiuDinhGia } from '../../hooks/useDanhMuc';
 import { ICauHinhDauTu, tenSanPham } from '../../services';
 import {
-  formatGia,
+  formatDonGia,
   formatLaiLo,
   formatPhanTramLai,
   formatSoLuong,
@@ -29,9 +29,10 @@ export default function HoldingBreakdown({ cauHinh, dsDangGiu }: IHoldingBreakdo
   const hien = useAtomValue(hienLuongAtom);
   if (!dsDangGiu.length) return null;
 
-  const donVi = cauHinh.dsDonVi[0].nhan;
+  const tienTe = cauHinh.tienTe;
+  const nhanGia = cauHinh.motGia ? 'giá hiện tại' : 'giá mua vào';
   const giaVon = (item: INamGiuDinhGia) =>
-    `Vốn bình quân ${hien ? formatGia(item.giaVonBinhQuan) : '••••••'}đ/${donVi}`;
+    `Vốn bình quân ${formatDonGia(item.giaVonBinhQuan, cauHinh, item.maSanPham, hien)}`;
 
   if (dsDangGiu.length === 1) {
     const item = dsDangGiu[0];
@@ -41,15 +42,18 @@ export default function HoldingBreakdown({ cauHinh, dsDangGiu }: IHoldingBreakdo
           <Text size="sm" className="font-semibold">
             {tenSanPham(cauHinh, item.maSanPham)}
           </Text>{' '}
-          · {formatSoLuong(item.soLuong, cauHinh)}
+          · {formatSoLuong(item.soLuong, cauHinh, item.maSanPham)}
         </Text>
         <Text size="sm" className="text-muted-foreground">
           {giaVon(item)}
-          {item.gia ? ` · giá mua vào ${formatGia(item.gia.giaMuaVao)}đ/${donVi}` : ''}
+          {item.gia
+            ? ` · ${nhanGia} ${formatDonGia(item.gia.giaMuaVao, cauHinh, item.maSanPham)}`
+            : ''}
         </Text>
         {item.laiTamTinh !== null && item.laiTamTinh < 0 && (
           <Text size="xs" className="text-muted-foreground">
-            Hoà vốn khi giá mua vào đạt {hien ? formatGia(item.giaVonBinhQuan) : '••••••'}đ/{donVi}
+            Hoà vốn khi {nhanGia} đạt{' '}
+            {formatDonGia(item.giaVonBinhQuan, cauHinh, item.maSanPham, hien)}
           </Text>
         )}
       </VStack>
@@ -62,7 +66,8 @@ export default function HoldingBreakdown({ cauHinh, dsDangGiu }: IHoldingBreakdo
         <HStack key={item.maSanPham} className="items-start gap-3 pt-3">
           <VStack className="flex-1">
             <Text size="sm" className="font-semibold">
-              {tenSanPham(cauHinh, item.maSanPham)} · {formatSoLuong(item.soLuong, cauHinh)}
+              {tenSanPham(cauHinh, item.maSanPham)} ·{' '}
+              {formatSoLuong(item.soLuong, cauHinh, item.maSanPham)}
             </Text>
             <Text size="xs" className="text-muted-foreground">
               {giaVon(item)}
@@ -70,11 +75,12 @@ export default function HoldingBreakdown({ cauHinh, dsDangGiu }: IHoldingBreakdo
           </VStack>
           <VStack className="items-end">
             <Text size="sm" className="font-medium">
-              {item.giaTri === null ? 'Chưa có giá' : formatTien(item.giaTri, hien)}
+              {item.giaTri === null ? 'Chưa có giá' : formatTien(item.giaTri, hien, tienTe)}
             </Text>
             {item.laiTamTinh !== null && (
               <Text size="xs" className={`font-medium ${mauLaiLo(item.laiTamTinh)}`}>
-                {formatLaiLo(item.laiTamTinh, hien)} ({formatPhanTramLai(item.phanTram ?? 0)})
+                {formatLaiLo(item.laiTamTinh, hien, tienTe)} (
+                {formatPhanTramLai(item.phanTram ?? 0)})
               </Text>
             )}
           </VStack>

@@ -47,6 +47,8 @@ export default function WorldPrice({ loaiTaiSan }: { loaiTaiSan: TLoaiDauTu }) {
   } = useGiaTheGioi(loaiTaiSan);
   const coDuLieu = !!kimLoai || !!tyGiaQuyDoi;
 
+  if (!cauHinh.maTheGioi) return null;
+
   return (
     <VStack space="sm">
       <HStack className="items-center justify-between">
@@ -74,7 +76,7 @@ export default function WorldPrice({ loaiTaiSan }: { loaiTaiSan: TLoaiDauTu }) {
           </Text>
         ) : (
           <>
-            <Dong nhan={cauHinh.tenTheGioi}>
+            <Dong nhan={cauHinh.tenTheGioi ?? ''}>
               {kimLoai ? `${formatUsd(kimLoai.giaMuaVao)} USD/oz` : '—'}
             </Dong>
             <Dong nhan="Tỷ giá USD (Vietcombank bán)">

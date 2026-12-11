@@ -30,18 +30,55 @@ export interface IGiaTaiSan {
   giaBanRa: number | null;
   nguon: ENGUON_GIA;
   niemYetLuc: string | null; // ISO
+  /** % thay đổi 24h theo nguồn (tiền số), không có => null */
+  phanTram24h: number | null;
   tuLuc: string; // ISO
   denLuc: string; // ISO
 }
 
 /** Giá vừa lấy từ nguồn, chưa lưu */
-export type IGiaMoi = Pick<IGiaTaiSan, 'maSanPham' | 'giaMuaVao' | 'giaBanRa' | 'niemYetLuc'>;
+export type IGiaMoi = Pick<IGiaTaiSan, 'maSanPham' | 'giaMuaVao' | 'giaBanRa' | 'niemYetLuc'> &
+  Partial<Pick<IGiaTaiSan, 'phanTram24h'>>;
 
 /** Payload nhập giá tay */
 export type INhapGiaTayPayload = Pick<
   IGiaTaiSan,
   'loaiTaiSan' | 'maSanPham' | 'giaMuaVao' | 'giaBanRa'
 >;
+
+/** Sản phẩm người dùng tự thêm (bảng san_pham_dau_tu, tiền số: coin tìm trên CoinGecko) */
+export interface ISanPhamThem {
+  loaiTaiSan: ELOAI_TAI_SAN;
+  ma: string;
+  ten: string;
+  tenNgan: string;
+  maNguon: string | null;
+}
+
+/** Body /simple/price của CoinGecko: id => { usd, vnd?, usd_24h_change?, last_updated_at? } */
+export type IGiaCoinGeckoResponse = Record<
+  string,
+  { usd?: number; vnd?: number; usd_24h_change?: number | null; last_updated_at?: number }
+>;
+
+/** Body /search của CoinGecko (phần dùng tới) */
+export interface ITimCoinGeckoResponse {
+  coins?: {
+    id: string;
+    name: string;
+    symbol: string;
+    market_cap_rank: number | null;
+    thumb?: string;
+  }[];
+}
+
+/** 1 kết quả tìm coin */
+export interface IKetQuaTimCoin {
+  ma: string;
+  ten: string;
+  tenNgan: string;
+  hang: number | null;
+}
 
 /** Body giá kim loại thế giới gold-api.com (phần dùng tới) */
 export interface IGiaTheGioiResponse {

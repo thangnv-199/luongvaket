@@ -14,7 +14,7 @@ import {
   LOAI_GIAO_DICH_LABEL,
   tenSanPham,
 } from '../../services';
-import { formatGia, formatSoLuong, formatTien } from '../../utils/common';
+import { formatDonGia, formatSoLuong, formatTien } from '../../utils/common';
 
 /**
  * @component
@@ -53,14 +53,15 @@ export default function TransactionItem({
         </Text>
         <VStack className="flex-1 gap-0.5">
           <Text className="font-medium" numberOfLines={1}>
-            {tenSanPham(cauHinh, item.maSanPham)} · {formatSoLuong(item.soLuong, cauHinh)}
+            {tenSanPham(cauHinh, item.maSanPham)} ·{' '}
+            {formatSoLuong(item.soLuong, cauHinh, item.maSanPham)}
           </Text>
           <Text size="sm" className="text-muted-foreground" numberOfLines={2}>
-            {hien ? formatGia(item.donGia) : '••••••'}đ/{cauHinh.dsDonVi[0].nhan} · {phu}
+            {formatDonGia(item.donGia, cauHinh, item.maSanPham, hien)} · {phu}
           </Text>
         </VStack>
         <Text size="sm" className="font-medium">
-          {formatTien(thanhTien, hien)}
+          {formatTien(thanhTien, hien, cauHinh.tienTe)}
         </Text>
         <Ionicon name="chevron-forward" size={18} color={theme.TEXT_TERNARY} />
       </HStack>
