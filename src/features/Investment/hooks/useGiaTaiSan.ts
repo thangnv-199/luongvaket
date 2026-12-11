@@ -12,13 +12,20 @@ import useLamMoiKhiFocus from './useLamMoiKhiFocus';
  * @hook
  * @description Giá 1 loại tài sản: giá đã lưu (SQLite) + tự lấy giá từ nguồn tự động (vàng: PNJ,
  * bạc: Phú Quý) khi mở / quay lại màn mà giá đã cũ (quá THOI_GIAN_GIA_CU). Lấy giá lỗi vẫn dùng giá
- * lưu lần trước, `loiCapNhat` để báo trên màn
+ * lưu lần trước, `loiCapNhat` để báo trên màn. layGia = false => chỉ đọc giá đã lưu, không gọi nguồn
+ * (danh mục đang ẩn ở tab Đầu tư)
  */
-const useGiaTaiSan = (loaiTaiSan: TLoaiDauTu) => {
+const useGiaTaiSan = (loaiTaiSan: TLoaiDauTu, layGia = true) => {
   const cauHinh = CAU_HINH_DAU_TU[loaiTaiSan];
   const { data, isLoading } = useGetGiaMoiNhat({ params: loaiTaiSan });
-  const capNhat = useCapNhatGia({ params: loaiTaiSan });
-  useLamMoiKhiFocus(capNhat);
+  const capNhat = useCapNhatGia({ params: loaiTaiSan, options: { enabled: layGia } });
+  useLamMoiKhiFocus(capNhat, layGia);
+  const { refetch } = capNhat;
+  // refetch() vẫn chạy khi enabled = false => chặn ở đây
+  const lamMoi = useCallback(
+    () => (layGia ? refetch() : Promise.resolve(undefined)),
+    [layGia, refetch]
+  );
 
   const giaTheoMa = useMemo(
     () => Object.fromEntries((data ?? []).map((item) => [item.maSanPham, item])),
@@ -46,7 +53,7 @@ const useGiaTaiSan = (loaiTaiSan: TLoaiDauTu) => {
     niemYetLuc,
     dangCapNhat: capNhat.isFetching,
     loiCapNhat: capNhat.isError && !capNhat.isFetching,
-    lamMoi: capNhat.refetch,
+    lamMoi,
   };
 };
 

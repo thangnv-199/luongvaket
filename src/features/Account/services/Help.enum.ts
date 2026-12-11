@@ -65,6 +65,12 @@ export const CAU_HOI_THUONG_GAP: INhomCauHoi[] = [
     tieuDe: 'Đầu tư vàng, bạc, tiền số',
     dsCauHoi: [
       {
+        id: 'chon-danh-muc',
+        cauHoi: 'Sao tab Đầu tư không hiện đủ vàng, bạc, tiền số?',
+        traLoi:
+          'Tab Đầu tư chỉ hiện các danh mục bạn chọn. Bấm nút điều chỉnh ở góc trên hoặc "Thêm danh mục" ở cuối tab để bật/tắt từng danh mục. Danh mục đã có giao dịch luôn được hiện; muốn ẩn thì xoá hết giao dịch của danh mục đó trước. Danh mục đang ẩn không tự lấy giá.',
+      },
+      {
         id: 'gia-vang-nguon',
         cauHoi: 'Giá vàng lấy từ đâu?',
         traLoi:
@@ -154,6 +160,7 @@ export const LICH_SU_PHIEN_BAN: IPhienBan[] = [
       'Danh mục vàng: ghi các lần mua bán, giá vốn bình quân, lãi/lỗ theo giá vàng PNJ cập nhật tự động, kèm giá vàng thế giới quy đổi và chênh lệch với SJC',
       'Danh mục bạc theo giá Phú Quý (tính theo lượng, nhập được lượng/kg/gram), giá bạc thế giới, thẻ tổng tài sản đầu tư',
       'Danh mục tiền số theo USDT: giá CoinGecko kèm % 24h, 10 coin có sẵn và tìm thêm coin bất kỳ, nhập theo đơn giá hoặc tổng tiền',
+      'Tab Đầu tư chỉ hiện danh mục bạn chọn, danh mục đang ẩn không tự lấy giá',
       'Khoá app bằng vân tay/mã PIN, che nội dung khi chuyển app',
       'Sao lưu & khôi phục dữ liệu, có thể đặt mật khẩu cho file',
       'Thông tin ứng dụng: có gì mới, nguồn dữ liệu, quyền riêng tư, góp ý và thông tin kỹ thuật để báo lỗi',

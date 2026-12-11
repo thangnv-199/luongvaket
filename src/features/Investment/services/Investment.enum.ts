@@ -92,6 +92,8 @@ export interface ICauHinhDauTu {
   loaiTaiSan: TLoaiDauTu;
   ten: string; // "Vàng"
   tenThuong: string; // "vàng"
+  /** Mô tả ngắn khi chọn danh mục ở tab Đầu tư ("Giá PNJ, tính theo chỉ") */
+  moTaNgan: string;
   icon: MaterialCommunityIconProps['name'];
   tienTe: ETIEN_TE;
   /** Số chữ số lẻ tối đa của số lượng (vàng, bạc: 4; tiền số: 8) */

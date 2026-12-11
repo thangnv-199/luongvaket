@@ -31,6 +31,7 @@ export const CAU_HINH_VANG: ICauHinhDauTu = {
   loaiTaiSan: ELOAI_TAI_SAN.VANG,
   ten: 'Vàng',
   tenThuong: 'vàng',
+  moTaNgan: 'Giá PNJ, tính theo chỉ',
   icon: 'gold',
   tienTe: ETIEN_TE.VND,
   soLeSoLuong: 4,

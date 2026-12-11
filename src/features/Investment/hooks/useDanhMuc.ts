@@ -8,11 +8,12 @@ import useGiaTaiSan from './useGiaTaiSan';
  * @hook
  * @description Danh mục 1 loại tài sản: giao dịch (SQLite) + giá => nắm giữ từng sản phẩm (giá vốn
  * bình quân, giá trị, lãi/lỗ theo giá mua vào) và tổng danh mục. Kèm trạng thái giá của useGiaTaiSan
+ * (layGia = false => không gọi nguồn giá, dùng giá đã lưu)
  */
-const useDanhMuc = (loaiTaiSan: TLoaiDauTu) => {
+const useDanhMuc = (loaiTaiSan: TLoaiDauTu, layGia = true) => {
   const cauHinh = useCauHinh(loaiTaiSan);
   const { data, isLoading: dangTaiGiaoDich } = useGetDanhSachGiaoDich({ params: loaiTaiSan });
-  const gia = useGiaTaiSan(loaiTaiSan);
+  const gia = useGiaTaiSan(loaiTaiSan, layGia);
   const dsGiaoDich = useMemo(() => data ?? [], [data]);
 
   const { dsNamGiu, tong } = useMemo(() => {

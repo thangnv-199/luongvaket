@@ -33,6 +33,7 @@ export const CAU_HINH_BAC: ICauHinhDauTu = {
   loaiTaiSan: ELOAI_TAI_SAN.BAC,
   ten: 'Bạc',
   tenThuong: 'bạc',
+  moTaNgan: 'Giá Phú Quý, tính theo lượng',
   icon: 'circle-multiple',
   tienTe: ETIEN_TE.VND,
   soLeSoLuong: 4,

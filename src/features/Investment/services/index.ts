@@ -4,6 +4,7 @@ export * from './Gold.api';
 export * from './Gold.enum';
 export * from './Gold.type';
 export * from './Investment.api';
+export * from './Investment.atom';
 export * from './Investment.config';
 export * from './Investment.enum';
 export * from './Investment.mutation';

@@ -38,6 +38,7 @@ export const CAU_HINH_TIEN_SO: ICauHinhDauTu = {
   loaiTaiSan: ELOAI_TAI_SAN.TIEN_SO,
   ten: 'Tiền số',
   tenThuong: 'tiền số',
+  moTaNgan: 'Giá CoinGecko, tính theo USDT',
   icon: 'bitcoin',
   tienTe: ETIEN_TE.USDT,
   soLeSoLuong: 8,
