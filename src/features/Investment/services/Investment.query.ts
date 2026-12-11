@@ -17,6 +17,16 @@ import {
 import { SO_COIN_MOI_TRANG } from './Crypto.enum';
 import { capNhatGiaVang } from './Gold.api';
 import {
+  getLanNhapGanNhat,
+  getLanNhapGanNhatKey,
+  getLenhDaNhap,
+  getLenhDaNhapKey,
+  timCoinTheoKyHieu,
+  timCoinTheoKyHieuKey,
+} from './Import.api';
+import { ENGUON_NHAP } from './Import.enum';
+import type { ILanNhap } from './Import.type';
+import {
   capNhatGiaTheGioi,
   capNhatGiaTheGioiKey,
   getDanhSachGiaoDich,
@@ -194,6 +204,58 @@ export const useCapNhatGiaTheGioi = ({ options }: IQueryParams<undefined> = {}) 
     },
     staleTime: THOI_GIAN_GIA_CU,
     retry: 1,
+    ...options,
+  });
+};
+
+/**
+ * @query
+ * @description Lệnh của 1 sàn đã nhập (chống nhập trùng ở màn nhập file)
+ */
+export const useGetLenhDaNhap = ({
+  params,
+  options,
+}: IQueryParams<ENGUON_NHAP> & { params: ENGUON_NHAP }): UseQueryResult<
+  { maNgoai: string; giaoDichId: number }[]
+> => {
+  return useQuery({
+    queryKey: [getLenhDaNhapKey, params],
+    queryFn: () => getLenhDaNhap(params),
+    ...options,
+  });
+};
+
+/**
+ * @query
+ * @description Lần nhập file gần nhất còn giao dịch (hoàn tác)
+ */
+export const useGetLanNhapGanNhat = ({
+  options,
+}: IQueryParams = {}): UseQueryResult<ILanNhap | null> => {
+  return useQuery({
+    queryKey: [getLanNhapGanNhatKey],
+    queryFn: getLanNhapGanNhat,
+    ...options,
+  });
+};
+
+/**
+ * @query
+ * @description Tìm coin CoinGecko cho các ký hiệu chưa có trong danh mục (màn nhập file). Gọi lần
+ * lượt nên có thể mất vài giây; lỗi từng ký hiệu => null (người dùng tự chọn coin)
+ */
+export const useTimCoinTheoKyHieu = ({
+  params,
+  options,
+}: IQueryParams<string[]> & { params: string[] }): UseQueryResult<
+  Record<string, IKetQuaTimCoin | null>
+> => {
+  const dsKyHieu = [...params].sort();
+  return useQuery({
+    queryKey: [timCoinTheoKyHieuKey, dsKyHieu.join(',')],
+    queryFn: () => timCoinTheoKyHieu(dsKyHieu),
+    enabled: dsKyHieu.length > 0,
+    retry: false,
     ...options,
   });
 };

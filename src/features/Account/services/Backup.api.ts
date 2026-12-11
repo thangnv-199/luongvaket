@@ -1,14 +1,12 @@
 import * as FS from '@dr.pogodin/react-native-fs';
 import { open, type DB, type Scalar } from '@op-engineering/op-sqlite';
-import { keepLocalCopy, pick, types } from '@react-native-documents/picker';
 import DeviceInfo from 'react-native-device-info';
 import { db, migrateDatabase, PHIEN_BAN_DU_LIEU } from 'src/configs/database';
 import type { ThemeMode } from 'src/configs/theme';
 import { ASYNC_STORAGE_KEYS } from 'src/constants';
 import asyncStorage from 'src/utils/asyncStorage';
-import { laHuyChonFile, luuFileQuaHeThong } from 'src/utils/saveFile';
+import { chonVaDocFile, luuFileQuaHeThong } from 'src/utils/saveFile';
 import { getSavedThemeMode, saveThemeMode } from 'src/utils/themeModeStorage';
-import { chayKhongTuKhoa } from 'src/features/AppLock/services';
 import { docFileSaoLuu, giaiMaFileSaoLuu, taoFileSaoLuu, tenFileSaoLuu } from '../utils/backup';
 import { DUOI_FILE_SAO_LUU } from './Backup.enum';
 import type { IDongDuLieu, IFileSaoLuuDaDoc, INoiDungSaoLuu } from './Backup.type';
@@ -98,25 +96,8 @@ export const saoLuuDuLieu = async (matKhau?: string | null): Promise<string | nu
 
 /** Chọn file sao lưu và đọc phần đầu (chưa giải mã). Huỷ => null; file sai => LoiSaoLuu */
 export const chonFileSaoLuu = async (): Promise<IFileSaoLuuDaDoc | null> => {
-  let file;
-  try {
-    [file] = await chayKhongTuKhoa(() => pick({ type: [types.allFiles] }));
-  } catch (error) {
-    if (laHuyChonFile(error)) return null;
-    throw error;
-  }
-
-  const [banSao] = await keepLocalCopy({
-    files: [{ uri: file.uri, fileName: file.name ?? `sao_luu.${DUOI_FILE_SAO_LUU}` }],
-    destination: 'cachesDirectory',
-  });
-  if (banSao.status !== 'success') throw new Error(banSao.copyError);
-  const duongDan = decodeURIComponent(banSao.localUri.replace(/^file:\/\//, ''));
-  try {
-    return docFileSaoLuu(await FS.readFile(duongDan, 'utf8'), PHIEN_BAN_DU_LIEU);
-  } finally {
-    await FS.unlink(duongDan).catch(() => undefined);
-  }
+  const file = await chonVaDocFile();
+  return file ? docFileSaoLuu(file.noiDung, PHIEN_BAN_DU_LIEU) : null;
 };
 
 /**

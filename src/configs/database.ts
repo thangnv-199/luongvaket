@@ -194,6 +194,26 @@ const MIGRATIONS: string[][] = [
     // % thay đổi 24h theo nguồn (tiền số)
     'ALTER TABLE gia_tai_san ADD COLUMN phanTram24h REAL',
   ],
+  // 3: nhập giao dịch từ file của sàn (Binance). Không dùng FOREIGN KEY (khôi phục sao lưu chèn lại
+  // từng bảng): xoá giao dịch thì xoá lenh_da_nhap của giao dịch đó ở Investment.api.ts
+  [
+    // Mỗi lần nhập 1 file (để hoàn tác cả lần nhập)
+    `CREATE TABLE lan_nhap_giao_dich (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      nguon TEXT NOT NULL,           -- ENGUON_NHAP (binance)
+      tenFile TEXT,
+      soGiaoDich INTEGER NOT NULL,   -- số giao dịch đã thêm lúc nhập
+      taoLuc TEXT NOT NULL DEFAULT (datetime('now'))
+    )`,
+    // Lệnh của sàn đã nhập => giao dịch (nhiều lệnh gộp được vào 1 giao dịch): chống nhập trùng
+    `CREATE TABLE lenh_da_nhap (
+      maNgoai TEXT PRIMARY KEY,      -- '<nguon>:<mã lệnh ở sàn>'
+      giaoDichId INTEGER NOT NULL,   -- giao_dich_dau_tu.id
+      lanNhapId INTEGER NOT NULL     -- lan_nhap_giao_dich.id
+    )`,
+    'CREATE INDEX idx_lenh_da_nhap_giao_dich ON lenh_da_nhap (giaoDichId)',
+    'CREATE INDEX idx_lenh_da_nhap_lan_nhap ON lenh_da_nhap (lanNhapId)',
+  ],
 ];
 
 /** Version dữ liệu hiện tại của app (= số migration), ghi vào file sao lưu */

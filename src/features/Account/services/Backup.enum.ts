@@ -27,6 +27,8 @@ export const NHAN_BANG: Record<string, string> = {
   giao_dich_dau_tu: 'Giao dịch đầu tư (vàng, bạc, tiền số)',
   gia_tai_san: 'Lịch sử giá vàng, bạc, tiền số, tỷ giá',
   san_pham_dau_tu: 'Coin tự thêm',
+  lan_nhap_giao_dich: 'Lần nhập giao dịch từ sàn',
+  lenh_da_nhap: 'Lệnh sàn đã nhập',
 };
 
 /** Bảng có dữ liệu do người dùng nhập (để biết đã có gì cần sao lưu chưa) */

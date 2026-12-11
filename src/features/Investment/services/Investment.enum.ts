@@ -108,6 +108,8 @@ export interface ICauHinhDauTu {
   choThemSanPham?: boolean;
   /** Form giao dịch cho nhập tổng tiền thay đơn giá */
   choNhapTongTien?: boolean;
+  /** Hiện nút Nhập CSV (file lịch sử lệnh của sàn) + Xuất CSV ở tab Mua bán (chỉ tiền số) */
+  choNhapXuatCsv?: boolean;
   /** Hiện kèm đơn vị phụ khi số lượng >= nguong (vàng: "25 chỉ (2,5 lượng)") */
   donViPhu?: IDonViDauTu & { nguong: number };
   /** Gợi ý quy đổi dưới ô số lượng */

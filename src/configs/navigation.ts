@@ -57,6 +57,7 @@ export type RootStackParamList = {
     loaiGiaoDich?: ELOAI_GIAO_DICH;
   };
   AssetPriceForm: { loaiTaiSan: TLoaiDauTu; maSanPham: string }; //Nhập giá tay cho 1 sản phẩm
+  AssetImport: undefined; //Nhập giao dịch tiền số từ file sàn (Binance)
 
   //Ví dụ - xoá khi đã có feature thật
   ExampleList: undefined; //Danh sách ví dụ

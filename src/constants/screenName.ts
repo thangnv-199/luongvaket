@@ -29,6 +29,7 @@ export const PRIVACY_INFO = 'PrivacyInfo'; //Quyền riêng tư
 export const ASSET_PORTFOLIO = 'AssetPortfolio'; //Danh mục 1 loại tài sản (vàng, bạc)
 export const ASSET_TRANSACTION_FORM = 'AssetTransactionForm'; //Thêm/sửa giao dịch mua/bán vàng, bạc
 export const ASSET_PRICE_FORM = 'AssetPriceForm'; //Nhập giá tay vàng, bạc, tiền số
+export const ASSET_IMPORT = 'AssetImport'; //Nhập giao dịch tiền số từ file sàn (Binance)
 
 //Ví dụ - xoá khi đã có feature thật
 export const EXAMPLE_LIST = 'ExampleList'; //Danh sách ví dụ

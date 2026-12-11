@@ -50,6 +50,7 @@ export const CAU_HINH_TIEN_SO: ICauHinhDauTu = {
   motGia: true,
   choThemSanPham: true,
   choNhapTongTien: true,
+  choNhapXuatCsv: true,
   dsSanPham: DS_COIN_CO_SAN,
   maSanPhamMacDinh: 'bitcoin',
   nguonGia: ENGUON_GIA.COINGECKO,

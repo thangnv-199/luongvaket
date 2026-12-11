@@ -1,5 +1,12 @@
 import * as FS from '@dr.pogodin/react-native-fs';
-import { errorCodes, isErrorWithCode, saveDocuments } from '@react-native-documents/picker';
+import {
+  errorCodes,
+  isErrorWithCode,
+  keepLocalCopy,
+  pick,
+  saveDocuments,
+  types,
+} from '@react-native-documents/picker';
 import { chayKhongTuKhoa } from 'src/features/AppLock/services';
 
 /** Người dùng huỷ hộp thoại chọn/lưu file của hệ thống */
@@ -32,6 +39,33 @@ export const luuFileQuaHeThong = async (
   } catch (error) {
     if (laHuyChonFile(error)) return null;
     throw error;
+  } finally {
+    await FS.unlink(duongDan).catch(() => undefined);
+  }
+};
+
+/**
+ * Mở hộp thoại chọn file của hệ thống (không tự khoá app khi quay về), chép vào thư mục tạm rồi đọc
+ * nội dung dạng text UTF-8. Huỷ => null. Luôn xoá bản chép tạm
+ */
+export const chonVaDocFile = async (): Promise<{ tenFile: string; noiDung: string } | null> => {
+  let file;
+  try {
+    [file] = await chayKhongTuKhoa(() => pick({ type: [types.allFiles] }));
+  } catch (error) {
+    if (laHuyChonFile(error)) return null;
+    throw error;
+  }
+
+  const tenFile = file.name ?? 'file';
+  const [banSao] = await keepLocalCopy({
+    files: [{ uri: file.uri, fileName: tenFile }],
+    destination: 'cachesDirectory',
+  });
+  if (banSao.status !== 'success') throw new Error(banSao.copyError);
+  const duongDan = decodeURIComponent(banSao.localUri.replace(/^file:\/\//, ''));
+  try {
+    return { tenFile, noiDung: await FS.readFile(duongDan, 'utf8') };
   } finally {
     await FS.unlink(duongDan).catch(() => undefined);
   }

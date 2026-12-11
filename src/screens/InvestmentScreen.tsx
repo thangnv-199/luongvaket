@@ -1,5 +1,6 @@
 import { RootScreenConfig, RootStackParamList, ScreenOptions } from 'src/configs/navigation';
 import { SCREENS_NAME } from 'src/constants';
+import ImportTransactions from 'src/features/Investment/screens/ImportTransactions';
 import Portfolio from 'src/features/Investment/screens/Portfolio';
 import PriceForm from 'src/features/Investment/screens/PriceForm';
 import TransactionForm from 'src/features/Investment/screens/TransactionForm';
@@ -41,5 +42,11 @@ export const INVESTMENT_SCREEN: RootScreenConfig[] = [
       presentation: 'modal',
       headerTitle: `Nhập giá ${layCauHinh(route).tenThuong}`,
     }),
+  },
+  {
+    //Nhập giao dịch tiền số từ file CSV của sàn
+    name: SCREENS_NAME.ASSET_IMPORT,
+    component: ImportTransactions,
+    options: () => ({ headerTitle: 'Nhập CSV' }),
   },
 ];

@@ -45,19 +45,27 @@ export const getGiaoDich = async (id: number): Promise<IGiaoDichDauTu | null> =>
   return rows[0] ?? null;
 };
 
+/** Câu thêm 1 giao dịch (dùng chung với nhập file sàn) */
+export const SQL_THEM_GIAO_DICH = `INSERT INTO giao_dich_dau_tu
+  (loaiTaiSan, maSanPham, loaiGiaoDich, soLuong, donGia, phi, ngay, noiGiaoDich, ghiChu)
+  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+
+/** Giá trị theo thứ tự cột của SQL_THEM_GIAO_DICH (và câu UPDATE ở luuGiaoDich) */
+export const giaTriGiaoDich = (payload: Omit<ILuuGiaoDichPayload, 'id'>) => [
+  payload.loaiTaiSan,
+  payload.maSanPham,
+  payload.loaiGiaoDich,
+  payload.soLuong,
+  payload.donGia,
+  payload.phi,
+  payload.ngay,
+  payload.noiGiaoDich,
+  payload.ghiChu,
+];
+
 //Thêm (không có id) hoặc sửa (có id) giao dịch
 export const luuGiaoDich = async ({ id, ...payload }: ILuuGiaoDichPayload): Promise<void> => {
-  const values = [
-    payload.loaiTaiSan,
-    payload.maSanPham,
-    payload.loaiGiaoDich,
-    payload.soLuong,
-    payload.donGia,
-    payload.phi,
-    payload.ngay,
-    payload.noiGiaoDich,
-    payload.ghiChu,
-  ];
+  const values = giaTriGiaoDich(payload);
 
   if (id) {
     await db.execute(
@@ -70,17 +78,15 @@ export const luuGiaoDich = async ({ id, ...payload }: ILuuGiaoDichPayload): Prom
     return;
   }
 
-  await db.execute(
-    `INSERT INTO giao_dich_dau_tu
-       (loaiTaiSan, maSanPham, loaiGiaoDich, soLuong, donGia, phi, ngay, noiGiaoDich, ghiChu)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    values
-  );
+  await db.execute(SQL_THEM_GIAO_DICH, values);
 };
 
-//Xoá giao dịch
+//Xoá giao dịch (kèm liên kết lệnh sàn đã nhập: nhập lại file thì lệnh đó được nhập lại)
 export const xoaGiaoDich = async (id: number): Promise<void> => {
-  await db.execute('DELETE FROM giao_dich_dau_tu WHERE id = ?', [id]);
+  await db.transaction(async (tx) => {
+    await tx.execute('DELETE FROM lenh_da_nhap WHERE giaoDichId = ?', [id]);
+    await tx.execute('DELETE FROM giao_dich_dau_tu WHERE id = ?', [id]);
+  });
 };
 
 //Giá mới nhất của từng sản phẩm thuộc 1 loại tài sản (dòng có id lớn nhất)

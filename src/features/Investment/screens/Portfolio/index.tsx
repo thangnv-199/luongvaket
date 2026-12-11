@@ -38,7 +38,7 @@ type TTab = 'gia' | 'giaoDich';
  * @description Danh mục 1 loại tài sản (vàng, bạc: route param loaiTaiSan). Phần chung: thẻ đang giữ
  * (giá trị theo giá mua vào hôm nay, lãi/lỗ tạm tính, tổng số lượng, số lần tích luỹ, chi tiết từng
  * sản phẩm). Tab Giá: giá tự nhập, bảng giá nguồn tự động, giá thế giới. Tab Mua bán: lịch sử giao
- * dịch, lãi/lỗ đã chốt, xuất CSV. Nút + thêm giao dịch mua/bán
+ * dịch, lãi/lỗ đã chốt, xuất CSV, nhập file sàn (tiền số). Nút + thêm giao dịch mua/bán
  * @author thangnv
  * @createdAt 11/12/2026
  */
@@ -156,16 +156,26 @@ export default function Portfolio() {
                 </Text>
               )}
 
-              {!dsGiaoDich.length ? (
-                <Text size="sm" className="py-6 text-center text-muted-foreground">
-                  Chưa có giao dịch. Bấm + để thêm lần mua đầu tiên.
-                </Text>
-              ) : (
-                <VStack space="sm">
-                  <HStack className="items-center justify-between">
-                    <Text size="sm" className="text-muted-foreground">
-                      {dsGiaoDich.length} giao dịch
-                    </Text>
+              {(!!dsGiaoDich.length || !!cauHinh.choNhapXuatCsv) && (
+                <HStack className="items-center justify-between gap-3">
+                  <Text size="sm" className="flex-1 text-muted-foreground">
+                    {dsGiaoDich.length ? `${dsGiaoDich.length} giao dịch` : ''}
+                  </Text>
+                  {!!cauHinh.choNhapXuatCsv && (
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel="Nhập giao dịch từ file CSV của sàn"
+                      onPress={() => navigation.navigate(SCREENS_NAME.ASSET_IMPORT)}
+                      hitSlop={8}
+                      className="flex-row items-center gap-1.5 active:opacity-70"
+                    >
+                      <Ionicon name="document-attach-outline" size={16} color={theme.PRIMARY} />
+                      <Text size="sm" className="font-medium text-primary">
+                        Nhập CSV
+                      </Text>
+                    </Pressable>
+                  )}
+                  {!!cauHinh.choNhapXuatCsv && !!dsGiaoDich.length && (
                     <Pressable
                       accessibilityRole="button"
                       accessibilityLabel={`Xuất giao dịch ${cauHinh.tenThuong} ra file CSV`}
@@ -183,7 +193,18 @@ export default function Portfolio() {
                         Xuất CSV
                       </Text>
                     </Pressable>
-                  </HStack>
+                  )}
+                </HStack>
+              )}
+
+              {!dsGiaoDich.length ? (
+                <Text size="sm" className="py-6 text-center text-muted-foreground">
+                  {cauHinh.choNhapXuatCsv
+                    ? 'Chưa có giao dịch. Bấm + để thêm lần mua đầu tiên, hoặc nhập file CSV lịch sử lệnh từ sàn.'
+                    : 'Chưa có giao dịch. Bấm + để thêm lần mua đầu tiên.'}
+                </Text>
+              ) : (
+                <VStack space="sm">
                   {dsGiaoDich.map((item) => (
                     <TransactionItem
                       key={item.id}
