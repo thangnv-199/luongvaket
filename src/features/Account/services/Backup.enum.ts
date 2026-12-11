@@ -1,6 +1,12 @@
 /** Định dạng file sao lưu (.luongket, nội dung JSON) */
 export const DINH_DANG_SAO_LUU = 'luongket-backup';
-export const PHIEN_BAN_DINH_DANG = 1;
+/**
+ * Phiên bản định dạng cao nhất app đọc được. 1: sao lưu toàn bộ; 2: sao lưu một phần (thongTin.dsNhom),
+ * khôi phục chỉ thay các nhóm đó. Bản toàn bộ vẫn ghi 1 để app cũ đọc được; bản một phần ghi 2 để
+ * app cũ từ chối (báo "phiên bản mới hơn") thay vì xoá trắng dữ liệu không có trong file
+ */
+export const PHIEN_BAN_DINH_DANG = 2;
+export const PHIEN_BAN_DINH_DANG_TOAN_BO = 1;
 export const DUOI_FILE_SAO_LUU = 'luongket';
 
 /**

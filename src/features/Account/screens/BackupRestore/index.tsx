@@ -48,8 +48,9 @@ export default function BackupRestore() {
         <VStack space="sm">
           <Text className="font-semibold text-muted-foreground">Sao lưu</Text>
           <Text size="sm" className="text-muted-foreground">
-            Gồm thông tin cá nhân, nơi làm việc, lương, thu nhập, mốc sự nghiệp, BHXH và các cài đặt
-            (giao diện, vùng lương, người phụ thuộc...). Không gồm cài đặt khoá vân tay.
+            Mặc định sao lưu toàn bộ: thông tin cá nhân, công việc, lương, thu nhập, BHXH, đầu tư,
+            lịch sử giá và cài đặt (giao diện, vùng lương...). Có thể chọn chỉ sao lưu một số mục.
+            Không gồm cài đặt khoá vân tay.
           </Text>
           <BackupSection />
         </VStack>

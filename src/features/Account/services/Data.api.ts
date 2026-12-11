@@ -3,6 +3,13 @@ import { db } from 'src/configs/database';
 import { ASYNC_STORAGE_KEYS } from 'src/constants';
 import asyncStorage from 'src/utils/asyncStorage';
 import { dsBang, FILE_DU_PHONG, KEY_CAI_DAT } from './Backup.api';
+import {
+  bangCuaNhom,
+  ENHOM_DU_LIEU,
+  keyCuaNhom,
+  laChonHet,
+  LENH_GO_LIEN_KET_HONG,
+} from './Data.enum';
 import type { IThongKeDuLieu } from './Data.type';
 
 export const getThongKeDuLieuKey = 'getThongKeDuLieu';
@@ -15,6 +22,11 @@ const kichThuocFile = async (duongDan: string) => {
     return 0;
   }
 };
+
+/** Có bảng sqlite_sequence (bộ đếm AUTOINCREMENT) không. dsBang bỏ qua bảng hệ thống sqlite_% */
+const coBangSequence = () =>
+  db.executeSync("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'sqlite_sequence'")
+    .rows.length > 0;
 
 /**
  * Thống kê dữ liệu trên máy: số bản ghi từng bảng SQLite, dung lượng database (gồm file WAL /
@@ -51,8 +63,8 @@ export const getThongKeDuLieu = async (): Promise<IThongKeDuLieu> => {
  * khoá vân tay, che nội dung, thời gian tự khoá). Gọi xong cần khởi động lại app
  */
 export const xoaToanBoDuLieu = async () => {
-  const dsBangDuLieu = dsBang(db).filter((bang) => bang !== 'sqlite_sequence');
-  const coSequence = dsBang(db).includes('sqlite_sequence');
+  const dsBangDuLieu = dsBang(db);
+  const coSequence = coBangSequence();
   await db.transaction(async (tx) => {
     await tx.execute('PRAGMA defer_foreign_keys = ON');
     for (const bang of dsBangDuLieu) await tx.execute(`DELETE FROM "${bang}"`);
@@ -65,4 +77,36 @@ export const xoaToanBoDuLieu = async () => {
     await asyncStorage.remove(key);
   }
   await FS.unlink(FILE_DU_PHONG).catch(() => undefined);
+};
+
+/**
+ * Xoá dữ liệu theo nhóm người dùng chọn (NHOM_DU_LIEU): bảng của các nhóm trong 1 transaction (đặt
+ * lại bộ đếm id các bảng đó), key AsyncStorage kèm theo, bản dự phòng nếu chọn. Chọn đủ mọi nhóm =>
+ * xoaToanBoDuLieu (xoá cả bảng chưa xếp nhóm và lần sao lưu). Gọi xong cần khởi động lại app
+ */
+export const xoaDuLieuTheoNhom = async (dsNhom: ENHOM_DU_LIEU[]) => {
+  if (laChonHet(dsNhom)) return xoaToanBoDuLieu();
+
+  const coBang = dsBang(db);
+  const coSequence = coBangSequence();
+  const bangXoa = bangCuaNhom(dsNhom).filter((bang) => coBang.includes(bang));
+
+  if (bangXoa.length) {
+    await db.transaction(async (tx) => {
+      await tx.execute('PRAGMA defer_foreign_keys = ON');
+      for (const bang of bangXoa) await tx.execute(`DELETE FROM "${bang}"`);
+      for (const lenh of LENH_GO_LIEN_KET_HONG) await tx.execute(lenh);
+      if (coSequence) {
+        await tx.execute(
+          `DELETE FROM sqlite_sequence WHERE name IN (${bangXoa.map(() => '?').join(', ')})`,
+          bangXoa
+        );
+      }
+    });
+    await db.execute('VACUUM').catch(() => undefined);
+  }
+
+  for (const key of keyCuaNhom(dsNhom)) await asyncStorage.remove(key);
+  if (dsNhom.includes(ENHOM_DU_LIEU.DU_PHONG))
+    await FS.unlink(FILE_DU_PHONG).catch(() => undefined);
 };

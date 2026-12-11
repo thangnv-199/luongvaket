@@ -9,6 +9,7 @@ import {
   ELOI_SAO_LUU,
   LOI_SAO_LUU_LABEL,
   PHIEN_BAN_DINH_DANG,
+  PHIEN_BAN_DINH_DANG_TOAN_BO,
   SCRYPT_MAC_DINH,
   SO_NGAY_NHAC_SAO_LUU,
 } from '../services/Backup.enum';
@@ -58,7 +59,7 @@ export const taoFileSaoLuu = async ({
   const thongTinDu: IThongTinSaoLuu = { ...thongTin, soBanGhi: demBanGhi(noiDung.duLieu) };
   const file: IFileSaoLuu = {
     dinhDang: DINH_DANG_SAO_LUU,
-    phienBanDinhDang: PHIEN_BAN_DINH_DANG,
+    phienBanDinhDang: thongTinDu.dsNhom ? PHIEN_BAN_DINH_DANG : PHIEN_BAN_DINH_DANG_TOAN_BO,
     thongTin: thongTinDu,
     maHoa: null,
     duLieu: noiDung,
@@ -103,7 +104,8 @@ export const docFileSaoLuu = (noiDungFile: string, phienBanDuLieuApp: number): I
     typeof file.phienBanDinhDang !== 'number' ||
     typeof thongTin.taoLuc !== 'string' ||
     typeof thongTin.phienBanDuLieu !== 'number' ||
-    !laObject(thongTin.soBanGhi)
+    !laObject(thongTin.soBanGhi) ||
+    (thongTin.dsNhom !== undefined && !Array.isArray(thongTin.dsNhom))
   ) {
     throw new LoiSaoLuu(ELOI_SAO_LUU.KHONG_HOP_LE);
   }

@@ -10,6 +10,8 @@ interface IBottomSheetProps {
   tieuDe: string;
   onClose: () => void;
   children: ReactNode;
+  /** Phần cố định dưới cùng, không cuộn theo nội dung (vd. nút xác nhận) */
+  footer?: ReactNode;
 }
 
 /**
@@ -17,7 +19,13 @@ interface IBottomSheetProps {
  * @description Khung trượt từ dưới lên: nền mờ (bấm để đóng), tiêu đề, nội dung cuộn được, cao tối
  * đa 60% màn hình. Dùng cho SelectSheet, danh sách cài đặt nhanh...
  */
-export default function BottomSheet({ isOpen, tieuDe, onClose, children }: IBottomSheetProps) {
+export default function BottomSheet({
+  isOpen,
+  tieuDe,
+  onClose,
+  children,
+  footer,
+}: IBottomSheetProps) {
   const theme = useAppTheme();
   const insets = useSafeAreaInsets();
 
@@ -42,6 +50,7 @@ export default function BottomSheet({ isOpen, tieuDe, onClose, children }: IBott
           <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ paddingHorizontal: 16 }}>
             {children}
           </ScrollView>
+          {!!footer && <Box className="border-t border-border px-4 pt-3 pb-2">{footer}</Box>}
         </Box>
       </View>
     </Modal>

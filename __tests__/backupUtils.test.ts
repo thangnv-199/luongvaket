@@ -56,6 +56,30 @@ describe('features/Account/utils/backup', () => {
     expect(await giaiMaFileSaoLuu(daDoc)).toEqual(NOI_DUNG);
   });
 
+  it('toàn bộ ghi định dạng 1, một phần ghi định dạng 2 kèm dsNhom', async () => {
+    const toanBo = JSON.parse(await taoFileSaoLuu({ noiDung: NOI_DUNG, thongTin: THONG_TIN }));
+    expect(toanBo.phienBanDinhDang).toBe(1);
+    expect(toanBo.thongTin.dsNhom).toBeUndefined();
+
+    const noiDungFile = await taoFileSaoLuu({
+      noiDung: NOI_DUNG,
+      thongTin: { ...THONG_TIN, dsNhom: ['cong_viec'] },
+      matKhau: 'matkhau123',
+    });
+    expect(JSON.parse(noiDungFile).phienBanDinhDang).toBe(2);
+    const daDoc = docFileSaoLuu(noiDungFile, 10);
+    expect(daDoc.thongTin.dsNhom).toEqual(['cong_viec']);
+    expect(await giaiMaFileSaoLuu(daDoc, 'matkhau123')).toEqual(NOI_DUNG);
+  });
+
+  it('dsNhom không phải mảng => file không hợp lệ', async () => {
+    const file = JSON.parse(await taoFileSaoLuu({ noiDung: NOI_DUNG, thongTin: THONG_TIN }));
+    file.thongTin.dsNhom = 'cong_viec';
+    expect(await loiCua(() => docFileSaoLuu(JSON.stringify(file), 10))).toBe(
+      ELOI_SAO_LUU.KHONG_HOP_LE
+    );
+  });
+
   it('có mật khẩu: mã hoá, đúng mật khẩu mới giải được, sửa thông tin => lỗi', async () => {
     const noiDungFile = await taoFileSaoLuu({
       noiDung: NOI_DUNG,

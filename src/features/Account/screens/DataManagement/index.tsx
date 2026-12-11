@@ -15,7 +15,16 @@ import { xacThucThietBi } from 'src/features/AppLock/services';
 import useXuatCsvGiaoDich from 'src/features/Investment/hooks/useXuatCsvGiaoDich';
 import useRefreshQueryOnScreenFocus from 'src/hooks/useRefreshQueryOnScreenFocus';
 import useTrangThaiSaoLuu from '../../hooks/useTrangThaiSaoLuu';
-import { NHAN_BANG, useGetThongKeDuLieu, xoaToanBoDuLieu } from '../../services';
+import DataGroupSheet from '../../components/DataGroupSheet';
+import {
+  DS_NHOM_DU_LIEU,
+  ENHOM_DU_LIEU,
+  laChonHet,
+  NHAN_BANG,
+  NHOM_DU_LIEU,
+  useGetThongKeDuLieu,
+  xoaDuLieuTheoNhom,
+} from '../../services';
 import { formatDungLuong } from '../../utils';
 import { khoiDongLai, xacNhan } from '../../utils/dialog';
 
@@ -36,8 +45,8 @@ const TieuDe = ({ children }: { children: string }) => (
 
 /**
  * @screen
- * @description Quản lý dữ liệu: dung lượng + số bản ghi từng loại (SQLite), xoá toàn bộ dữ liệu
- * (xác nhận + vân tay/mã PIN, rồi khởi động lại app), xuất giao dịch đầu tư ra CSV. Phiên bản app, phiên bản dữ liệu ở màn
+ * @description Quản lý dữ liệu: dung lượng + số bản ghi từng loại (SQLite), xoá dữ liệu theo nhóm
+ * chọn hoặc toàn bộ (DataGroupSheet, xác nhận + vân tay/mã PIN, rồi khởi động lại app), xuất giao dịch đầu tư ra CSV. Phiên bản app, phiên bản dữ liệu ở màn
  * Thông tin ứng dụng
  * @author thangnv
  * @createdAt 10/12/2026
@@ -49,6 +58,7 @@ export default function DataManagement() {
   const { data: thongKe, isLoading, refetch } = useGetThongKeDuLieu();
   const { moTa: moTaSaoLuu, canNhac } = useTrangThaiSaoLuu();
   const [dangXoa, setDangXoa] = useState(false);
+  const [moXoa, setMoXoa] = useState(false);
   const { dangXuat, xuat: xuatCsv } = useXuatCsvGiaoDich();
   useRefreshQueryOnScreenFocus(refetch);
 
@@ -58,24 +68,33 @@ export default function DataManagement() {
   const soGiaoDichDauTu =
     thongKe?.soBanGhi.find((item) => item.bang === 'giao_dich_dau_tu')?.soDong ?? 0;
 
-  const onXoa = async () => {
-    if (
-      !(await xacNhan(
-        'Xoá toàn bộ dữ liệu?',
-        'Mọi thông tin cá nhân, nơi làm việc, lương, thu nhập, mốc sự nghiệp, BHXH và cài đặt tính toán trên máy này sẽ bị xoá vĩnh viễn, không hoàn tác được. Hãy sao lưu trước nếu cần giữ lại.',
-        'Xoá tất cả'
-      ))
-    ) {
-      return;
-    }
+  const onXoa = async (dsNhom: ENHOM_DU_LIEU[]) => {
+    setMoXoa(false);
+    const toanBo = laChonHet(dsNhom);
+    const xacNhanXoa = toanBo
+      ? await xacNhan(
+          'Xoá toàn bộ dữ liệu?',
+          'Mọi thông tin cá nhân, công việc, lương, thu nhập, BHXH, đầu tư và cài đặt tính toán trên máy này sẽ bị xoá vĩnh viễn, không hoàn tác được. Hãy sao lưu trước nếu cần giữ lại.',
+          'Xoá tất cả'
+        )
+      : await xacNhan(
+          `Xoá ${dsNhom.length} mục dữ liệu?`,
+          `${dsNhom
+            .map((nhom) => `• ${NHOM_DU_LIEU[nhom].ten}`)
+            .join(
+              '\n'
+            )}\n\nDữ liệu sẽ bị xoá vĩnh viễn, không hoàn tác được. Hãy sao lưu trước nếu cần giữ lại.`,
+          'Xoá'
+        );
+    if (!xacNhanXoa) return;
     // Luôn hỏi vân tay/mã PIN (kể cả khi chưa bật khoá app). Máy chưa đặt khoá màn hình => chỉ
     // cần xác nhận ở trên
-    if ((await xacThucThietBi('Xác thực để xoá toàn bộ dữ liệu')) === 'cancel') return;
+    if ((await xacThucThietBi('Xác thực để xoá dữ liệu')) === 'cancel') return;
 
     setDangXoa(true);
     try {
-      await xoaToanBoDuLieu();
-      khoiDongLai('Đã xoá toàn bộ dữ liệu');
+      await xoaDuLieuTheoNhom(dsNhom);
+      khoiDongLai(toanBo ? 'Đã xoá toàn bộ dữ liệu' : 'Đã xoá dữ liệu đã chọn');
     } catch (error) {
       Toast.show({ type: 'error', text1: 'Không xoá được dữ liệu', text2: String(error) });
     } finally {
@@ -177,8 +196,9 @@ export default function DataManagement() {
         <VStack space="sm">
           <TieuDe>Xoá dữ liệu</TieuDe>
           <Text size="sm" className="text-muted-foreground">
-            Xoá mọi dữ liệu đã nhập và cài đặt tính toán, đưa app về như mới cài. Vẫn giữ giao diện,
-            khoá vân tay và che nội dung. Cần xác thực vân tay hoặc mã PIN của máy.
+            Chọn nhóm dữ liệu cần xoá (công việc, BHXH, đầu tư...) hoặc xoá toàn bộ để đưa app về
+            như mới cài. Luôn giữ giao diện, khoá vân tay và che nội dung. Cần xác thực vân tay hoặc
+            mã PIN của máy.
           </Text>
           <Pressable
             accessibilityRole="button"
@@ -204,17 +224,37 @@ export default function DataManagement() {
             variant="destructive"
             className="h-12"
             isDisabled={dangXoa || !thongKe}
-            onPress={onXoa}
+            onPress={() => setMoXoa(true)}
           >
             {dangXoa ? (
               <ButtonSpinner color={theme.WHITE} />
             ) : (
               <Ionicon name="trash-outline" size={18} color={theme.WHITE} />
             )}
-            <ButtonText>Xoá toàn bộ dữ liệu</ButtonText>
+            <ButtonText>Xoá dữ liệu</ButtonText>
           </Button>
         </VStack>
       </VStack>
+      {!!thongKe && (
+        <DataGroupSheet
+          isOpen={moXoa}
+          onClose={() => setMoXoa(false)}
+          tieuDe="Chọn dữ liệu cần xoá"
+          thongKe={thongKe}
+          dsNhomChoChon={DS_NHOM_DU_LIEU}
+          nguyHiem
+          moTaToanBo="Đưa app về như mới cài. Vẫn giữ giao diện, khoá vân tay và che nội dung"
+          nhanNut={(soNhom, chonHet) =>
+            !soNhom
+              ? 'Chọn dữ liệu cần xoá'
+              : chonHet
+              ? 'Xoá toàn bộ dữ liệu'
+              : `Xoá ${soNhom} mục đã chọn`
+          }
+          // Nhóm đang ẩn không có dữ liệu => chọn hết nhóm đang hiện = xoá toàn bộ
+          onXacNhan={(dsNhom, chonHet) => onXoa(chonHet ? DS_NHOM_DU_LIEU : dsNhom)}
+        />
+      )}
     </ScrollView>
   );
 }

@@ -16,12 +16,14 @@ import { xacThucNeuBatKhoa } from 'src/features/AppLock/services';
 import * as Yup from 'yup';
 import {
   chonFileSaoLuu,
+  chuanHoaDsNhom,
   coBanDuPhong,
   ELOI_SAO_LUU,
   hoanTacKhoiPhuc,
   IFileSaoLuuDaDoc,
   khoiPhucDuLieu,
   NHAN_BANG,
+  NHOM_DU_LIEU,
 } from '../../services';
 import { giaiMaFileSaoLuu, LoiSaoLuu } from '../../utils/backup';
 import { khoiDongLai, xacNhan } from '../../utils/dialog';
@@ -37,7 +39,8 @@ const validationSchema: Yup.ObjectSchema<IFormValues> = Yup.object({
 /**
  * @component
  * @description Phần "Khôi phục" ở màn Sao lưu & khôi phục: chọn file => xem trước (ngày tạo,
- * thiết bị, số bản ghi từng loại) => nhập mật khẩu nếu có => xác nhận thay thế toàn bộ => xác thực
+ * thiết bị, số bản ghi từng loại) => nhập mật khẩu nếu có => xác nhận thay thế (bản một phần: chỉ
+ * các nhóm trong file, dữ liệu khác giữ nguyên) => xác thực
  * vân tay (nếu bật khoá app) => khôi phục (tự giữ bản dự phòng) => khởi động lại app.
  * Có bản dự phòng => nút hoàn tác lần khôi phục gần nhất
  */
@@ -71,6 +74,9 @@ export default function RestoreSection() {
     }
   };
 
+  const dsNhom = chuanHoaDsNhom(daDoc?.thongTin.dsNhom);
+  const tenCacNhom = dsNhom?.map((nhom) => NHOM_DU_LIEU[nhom].ten);
+
   const onKhoiPhuc = handleSubmit(async ({ matKhau }) => {
     if (!daDoc) return;
     setDangXuLy(true);
@@ -90,18 +96,25 @@ export default function RestoreSection() {
       }
 
       const ngay = moment(daDoc.thongTin.taoLuc).format(DATE_TIME_FORMAT);
-      if (
-        !(await xacNhan(
-          'Thay thế toàn bộ dữ liệu?',
-          `Dữ liệu hiện tại sẽ được thay bằng bản sao lưu lúc ${ngay}. App giữ 1 bản dự phòng của dữ liệu hiện tại để hoàn tác nếu cần.`,
-          'Khôi phục'
-        ))
-      ) {
-        return;
-      }
+      const dongY = tenCacNhom
+        ? await xacNhan(
+            `Thay thế ${tenCacNhom.length} mục dữ liệu?`,
+            `${tenCacNhom
+              .map((ten) => `• ${ten}`)
+              .join(
+                '\n'
+              )}\n\nCác mục trên sẽ được thay bằng bản sao lưu lúc ${ngay}, dữ liệu khác giữ nguyên. App giữ 1 bản dự phòng của dữ liệu hiện tại để hoàn tác nếu cần.`,
+            'Khôi phục'
+          )
+        : await xacNhan(
+            'Thay thế toàn bộ dữ liệu?',
+            `Dữ liệu hiện tại sẽ được thay bằng bản sao lưu lúc ${ngay}. App giữ 1 bản dự phòng của dữ liệu hiện tại để hoàn tác nếu cần.`,
+            'Khôi phục'
+          );
+      if (!dongY) return;
       if (!(await xacThucNeuBatKhoa('Xác thực để khôi phục dữ liệu'))) return;
 
-      await khoiPhucDuLieu(noiDung, daDoc.thongTin.phienBanDuLieu);
+      await khoiPhucDuLieu(noiDung, daDoc.thongTin.phienBanDuLieu, { dsNhom });
       khoiDongLai('Đã khôi phục dữ liệu');
     } catch (error) {
       Toast.show({
@@ -154,6 +167,11 @@ export default function RestoreSection() {
                 {daDoc.thongTin.thietBi} · app {daDoc.thongTin.phienBanApp}
                 {daDoc.coMatKhau ? ' · có mật khẩu' : ''}
               </Text>
+              {!!tenCacNhom && (
+                <Text size="xs" className="text-point-orange">
+                  Sao lưu một phần: {tenCacNhom.join(', ')}. Khôi phục chỉ thay các mục này
+                </Text>
+              )}
             </VStack>
             <Pressable
               accessibilityRole="button"
@@ -186,8 +204,8 @@ export default function RestoreSection() {
         </VStack>
       ) : (
         <Text size="sm" className="text-muted-foreground">
-          Chọn file .luongket đã sao lưu. Toàn bộ dữ liệu hiện tại sẽ được thay bằng dữ liệu trong
-          file.
+          Chọn file .luongket đã sao lưu. Bản toàn bộ thay mọi dữ liệu hiện tại; bản một phần chỉ
+          thay các mục có trong file.
         </Text>
       )}
 
@@ -215,7 +233,13 @@ export default function RestoreSection() {
           onPress={() => onKhoiPhuc()}
         >
           {dangXuLy && <ButtonSpinner color={theme.WHITE} />}
-          <ButtonText>{dangXuLy ? 'Đang xử lý...' : 'Khôi phục (thay thế dữ liệu)'}</ButtonText>
+          <ButtonText>
+            {dangXuLy
+              ? 'Đang xử lý...'
+              : tenCacNhom
+              ? 'Khôi phục (thay các mục trên)'
+              : 'Khôi phục (thay thế dữ liệu)'}
+          </ButtonText>
         </Button>
       ) : (
         <Button

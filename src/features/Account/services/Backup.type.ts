@@ -10,6 +10,8 @@ export interface IThongTinSaoLuu {
   phienBanDuLieu: number; // PRAGMA user_version lúc sao lưu
   thietBi: string;
   soBanGhi: Record<string, number>; // tên bảng => số dòng
+  /** Sao lưu một phần: các nhóm có trong file (ENHOM_DU_LIEU). Không có => toàn bộ */
+  dsNhom?: string[];
 }
 
 /** Nội dung sao lưu: dữ liệu SQLite + cài đặt */
