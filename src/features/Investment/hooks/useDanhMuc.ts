@@ -29,7 +29,11 @@ const useDanhMuc = (loaiTaiSan: TLoaiDauTu, layGia = true) => {
   }, [dsGiaoDich, gia.giaTheoMa, gia.layGiaMuaVao]);
 
   const dsDangGiu = useMemo(
-    () => dsNamGiu.filter((item) => item.soLuong > 0).sort((a, b) => b.tongVon - a.tongVon),
+    () =>
+      dsNamGiu
+        .filter((item) => item.soLuong > 0)
+        // Chưa có giá => tạm lấy vốn làm giá trị (như tongDanhMuc)
+        .sort((a, b) => (b.giaTri ?? b.tongVon) - (a.giaTri ?? a.tongVon)),
     [dsNamGiu]
   );
 
@@ -37,7 +41,7 @@ const useDanhMuc = (loaiTaiSan: TLoaiDauTu, layGia = true) => {
     ...gia,
     cauHinh,
     dsGiaoDich,
-    /** Sản phẩm đang giữ (soLuong > 0), nhiều vốn trước */
+    /** Sản phẩm đang giữ (soLuong > 0), giá trị đang giữ giảm dần */
     dsDangGiu,
     dsNamGiu,
     tong,
