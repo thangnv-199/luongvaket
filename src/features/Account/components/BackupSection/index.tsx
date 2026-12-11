@@ -11,7 +11,8 @@ import { Text } from 'src/components/ui/text';
 import { VStack } from 'src/components/ui/vstack';
 import { useAppTheme } from 'src/configs/theme';
 import * as Yup from 'yup';
-import { lanSaoLuuAtom, MAT_KHAU_TOI_THIEU, saoLuuDuLieu, xacThucNeuBatKhoa } from '../../services';
+import { xacThucNeuBatKhoa } from 'src/features/AppLock/services';
+import { lanSaoLuuAtom, MAT_KHAU_TOI_THIEU, saoLuuDuLieu } from '../../services';
 
 interface IFormValues {
   datMatKhau: boolean;

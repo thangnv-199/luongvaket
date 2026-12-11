@@ -1,5 +1,11 @@
 import { useMemo } from 'react';
-import { CAU_HINH_DAU_TU, ICauHinhDauTu, TLoaiDauTu, useGetSanPhamThem } from '../services';
+import {
+  CAU_HINH_DAU_TU,
+  gopSanPhamThem,
+  ICauHinhDauTu,
+  TLoaiDauTu,
+  useGetSanPhamThem,
+} from '../services';
 
 /**
  * @hook
@@ -13,19 +19,10 @@ const useCauHinh = (loaiTaiSan: TLoaiDauTu): ICauHinhDauTu => {
     options: { enabled: !!goc.choThemSanPham },
   });
 
-  return useMemo(() => {
-    if (!goc.choThemSanPham || !data?.length) return goc;
-    const daCo = new Set(goc.dsSanPham.map((item) => item.ma));
-    return {
-      ...goc,
-      dsSanPham: [
-        ...goc.dsSanPham,
-        ...data
-          .filter((item) => !daCo.has(item.ma))
-          .map(({ ma, ten, tenNgan, maNguon }) => ({ ma, ten, tenNgan, maNguon })),
-      ],
-    };
-  }, [goc, data]);
+  return useMemo(
+    () => (goc.choThemSanPham && data?.length ? gopSanPhamThem(goc, data) : goc),
+    [goc, data]
+  );
 };
 
 export default useCauHinh;

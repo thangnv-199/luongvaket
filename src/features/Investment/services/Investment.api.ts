@@ -1,11 +1,16 @@
 import axios from 'axios';
 import { db, queryRows } from 'src/configs/database';
+import { luuFileQuaHeThong } from 'src/utils/saveFile';
 import { chuyenGiaTheGioi, chuyenTyGiaVietcombank } from '../utils/common';
+import { taoCsvGiaoDich, tenFileCsvGiaoDich } from '../utils/exportCsv';
+import { CAU_HINH_DAU_TU, DS_LOAI_DAU_TU, gopSanPhamThem } from './Investment.config';
 import {
   ELOAI_TAI_SAN,
   EMA_THE_GIOI,
   ENGUON_GIA,
+  ICauHinhDauTu,
   KY_HIEU_THE_GIOI,
+  TLoaiDauTu,
   URL_GIA_THE_GIOI,
   URL_TY_GIA_VIETCOMBANK,
 } from './Investment.enum';
@@ -193,4 +198,33 @@ export const nhapGiaTay = async (payload: INhapGiaTayPayload): Promise<void> => 
     { ...payload, nguon: ENGUON_GIA.TAY, niemYetLuc: null },
     new Date().toISOString()
   );
+};
+
+/**
+ * Xuất giao dịch ra file CSV (1 danh mục, không truyền => mọi danh mục) rồi mở hộp thoại lưu file
+ * của hệ thống. Trả tên file + số giao dịch, huỷ => null
+ */
+export const xuatCsvGiaoDich = async (
+  loaiTaiSan?: TLoaiDauTu
+): Promise<{ tenFile: string; soGiaoDich: number } | null> => {
+  const dsLoai = loaiTaiSan ? [loaiTaiSan] : DS_LOAI_DAU_TU;
+  const dauHoi = dsLoai.map(() => '?').join(', ');
+  const [dsGiaoDich, dsSanPhamThem] = await Promise.all([
+    queryRows<IGiaoDichDauTu>(
+      `SELECT ${COLUMNS_GIAO_DICH} FROM giao_dich_dau_tu WHERE loaiTaiSan IN (${dauHoi})`,
+      dsLoai
+    ),
+    queryRows<ISanPhamThem>('SELECT loaiTaiSan, ma, ten, tenNgan, maNguon FROM san_pham_dau_tu'),
+  ]);
+  if (!dsGiaoDich.length) throw new Error('Chưa có giao dịch nào để xuất');
+
+  const cauHinhTheoLoai = Object.fromEntries(
+    DS_LOAI_DAU_TU.map((loai) => [loai, gopSanPhamThem(CAU_HINH_DAU_TU[loai], dsSanPhamThem)])
+  ) as Record<TLoaiDauTu, ICauHinhDauTu>;
+  const tenFile = await luuFileQuaHeThong(
+    taoCsvGiaoDich(dsGiaoDich, cauHinhTheoLoai),
+    tenFileCsvGiaoDich(loaiTaiSan),
+    'text/csv'
+  );
+  return tenFile ? { tenFile, soGiaoDich: dsGiaoDich.length } : null;
 };

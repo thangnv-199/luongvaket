@@ -132,3 +132,10 @@ export const chayKhongTuKhoa = async <T>(thaoTac: () => Promise<T>): Promise<T> 
 
 /** Đang chạy thao tác của chayKhongTuKhoa */
 export const dangChayKhongTuKhoa = () => soTacVuHeThong > 0;
+
+/**
+ * Đang bật khoá app => xác thực vân tay/mã PIN trước thao tác nhạy cảm (sao lưu/khôi phục, xuất
+ * dữ liệu). Không bật / máy không còn khoá màn hình => cho qua. Huỷ => false
+ */
+export const xacThucNeuBatKhoa = async (tieuDe: string) =>
+  !(await isAppLockEnabled()) || (await authenticateAppLock(tieuDe)) !== 'cancel';

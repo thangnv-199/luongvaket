@@ -1,24 +1,14 @@
 import * as FS from '@dr.pogodin/react-native-fs';
 import { open, type DB, type Scalar } from '@op-engineering/op-sqlite';
-import {
-  errorCodes,
-  isErrorWithCode,
-  keepLocalCopy,
-  pick,
-  saveDocuments,
-  types,
-} from '@react-native-documents/picker';
+import { keepLocalCopy, pick, types } from '@react-native-documents/picker';
 import DeviceInfo from 'react-native-device-info';
 import { db, migrateDatabase, PHIEN_BAN_DU_LIEU } from 'src/configs/database';
 import type { ThemeMode } from 'src/configs/theme';
 import { ASYNC_STORAGE_KEYS } from 'src/constants';
 import asyncStorage from 'src/utils/asyncStorage';
+import { laHuyChonFile, luuFileQuaHeThong } from 'src/utils/saveFile';
 import { getSavedThemeMode, saveThemeMode } from 'src/utils/themeModeStorage';
-import {
-  authenticateAppLock,
-  chayKhongTuKhoa,
-  isAppLockEnabled,
-} from 'src/features/AppLock/services';
+import { chayKhongTuKhoa } from 'src/features/AppLock/services';
 import { docFileSaoLuu, giaiMaFileSaoLuu, taoFileSaoLuu, tenFileSaoLuu } from '../utils/backup';
 import { DUOI_FILE_SAO_LUU } from './Backup.enum';
 import type { IDongDuLieu, IFileSaoLuuDaDoc, INoiDungSaoLuu } from './Backup.type';
@@ -90,36 +80,20 @@ const taoNoiDungFile = async (matKhau?: string | null) =>
     matKhau,
   });
 
-const laHuy = (error: unknown) =>
-  isErrorWithCode(error) && error.code === errorCodes.OPERATION_CANCELED;
-
 /**
- * Sao lưu: tạo file (mã hoá nếu có mật khẩu) ở thư mục tạm rồi mở hộp thoại lưu file của hệ thống
- * (Files, iCloud Drive, Google Drive...). Lưu xong ghi nhận thời điểm. Huỷ => null
+ * Sao lưu: tạo file (mã hoá nếu có mật khẩu) rồi mở hộp thoại lưu file của hệ thống (Files,
+ * iCloud Drive, Google Drive...). Lưu xong ghi nhận thời điểm. Huỷ => null
  */
 export const saoLuuDuLieu = async (matKhau?: string | null): Promise<string | null> => {
-  const tenFile = tenFileSaoLuu();
-  const duongDan = `${FS.CachesDirectoryPath}/${tenFile}`;
-  await FS.writeFile(duongDan, await taoNoiDungFile(matKhau), 'utf8');
-
-  try {
-    const [ketQua] = await chayKhongTuKhoa(() =>
-      saveDocuments({
-        sourceUris: [encodeURI(`file://${duongDan}`)],
-        mimeType: 'application/json',
-        fileName: tenFile,
-        copy: true,
-      })
-    );
-    if (ketQua.error) throw new Error(ketQua.error);
+  const tenFile = await luuFileQuaHeThong(
+    await taoNoiDungFile(matKhau),
+    tenFileSaoLuu(),
+    'application/json'
+  );
+  if (tenFile) {
     await asyncStorage.set(ASYNC_STORAGE_KEYS.LAN_SAO_LUU_GAN_NHAT, new Date().toISOString());
-    return ketQua.name ?? tenFile;
-  } catch (error) {
-    if (laHuy(error)) return null;
-    throw error;
-  } finally {
-    await FS.unlink(duongDan).catch(() => undefined);
   }
+  return tenFile;
 };
 
 /** Chọn file sao lưu và đọc phần đầu (chưa giải mã). Huỷ => null; file sai => LoiSaoLuu */
@@ -128,7 +102,7 @@ export const chonFileSaoLuu = async (): Promise<IFileSaoLuuDaDoc | null> => {
   try {
     [file] = await chayKhongTuKhoa(() => pick({ type: [types.allFiles] }));
   } catch (error) {
-    if (laHuy(error)) return null;
+    if (laHuyChonFile(error)) return null;
     throw error;
   }
 
@@ -220,10 +194,3 @@ export const hoanTacKhoiPhuc = async () => {
   });
   await FS.unlink(FILE_DU_PHONG);
 };
-
-/**
- * Đang bật khoá app => xác thực vân tay/mã PIN trước thao tác nhạy cảm (sao lưu/khôi phục).
- * Không bật / máy không còn khoá màn hình => cho qua. Huỷ => false
- */
-export const xacThucNeuBatKhoa = async (tieuDe: string) =>
-  !(await isAppLockEnabled()) || (await authenticateAppLock(tieuDe)) !== 'cancel';

@@ -1,12 +1,15 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useAtomValue } from 'jotai';
 import { useCallback, useState } from 'react';
-import { RefreshControl, ScrollView } from 'react-native';
+import { ActivityIndicator, RefreshControl, ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Ionicon } from 'src/components/Icons';
 import LoadingScreen from 'src/components/LoadingScreen';
 import { Box } from 'src/components/ui/box';
 import { Fab, FabIcon } from 'src/components/ui/fab';
+import { HStack } from 'src/components/ui/hstack';
 import { AddIcon } from 'src/components/ui/icon';
+import { Pressable } from 'src/components/ui/pressable';
 import { Text } from 'src/components/ui/text';
 import { VStack } from 'src/components/ui/vstack';
 import { useAppNavigation, useAppRoute } from 'src/configs/navigation';
@@ -24,6 +27,7 @@ import TransactionItem from '../../components/TransactionItem';
 import WorldPrice from '../../components/WorldPrice';
 import useDanhMuc from '../../hooks/useDanhMuc';
 import useGiaTheGioi from '../../hooks/useGiaTheGioi';
+import useXuatCsvGiaoDich from '../../hooks/useXuatCsvGiaoDich';
 import { layThiTruongCoinKey, tenSanPham } from '../../services';
 import { formatLaiLo, formatSoLuong, mauLaiLo } from '../../utils/common';
 
@@ -34,7 +38,7 @@ type TTab = 'gia' | 'giaoDich';
  * @description Danh mục 1 loại tài sản (vàng, bạc: route param loaiTaiSan). Phần chung: thẻ đang giữ
  * (giá trị theo giá mua vào hôm nay, lãi/lỗ tạm tính, tổng số lượng, số lần tích luỹ, chi tiết từng
  * sản phẩm). Tab Giá: giá tự nhập, bảng giá nguồn tự động, giá thế giới. Tab Mua bán: lịch sử giao
- * dịch, lãi/lỗ đã chốt. Nút + thêm giao dịch mua/bán
+ * dịch, lãi/lỗ đã chốt, xuất CSV. Nút + thêm giao dịch mua/bán
  * @author thangnv
  * @createdAt 11/12/2026
  */
@@ -58,6 +62,7 @@ export default function Portfolio() {
     lamMoi,
   } = useDanhMuc(loaiTaiSan);
   const { lamMoi: lamMoiTheGioi } = useGiaTheGioi(loaiTaiSan);
+  const { dangXuat, xuat } = useXuatCsvGiaoDich(loaiTaiSan);
   const queryClient = useQueryClient();
   const motGia = !!cauHinh.motGia;
   // Bảng thị trường tiền số: chỉ lấy lại trang đầu (đỡ tốn lượt gọi CoinGecko)
@@ -157,6 +162,28 @@ export default function Portfolio() {
                 </Text>
               ) : (
                 <VStack space="sm">
+                  <HStack className="items-center justify-between">
+                    <Text size="sm" className="text-muted-foreground">
+                      {dsGiaoDich.length} giao dịch
+                    </Text>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={`Xuất giao dịch ${cauHinh.tenThuong} ra file CSV`}
+                      disabled={dangXuat}
+                      onPress={xuat}
+                      hitSlop={8}
+                      className="flex-row items-center gap-1.5 active:opacity-70"
+                    >
+                      {dangXuat ? (
+                        <ActivityIndicator size="small" color={theme.PRIMARY} />
+                      ) : (
+                        <Ionicon name="download-outline" size={16} color={theme.PRIMARY} />
+                      )}
+                      <Text size="sm" className="font-medium text-primary">
+                        Xuất CSV
+                      </Text>
+                    </Pressable>
+                  </HStack>
                   {dsGiaoDich.map((item) => (
                     <TransactionItem
                       key={item.id}

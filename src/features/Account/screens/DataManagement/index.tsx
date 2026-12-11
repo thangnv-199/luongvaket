@@ -12,6 +12,7 @@ import { useAppNavigation } from 'src/configs/navigation';
 import { useAppTheme } from 'src/configs/theme';
 import { SCREENS_NAME } from 'src/constants';
 import { xacThucThietBi } from 'src/features/AppLock/services';
+import useXuatCsvGiaoDich from 'src/features/Investment/hooks/useXuatCsvGiaoDich';
 import useRefreshQueryOnScreenFocus from 'src/hooks/useRefreshQueryOnScreenFocus';
 import useTrangThaiSaoLuu from '../../hooks/useTrangThaiSaoLuu';
 import { NHAN_BANG, useGetThongKeDuLieu, xoaToanBoDuLieu } from '../../services';
@@ -36,7 +37,7 @@ const TieuDe = ({ children }: { children: string }) => (
 /**
  * @screen
  * @description Quản lý dữ liệu: dung lượng + số bản ghi từng loại (SQLite), xoá toàn bộ dữ liệu
- * (xác nhận + vân tay/mã PIN, rồi khởi động lại app). Phiên bản app, phiên bản dữ liệu ở màn
+ * (xác nhận + vân tay/mã PIN, rồi khởi động lại app), xuất giao dịch đầu tư ra CSV. Phiên bản app, phiên bản dữ liệu ở màn
  * Thông tin ứng dụng
  * @author thangnv
  * @createdAt 10/12/2026
@@ -48,11 +49,14 @@ export default function DataManagement() {
   const { data: thongKe, isLoading, refetch } = useGetThongKeDuLieu();
   const { moTa: moTaSaoLuu, canNhac } = useTrangThaiSaoLuu();
   const [dangXoa, setDangXoa] = useState(false);
+  const { dangXuat, xuat: xuatCsv } = useXuatCsvGiaoDich();
   useRefreshQueryOnScreenFocus(refetch);
 
   const dsCoDuLieu = (thongKe?.soBanGhi ?? [])
     .filter((item) => item.soDong > 0)
     .sort((a, b) => b.soDong - a.soDong);
+  const soGiaoDichDauTu =
+    thongKe?.soBanGhi.find((item) => item.bang === 'giao_dich_dau_tu')?.soDong ?? 0;
 
   const onXoa = async () => {
     if (
@@ -141,6 +145,34 @@ export default function DataManagement() {
             Dữ liệu chỉ lưu trên máy này, không gửi lên máy chủ nào.
           </Text>
         </VStack>
+
+        {soGiaoDichDauTu > 0 && (
+          <VStack space="sm">
+            <TieuDe>Xuất dữ liệu</TieuDe>
+            <Pressable
+              accessibilityRole="button"
+              disabled={dangXuat}
+              onPress={xuatCsv}
+              className="flex-row items-center gap-3 rounded-xl bg-secondary px-4 py-3 active:opacity-70"
+            >
+              {dangXuat ? (
+                <ActivityIndicator size="small" color={theme.PRIMARY} />
+              ) : (
+                <Ionicon name="document-text-outline" size={20} color={theme.PRIMARY} />
+              )}
+              <VStack className="flex-1">
+                <Text size="sm" className="font-medium">
+                  Xuất giao dịch đầu tư (CSV)
+                </Text>
+                <Text size="xs" className="text-muted-foreground">
+                  {soGiaoDichDauTu.toLocaleString('vi-VN')} giao dịch vàng, bạc, tiền số · mở được
+                  bằng Excel, Google Sheets
+                </Text>
+              </VStack>
+              <Ionicon name="download-outline" size={18} color={theme.TEXT_TERNARY} />
+            </Pressable>
+          </VStack>
+        )}
 
         <VStack space="sm">
           <TieuDe>Xoá dữ liệu</TieuDe>

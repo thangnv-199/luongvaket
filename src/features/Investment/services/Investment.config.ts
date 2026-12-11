@@ -1,6 +1,7 @@
 import { CAU_HINH_TIEN_SO } from './Crypto.enum';
 import { CAU_HINH_VANG } from './Gold.enum';
 import { ELOAI_TAI_SAN, ICauHinhDauTu, ISanPhamDauTu, TLoaiDauTu } from './Investment.enum';
+import type { ISanPhamThem } from './Investment.type';
 import { CAU_HINH_BAC } from './Silver.enum';
 
 /** Cấu hình từng loại tài sản có danh mục */
@@ -24,3 +25,15 @@ export const laySanPham = (cauHinh: ICauHinhDauTu, maSanPham: string): ISanPhamD
 /** Tên ngắn của sản phẩm, không có trong cấu hình thì hiện mã */
 export const tenSanPham = (cauHinh: ICauHinhDauTu, maSanPham: string) =>
   laySanPham(cauHinh, maSanPham)?.tenNgan ?? maSanPham;
+
+/** Cấu hình có dsSanPham gộp sản phẩm tự thêm (san_pham_dau_tu), như hook useCauHinh */
+export const gopSanPhamThem = (
+  cauHinh: ICauHinhDauTu,
+  dsSanPhamThem: ISanPhamThem[]
+): ICauHinhDauTu => {
+  const daCo = new Set(cauHinh.dsSanPham.map((item) => item.ma));
+  const them = dsSanPhamThem
+    .filter((item) => item.loaiTaiSan === cauHinh.loaiTaiSan && !daCo.has(item.ma))
+    .map(({ ma, ten, tenNgan, maNguon }) => ({ ma, ten, tenNgan, maNguon }));
+  return them.length ? { ...cauHinh, dsSanPham: [...cauHinh.dsSanPham, ...them] } : cauHinh;
+};

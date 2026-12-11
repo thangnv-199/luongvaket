@@ -12,6 +12,7 @@ import { Text } from 'src/components/ui/text';
 import { VStack } from 'src/components/ui/vstack';
 import { useAppTheme } from 'src/configs/theme';
 import { DATE_TIME_FORMAT } from 'src/constants';
+import { xacThucNeuBatKhoa } from 'src/features/AppLock/services';
 import * as Yup from 'yup';
 import {
   chonFileSaoLuu,
@@ -21,7 +22,6 @@ import {
   IFileSaoLuuDaDoc,
   khoiPhucDuLieu,
   NHAN_BANG,
-  xacThucNeuBatKhoa,
 } from '../../services';
 import { giaiMaFileSaoLuu, LoiSaoLuu } from '../../utils/backup';
 import { khoiDongLai, xacNhan } from '../../utils/dialog';
