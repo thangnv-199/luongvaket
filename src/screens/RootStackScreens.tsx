@@ -2,7 +2,6 @@ import HomeBottomTabs from 'src/components/HomeBottomTabs';
 import { RootScreenConfig } from 'src/configs/navigation';
 import { SCREENS_NAME } from 'src/constants';
 import { ACCOUNT_SCREEN } from './AccountScreen';
-import { EXAMPLE_SCREEN } from './ExampleScreen';
 import { INVESTMENT_SCREEN } from './InvestmentScreen';
 import { WORK_SCREEN } from './WorkScreen';
 
@@ -21,5 +20,4 @@ export const ROOT_STACK_SCREENS: RootScreenConfig[] = [
   ...ACCOUNT_SCREEN,
   ...WORK_SCREEN,
   ...INVESTMENT_SCREEN,
-  ...EXAMPLE_SCREEN,
 ];

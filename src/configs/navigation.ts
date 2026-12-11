@@ -7,7 +7,6 @@ import {
   useRoute,
 } from '@react-navigation/native';
 import { StackNavigationOptions } from '@react-navigation/stack';
-import { IExample } from 'src/features/Example/services';
 import type { IGoiYQuaTrinhDong } from 'src/features/Work/services/SocialInsurance.type';
 import type { ELOAI_GIAO_DICH, TLoaiDauTu } from 'src/features/Investment/services/Investment.enum';
 
@@ -58,11 +57,6 @@ export type RootStackParamList = {
   };
   AssetPriceForm: { loaiTaiSan: TLoaiDauTu; maSanPham: string }; //Nhập giá tay cho 1 sản phẩm
   AssetImport: undefined; //Nhập giao dịch tiền số từ file sàn (Binance)
-
-  //Ví dụ - xoá khi đã có feature thật
-  ExampleList: undefined; //Danh sách ví dụ
-  ExampleDetail: { exampleId: IExample['id'] }; //Chi tiết ví dụ
-  ExampleCreate: undefined; //Tạo mới ví dụ
 };
 
 //Dùng cho hook useNavigation
@@ -85,6 +79,6 @@ export type ScreenOptions = {
 
 export const useAppNavigation = () => useNavigation<NavigationPropsHook>();
 
-//const { params } = useAppRoute<'ExampleDetail'>();
+//const { params } = useAppRoute<'AssetPortfolio'>();
 export const useAppRoute = <T extends keyof RootStackParamList>() =>
   useRoute<RouteProp<RootStackParamList, T>>();

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Tổng quan
 
-**Lương & Két** (tên kỹ thuật `LuongKet`) là app mobile React Native 0.88 (New Architecture, React 19) + TypeScript, khởi tạo theo skill `react-native-feature-architecture` (kiến trúc feature folder, styled-components). Khi viết code mới, làm theo quy ước của skill đó; phân vân thì xem feature mẫu `src/features/Example`.
+**Lương & Két** (tên kỹ thuật `LuongKet`) là app mobile React Native 0.88 (New Architecture, React 19) + TypeScript, khởi tạo theo skill `react-native-feature-architecture` (kiến trúc feature folder, styled-components). Khi viết code mới, làm theo quy ước của skill đó; phân vân thì xem feature có sẵn (vd. `src/features/Investment`).
 
 **Stack hiện tại** (nâng cấp 11/2026, skill đã cập nhật theo):
 - `@tanstack/react-query` v5 thay react-query v3: `useMutation({ mutationFn })`, mutation dùng `isPending`, `invalidateQueries({ queryKey })`, infinite query cần `initialPageParam`, `gcTime` thay `cacheTime`.
