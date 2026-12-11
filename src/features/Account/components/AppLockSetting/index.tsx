@@ -1,6 +1,8 @@
 import { useAtom } from 'jotai';
+import { useState } from 'react';
 import { Switch } from 'react-native';
 import { Ionicon } from 'src/components/Icons';
+import SelectSheet from 'src/components/SelectSheet';
 import { HStack } from 'src/components/ui/hstack';
 import { Pressable } from 'src/components/ui/pressable';
 import { Text } from 'src/components/ui/text';
@@ -12,12 +14,15 @@ import { THOI_GIAN_TU_KHOA_OPTIONS, thoiGianTuKhoaAtom } from 'src/features/AppL
 /**
  * @component
  * @description Bật/tắt khoá app bằng vân tay (src/features/AppLock). Bật/tắt đều phải xác thực.
- * Đang bật thì chọn được thời gian tự khoá khi rời app
+ * Đang bật thì chọn được thời gian tự khoá khi rời app (bấm mở danh sách chọn)
  */
 export default function AppLockSetting() {
   const theme = useAppTheme();
   const { enabled, isPending, enable, disable } = useAppLock();
   const [thoiGianTuKhoa, setThoiGianTuKhoa] = useAtom(thoiGianTuKhoaAtom);
+  const [moChon, setMoChon] = useState(false);
+  const nhanThoiGian =
+    THOI_GIAN_TU_KHOA_OPTIONS.find((option) => option.value === thoiGianTuKhoa)?.label ?? '';
 
   return (
     <VStack className="gap-3 rounded-xl bg-secondary px-4 py-3">
@@ -37,36 +42,31 @@ export default function AppLockSetting() {
       </HStack>
 
       {!!enabled && (
-        <VStack className="gap-2 border-t border-border pt-3">
-          <Text size="sm" className="text-muted-foreground">
-            Tự khoá khi rời app
-          </Text>
-          <HStack className="gap-1 rounded-lg bg-background p-1">
-            {THOI_GIAN_TU_KHOA_OPTIONS.map((option) => {
-              const selected = option.value === thoiGianTuKhoa;
-              return (
-                <Pressable
-                  key={option.value}
-                  accessibilityRole="radio"
-                  accessibilityState={{ selected }}
-                  accessibilityLabel={`Tự khoá ${option.label}`}
-                  onPress={() => setThoiGianTuKhoa(option.value)}
-                  className={`flex-1 items-center rounded-md py-2 ${
-                    selected ? 'bg-primary/10' : ''
-                  }`}
-                >
-                  <Text
-                    size="sm"
-                    className={selected ? 'font-medium text-primary' : 'text-muted-foreground'}
-                  >
-                    {option.label}
-                  </Text>
-                </Pressable>
-              );
-            })}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Tự khoá khi rời app: ${nhanThoiGian}, bấm để đổi`}
+          onPress={() => setMoChon(true)}
+          className="border-t border-border pt-3 active:opacity-70"
+        >
+          <HStack className="items-center gap-3">
+            <Ionicon name="timer-outline" size={22} color={theme.PRIMARY} />
+            <Text className="flex-1 font-medium">Tự khoá khi rời app</Text>
+            <Text size="sm" className="text-muted-foreground">
+              {nhanThoiGian}
+            </Text>
+            <Ionicon name="chevron-down" size={18} color={theme.TEXT_TERNARY} />
           </HStack>
-        </VStack>
+        </Pressable>
       )}
+
+      <SelectSheet
+        isOpen={moChon}
+        tieuDe="Tự khoá khi rời app"
+        options={THOI_GIAN_TU_KHOA_OPTIONS}
+        value={thoiGianTuKhoa}
+        onChange={setThoiGianTuKhoa}
+        onClose={() => setMoChon(false)}
+      />
     </VStack>
   );
 }

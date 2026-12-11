@@ -1,4 +1,6 @@
 import { useAtom } from 'jotai';
+import { useState } from 'react';
+import SelectSheet from 'src/components/SelectSheet';
 import { useAppNavigation } from 'src/configs/navigation';
 import { SCREENS_NAME } from 'src/constants';
 import useNguoiPhuThuoc from 'src/features/Work/hooks/useNguoiPhuThuoc';
@@ -24,6 +26,7 @@ import {
 export default function CalculationSetting() {
   const theme = useAppTheme();
   const [vung, setVung] = useAtom(vungLuongAtom);
+  const [moChonVung, setMoChonVung] = useState(false);
   const navigation = useAppNavigation();
   const { ds, soNguoiThangNay } = useNguoiPhuThuoc();
   const moTaPhuThuoc = !ds.length
@@ -32,40 +35,38 @@ export default function CalculationSetting() {
 
   return (
     <VStack className="gap-3 rounded-xl bg-secondary px-4 py-3">
-      <HStack className="items-center gap-3">
-        <Ionicon name="map-outline" size={22} color={theme.PRIMARY} />
-        <VStack className="flex-1">
-          <Text className="font-medium">Vùng lương tối thiểu chung</Text>
-          <Text size="sm" className="text-muted-foreground">
-            Dùng khi nơi làm việc chưa chọn vùng
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Vùng lương tối thiểu chung: ${VUNG_LUONG_LABEL[vung]}, bấm để đổi`}
+        onPress={() => setMoChonVung(true)}
+        className="active:opacity-70"
+      >
+        <HStack className="items-center gap-3">
+          <Ionicon name="map-outline" size={22} color={theme.PRIMARY} />
+          <VStack className="flex-1">
+            <Text className="font-medium">Vùng lương tối thiểu chung</Text>
+            <Text size="sm" className="text-muted-foreground">
+              Dùng khi nơi làm việc chưa chọn vùng
+            </Text>
+          </VStack>
+          <Text size="sm" className="font-medium text-primary">
+            {VUNG_LUONG_LABEL[vung]}
           </Text>
-        </VStack>
-      </HStack>
-      <HStack className="gap-1 rounded-lg bg-background p-1">
-        {DS_VUNG_LUONG.map((item) => {
-          const selected = item === vung;
-          return (
-            <Pressable
-              key={item}
-              accessibilityRole="radio"
-              accessibilityState={{ selected }}
-              accessibilityLabel={VUNG_LUONG_LABEL[item]}
-              onPress={() => setVung(item)}
-              className={`flex-1 items-center rounded-md py-2 ${selected ? 'bg-primary/10' : ''}`}
-            >
-              <Text
-                size="sm"
-                className={selected ? 'font-medium text-primary' : 'text-muted-foreground'}
-              >
-                {VUNG_LUONG_LABEL[item]}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </HStack>
-      <Text size="xs" className="text-muted-foreground">
-        {VUNG_LUONG_LABEL[vung]}: {VUNG_LUONG_MO_TA[vung]}
-      </Text>
+          <Ionicon name="chevron-down" size={18} color={theme.TEXT_TERNARY} />
+        </HStack>
+      </Pressable>
+      <SelectSheet
+        isOpen={moChonVung}
+        tieuDe="Vùng lương tối thiểu chung"
+        options={DS_VUNG_LUONG.map((item) => ({
+          value: item,
+          label: VUNG_LUONG_LABEL[item],
+          moTa: VUNG_LUONG_MO_TA[item],
+        }))}
+        value={vung}
+        onChange={setVung}
+        onClose={() => setMoChonVung(false)}
+      />
 
       <Pressable
         accessibilityRole="button"

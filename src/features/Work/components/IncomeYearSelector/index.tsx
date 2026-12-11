@@ -1,9 +1,6 @@
 import { useState } from 'react';
-import { Modal, Pressable as RNPressable, ScrollView, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicon } from 'src/components/Icons';
-import { Box } from 'src/components/ui/box';
-import { Divider } from 'src/components/ui/divider';
+import SelectSheet from 'src/components/SelectSheet';
 import { HStack } from 'src/components/ui/hstack';
 import { Pressable } from 'src/components/ui/pressable';
 import { Text } from 'src/components/ui/text';
@@ -89,7 +86,6 @@ export default function IncomeYearSelector({
   onChangeToanBo,
 }: IIncomeYearSelectorProps) {
   const theme = useAppTheme();
-  const insets = useSafeAreaInsets();
   const [moDanhSach, setMoDanhSach] = useState(false);
 
   const dsNam = Array.from({ length: namCuoi - namDau + 1 }, (_, index) => namCuoi - index);
@@ -127,63 +123,14 @@ export default function IncomeYearSelector({
         </HStack>
       )}
 
-      {/* Gỡ hẳn Modal khi đóng (giống InfoModal): Modal ẩn đôi khi để lại lớp phủ chặn chạm */}
-      {moDanhSach && (
-        <Modal
-          visible
-          transparent
-          animationType="slide"
-          statusBarTranslucent
-          onRequestClose={() => setMoDanhSach(false)}
-        >
-          <View style={{ flex: 1, justifyContent: 'flex-end' }}>
-            <RNPressable
-              accessibilityLabel="Đóng"
-              onPress={() => setMoDanhSach(false)}
-              style={[StyleSheet.absoluteFill, { backgroundColor: theme.OVERLAY }]}
-            />
-            <Box
-              className="rounded-t-2xl bg-background"
-              style={{ maxHeight: '60%', paddingBottom: insets.bottom }}
-            >
-              <Text size="lg" className="border-b border-border px-4 py-3 font-semibold">
-                Chọn năm
-              </Text>
-              <ScrollView
-                style={{ flexShrink: 1 }}
-                contentContainerStyle={{ paddingHorizontal: 16 }}
-              >
-                {dsNam.map((nam) => {
-                  const selected = nam === namChon;
-                  return (
-                    <View key={nam}>
-                      <Pressable
-                        accessibilityRole="radio"
-                        accessibilityState={{ selected }}
-                        onPress={() => {
-                          onChangeNam(nam);
-                          setMoDanhSach(false);
-                        }}
-                        className="flex-row items-center py-3.5 active:opacity-60"
-                      >
-                        <Text
-                          className={`flex-1 ${
-                            selected ? 'font-semibold text-primary' : 'text-foreground'
-                          }`}
-                        >
-                          Năm {nam}
-                        </Text>
-                        {selected && <Ionicon name="checkmark" size={20} color={theme.PRIMARY} />}
-                      </Pressable>
-                      <Divider className="opacity-50" />
-                    </View>
-                  );
-                })}
-              </ScrollView>
-            </Box>
-          </View>
-        </Modal>
-      )}
+      <SelectSheet
+        isOpen={moDanhSach}
+        tieuDe="Chọn năm"
+        options={dsNam.map((nam) => ({ value: nam, label: `Năm ${nam}` }))}
+        value={namChon}
+        onChange={onChangeNam}
+        onClose={() => setMoDanhSach(false)}
+      />
     </VStack>
   );
 }
