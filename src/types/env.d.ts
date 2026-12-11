@@ -3,5 +3,6 @@
 declare namespace NodeJS {
   interface ProcessEnv {
     SKIP_APP_LOCK?: string; // 'true' = bỏ qua khoá vân tay khi chạy dev
+    FEEDBACK_EMAIL?: string; // email nhận góp ý, trống = ẩn mục Góp ý (màn Thông tin ứng dụng)
   }
 }

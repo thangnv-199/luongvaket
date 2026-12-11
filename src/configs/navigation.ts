@@ -45,6 +45,9 @@ export type RootStackParamList = {
   DependentForm: { nguoiPhuThuocId?: number } | undefined; //Thêm (không có id) / sửa người phụ thuộc
   HelpCenter: undefined; //Trợ giúp (câu hỏi thường gặp)
   Changelog: undefined; //Có gì mới
+  AppInfo: undefined; //Thông tin ứng dụng
+  DataSources: undefined; //Nguồn dữ liệu
+  PrivacyInfo: undefined; //Quyền riêng tư
   AssetPortfolio: { loaiTaiSan: TLoaiDauTu }; //Danh mục vàng / bạc
   //Thêm (không có giaoDichId, maSanPham/loaiGiaoDich = chọn sẵn) / sửa giao dịch mua/bán vàng, bạc
   AssetTransactionForm: {

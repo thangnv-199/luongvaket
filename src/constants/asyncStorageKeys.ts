@@ -18,3 +18,5 @@ export const THOI_GIAN_TU_KHOA = 'luongket_thoi_gian_tu_khoa';
 // Che nội dung app ở danh sách app đang mở (boolean). Lưu ở storage native (src/utils/privacyScreen.ts),
 // KHÔNG phải AsyncStorage; native đọc cùng key (PrivacyScreenModule.kt, SceneDelegate.swift)
 export const CHE_NOI_DUNG = 'luongket_che_noi_dung';
+// Phiên bản app đã mở xem màn Có gì mới gần nhất, khác bản đang dùng => hiện chấm "Mới". Không đưa vào file sao lưu
+export const PHIEN_BAN_DA_XEM = 'luongket_phien_ban_da_xem';

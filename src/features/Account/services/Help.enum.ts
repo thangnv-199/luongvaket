@@ -156,6 +156,7 @@ export const LICH_SU_PHIEN_BAN: IPhienBan[] = [
       'Danh mục tiền số theo USDT: giá CoinGecko kèm % 24h, 10 coin có sẵn và tìm thêm coin bất kỳ, nhập theo đơn giá hoặc tổng tiền',
       'Khoá app bằng vân tay/mã PIN, che nội dung khi chuyển app',
       'Sao lưu & khôi phục dữ liệu, có thể đặt mật khẩu cho file',
+      'Thông tin ứng dụng: có gì mới, nguồn dữ liệu, quyền riêng tư, góp ý và thông tin kỹ thuật để báo lỗi',
       'Giao diện sáng/tối',
     ],
   },

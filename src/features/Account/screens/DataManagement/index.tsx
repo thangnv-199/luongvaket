@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { ActivityIndicator, ScrollView } from 'react-native';
-import DeviceInfo from 'react-native-device-info';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 import { Ionicon } from 'src/components/Icons';
@@ -9,7 +8,6 @@ import { HStack } from 'src/components/ui/hstack';
 import { Pressable } from 'src/components/ui/pressable';
 import { Text } from 'src/components/ui/text';
 import { VStack } from 'src/components/ui/vstack';
-import { PHIEN_BAN_DU_LIEU } from 'src/configs/database';
 import { useAppNavigation } from 'src/configs/navigation';
 import { useAppTheme } from 'src/configs/theme';
 import { SCREENS_NAME } from 'src/constants';
@@ -38,8 +36,8 @@ const TieuDe = ({ children }: { children: string }) => (
 /**
  * @screen
  * @description Quản lý dữ liệu: dung lượng + số bản ghi từng loại (SQLite), xoá toàn bộ dữ liệu
- * (xác nhận + vân tay/mã PIN, rồi khởi động lại app), thông tin ứng dụng (phiên bản, bản build,
- * phiên bản dữ liệu)
+ * (xác nhận + vân tay/mã PIN, rồi khởi động lại app). Phiên bản app, phiên bản dữ liệu ở màn
+ * Thông tin ứng dụng
  * @author thangnv
  * @createdAt 10/12/2026
  */
@@ -183,17 +181,6 @@ export default function DataManagement() {
             )}
             <ButtonText>Xoá toàn bộ dữ liệu</ButtonText>
           </Button>
-        </VStack>
-
-        <VStack space="sm">
-          <TieuDe>Thông tin ứng dụng</TieuDe>
-          <VStack className="rounded-xl bg-secondary px-4 py-2">
-            <Dong nhan="Tên ứng dụng" giaTri={DeviceInfo.getApplicationName()} />
-            <Dong nhan="Phiên bản" giaTri={DeviceInfo.getVersion()} />
-            <Dong nhan="Bản build" giaTri={DeviceInfo.getBuildNumber()} />
-            <Dong nhan="Phiên bản dữ liệu" giaTri={PHIEN_BAN_DU_LIEU} />
-            <Dong nhan="Mã ứng dụng" giaTri={DeviceInfo.getBundleId()} />
-          </VStack>
         </VStack>
       </VStack>
     </ScrollView>

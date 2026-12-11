@@ -13,6 +13,7 @@ import CalculationSetting from './components/CalculationSetting';
 import PrivacyScreenSetting from './components/PrivacyScreenSetting';
 import ProfileHeader from './components/ProfileHeader';
 import SalaryVisibilitySetting from './components/SalaryVisibilitySetting';
+import usePhienBanMoi from './hooks/usePhienBanMoi';
 import ThemeModeSelector from './components/ThemeModeSelector';
 import { useGetThongTinCaNhan } from './services';
 
@@ -20,13 +21,14 @@ import { useGetThongTinCaNhan } from './services';
  * @screen
  * @description Màn hình tài khoản (tab): thông tin cá nhân (SQLite), chọn giao diện sáng/tối, cài
  * đặt bảo mật (khoá app, che nội dung, hiện lương), cài đặt tính toán dùng chung, sao lưu, quản
- * lý dữ liệu, trợ giúp, phiên bản app
+ * lý dữ liệu, trợ giúp, thông tin ứng dụng, phiên bản app
  * @author thangnv
  * @createdAt 16/11/2026
  */
 export default function Account() {
   const navigation = useAppNavigation();
   const { data: thongTin } = useGetThongTinCaNhan();
+  const { coMoi } = usePhienBanMoi();
 
   return (
     <SafeAreaViewCustom>
@@ -72,6 +74,12 @@ export default function Account() {
             icon="help-circle-outline"
             label="Trợ giúp"
             onPress={() => navigation.navigate(SCREENS_NAME.HELP_CENTER)}
+          />
+          <AccountMenuItem
+            icon="information-circle-outline"
+            label="Thông tin ứng dụng"
+            coMoi={coMoi}
+            onPress={() => navigation.navigate(SCREENS_NAME.APP_INFO)}
           />
 
           <Text size="xs" className="mt-2 text-center text-muted-foreground">

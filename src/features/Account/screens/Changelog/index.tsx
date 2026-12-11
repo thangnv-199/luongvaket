@@ -1,4 +1,5 @@
 import moment from 'moment';
+import { useEffect } from 'react';
 import { ScrollView } from 'react-native';
 import DeviceInfo from 'react-native-device-info';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -6,6 +7,7 @@ import { HStack } from 'src/components/ui/hstack';
 import { Text } from 'src/components/ui/text';
 import { VStack } from 'src/components/ui/vstack';
 import { DATE_FORMAT, DATE_ISO_FORMAT } from 'src/constants';
+import usePhienBanMoi from '../../hooks/usePhienBanMoi';
 import { IPhienBan, LICH_SU_PHIEN_BAN } from '../../services';
 
 const NHOM_THAY_DOI: { key: 'moi' | 'caiThien' | 'suaLoi'; nhan: string }[] = [
@@ -53,13 +55,18 @@ const PhienBanCard = ({ item, dangDung }: { item: IPhienBan; dangDung: boolean }
 /**
  * @screen
  * @description Có gì mới: thay đổi qua từng phiên bản (LICH_SU_PHIEN_BAN, mới nhất trước), đánh
- * dấu phiên bản đang dùng
+ * dấu phiên bản đang dùng. Mở màn => ghi nhận đã xem (tắt nhãn "Mới" ở Thông tin ứng dụng)
  * @author thangnv
  * @createdAt 10/12/2026
  */
 export default function Changelog() {
   const insets = useSafeAreaInsets();
   const phienBanHienTai = DeviceInfo.getVersion();
+  const { danhDauDaXem } = usePhienBanMoi();
+
+  useEffect(() => {
+    danhDauDaXem();
+  }, [danhDauDaXem]);
 
   return (
     <ScrollView
