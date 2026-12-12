@@ -138,6 +138,7 @@ export interface INamGiu {
   giaVonBinhQuan: number; // tongVon / soLuong, 0 nếu không còn giữ
   laiDaChot: number; // lãi/lỗ của các lần bán (đã trừ phí bán)
   soGiaoDich: number;
+  soLanMua: number; // số lần mua (tích luỹ)
 }
 
 /** Thứ tự tính: theo ngày, cùng ngày theo thứ tự nhập */
@@ -166,10 +167,12 @@ export const tinhNamGiu = (dsGiaoDich: IGiaoDichTinh[]): INamGiu[] => {
       giaVonBinhQuan: 0,
       laiDaChot: 0,
       soGiaoDich: 0,
+      soLanMua: 0,
     };
     hienTai.soGiaoDich += 1;
 
     if (gd.loaiGiaoDich === ELOAI_GIAO_DICH.MUA) {
+      hienTai.soLanMua += 1;
       hienTai.soLuong = lamTronSoLuong(hienTai.soLuong + gd.soLuong, SO_LE_TINH);
       hienTai.tongVon += gd.soLuong * gd.donGia + gd.phi;
     } else {

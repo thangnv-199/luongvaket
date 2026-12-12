@@ -156,6 +156,7 @@ describe('tinhNamGiu: giá vốn bình quân gia quyền', () => {
     // Bán 1 chỉ: 14tr - 50k - 13.32tr
     expect(sjc.laiDaChot).toBeCloseTo(630_000);
     expect(sjc.soGiaoDich).toBe(3);
+    expect(sjc.soLanMua).toBe(2);
   });
 
   it('tính theo ngày, không theo thứ tự nhập; tách theo loại vàng', () => {

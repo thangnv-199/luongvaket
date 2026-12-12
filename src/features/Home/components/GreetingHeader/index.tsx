@@ -35,8 +35,8 @@ export default function GreetingHeader() {
         </Heading>
         <HStack className="items-center gap-x-1.5">
           <Ionicon name="time-outline" size={14} color={theme.TEXT_SECONDARY} />
-          <Text size="sm" className="text-muted-foreground">
-            <Text size="sm" className="font-semibold text-foreground">
+          <Text size="xs" className="text-muted-foreground">
+            <Text size="xs" className="font-semibold text-foreground">
               {formatGioPhut(homNay)}
             </Text>
             {' · '}
@@ -45,7 +45,7 @@ export default function GreetingHeader() {
         </HStack>
         <HStack className="mt-0.5 flex-wrap items-center gap-x-1.5 gap-y-1">
           <Ionicon name="moon-outline" size={14} color={theme.TEXT_SECONDARY} />
-          <Text size="sm" className="text-muted-foreground">
+          <Text size="xs" className="text-muted-foreground">
             {formatNgayAm(ngayAm)} âm lịch · ngày {canChiNgay(ngayAm.jd)}, năm{' '}
             {canChiNam(ngayAm.nam)}
           </Text>

@@ -71,14 +71,13 @@ const KhungDong = ({
 /**
  * @component
  * @description Tab Tài sản của màn danh mục: mỗi sản phẩm đang giữ 1 dòng (tên · số lượng, vốn bình
- * quân, giá mua vào / giá hiện tại, mức hoà vốn khi lỗ; bên phải giá trị + lãi/lỗ tạm tính), xếp theo
+ * quân, số lần tích luỹ; bên phải giá trị + lãi/lỗ tạm tính), xếp theo
  * giá trị giảm dần. Cuối danh sách: sản phẩm đã bán hết kèm lãi/lỗ đã chốt. Tiền số: chạm 1 dòng =>
  * màn chi tiết coin (CoinDetail)
  */
 export default function HoldingList({ cauHinh, dsDangGiu, dsNamGiu }: IHoldingListProps) {
   const hien = useAtomValue(hienLuongAtom);
   const tienTe = cauHinh.tienTe;
-  const nhanGia = cauHinh.motGia ? 'Giá hiện tại' : 'Giá mua vào';
   const daBanHet = dsNamGiu.filter((item) => !item.soLuong && Math.round(item.laiDaChot * 100));
   // useDanhMuc đã xếp theo giá trị giảm dần
   const dsSapXep = dsDangGiu;
@@ -103,14 +102,9 @@ export default function HoldingList({ cauHinh, dsDangGiu, dsNamGiu }: IHoldingLi
                 <Text size="xs" className="text-muted-foreground">
                   Vốn bình quân {formatDonGia(item.giaVonBinhQuan, cauHinh, item.maSanPham, hien)}
                 </Text>
-                <Text size="xs" className="text-muted-foreground">
-                  {nhanGia}{' '}
-                  {item.gia ? formatDonGia(item.gia.giaMuaVao, cauHinh, item.maSanPham) : 'chưa có'}
-                </Text>
-                {item.laiTamTinh !== null && item.laiTamTinh < 0 && (
+                {!!item.soLanMua && (
                   <Text size="xs" className="text-muted-foreground">
-                    Hoà vốn khi {nhanGia.toLowerCase()} đạt{' '}
-                    {formatDonGia(item.giaVonBinhQuan, cauHinh, item.maSanPham, hien)}
+                    {item.soLanMua} lần tích luỹ
                   </Text>
                 )}
               </VStack>
