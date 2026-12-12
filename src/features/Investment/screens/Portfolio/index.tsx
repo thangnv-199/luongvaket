@@ -1,5 +1,4 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { useAtomValue } from 'jotai';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, RefreshControl, ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -15,10 +14,9 @@ import { VStack } from 'src/components/ui/vstack';
 import { useAppNavigation, useAppRoute } from 'src/configs/navigation';
 import { useAppTheme } from 'src/configs/theme';
 import { SCREENS_NAME } from 'src/constants';
-import { hienLuongAtom } from 'src/features/Work/services';
 import useRefreshControl from 'src/hooks/useRefreshControl';
 import CoinPriceSection from '../../components/CoinPriceSection';
-import HoldingBreakdown from '../../components/HoldingBreakdown';
+import HoldingList from '../../components/HoldingList';
 import ManualPriceList from '../../components/ManualPriceList';
 import PortfolioSummary from '../../components/PortfolioSummary';
 import PriceTable from '../../components/PriceTable';
@@ -28,17 +26,18 @@ import WorldPrice from '../../components/WorldPrice';
 import useDanhMuc from '../../hooks/useDanhMuc';
 import useGiaTheGioi from '../../hooks/useGiaTheGioi';
 import useXuatCsvGiaoDich from '../../hooks/useXuatCsvGiaoDich';
-import { layThiTruongCoinKey, tenSanPham } from '../../services';
-import { formatLaiLo, formatSoLuong, mauLaiLo } from '../../utils/common';
+import { layThiTruongCoinKey } from '../../services';
+import { formatSoLuong } from '../../utils/common';
 
-type TTab = 'gia' | 'giaoDich';
+type TTab = 'taiSan' | 'gia' | 'giaoDich';
 
 /**
  * @screen
- * @description Danh mục 1 loại tài sản (vàng, bạc: route param loaiTaiSan). Phần chung: thẻ đang giữ
- * (giá trị theo giá mua vào hôm nay, lãi/lỗ tạm tính, tổng số lượng, số lần tích luỹ, chi tiết từng
- * sản phẩm). Tab Giá: giá tự nhập, bảng giá nguồn tự động, giá thế giới. Tab Mua bán: lịch sử giao
- * dịch, lãi/lỗ đã chốt, xuất CSV, nhập file sàn (tiền số). Nút + thêm giao dịch mua/bán
+ * @description Danh mục 1 loại tài sản (vàng, bạc, tiền số: route param loaiTaiSan). Phần chung: thẻ
+ * đang giữ (chỉ tổng: giá trị theo giá mua vào hôm nay, lãi/lỗ tạm tính, tổng số lượng, số lần tích
+ * luỹ). Tab Tài sản: từng sản phẩm đang giữ + đã bán hết (HoldingList). Tab Thị trường: giá tự nhập,
+ * bảng giá nguồn tự động, giá thế giới. Tab Giao dịch: lịch sử giao dịch, xuất CSV, nhập file sàn
+ * (tiền số). Mở lần đầu: đang giữ => Tài sản, chưa => Thị trường. Nút + thêm giao dịch mua/bán
  * @author thangnv
  * @createdAt 11/12/2026
  */
@@ -46,10 +45,9 @@ export default function Portfolio() {
   const theme = useAppTheme();
   const navigation = useAppNavigation();
   const insets = useSafeAreaInsets();
-  const hien = useAtomValue(hienLuongAtom);
   const { params } = useAppRoute<'AssetPortfolio'>();
   const loaiTaiSan = params.loaiTaiSan;
-  const [tab, setTab] = useState<TTab>('gia');
+  const [tabChon, setTab] = useState<TTab | null>(null);
   const {
     cauHinh,
     dsDangGiu,
@@ -76,10 +74,11 @@ export default function Portfolio() {
     [lamMoi, lamMoiTheGioi, motGia, queryClient]
   );
   const { refreshing, handleRefresh } = useRefreshControl(lamMoiTatCa);
-  const daBanHet = dsNamGiu.filter((item) => !item.soLuong && Math.round(item.laiDaChot * 100));
+  const tab: TTab = tabChon ?? (dsDangGiu.length ? 'taiSan' : 'gia');
   const tabs: { key: TTab; label: string }[] = [
-    { key: 'gia', label: `Giá ${cauHinh.tenThuong}` },
-    { key: 'giaoDich', label: 'Mua bán' },
+    { key: 'gia', label: 'Thị trường' },
+    { key: 'taiSan', label: 'Tài sản' },
+    { key: 'giaoDich', label: 'Giao dịch' },
   ];
 
   if (isLoading) return <LoadingScreen />;
@@ -125,15 +124,15 @@ export default function Portfolio() {
               chuThichSoLuong={soLanMua ? `${soLanMua} lần tích luỹ` : undefined}
               canhBaoThieuGia={`Có ${
                 cauHinh.donViTheoSanPham ? 'coin' : `loại ${cauHinh.tenThuong}`
-              } chưa có giá, đang tạm tính bằng giá vốn. Nhập giá ở tab Giá ${cauHinh.tenThuong}`}
-            >
-              <HoldingBreakdown cauHinh={cauHinh} dsDangGiu={dsDangGiu} />
-            </PortfolioSummary>
+              } chưa có giá, đang tạm tính bằng giá vốn. Nhập giá ở tab Thị trường`}
+            />
           )}
 
           <SegmentTabs tabs={tabs} value={tab} onChange={setTab} />
 
-          {tab === 'gia' ? (
+          {tab === 'taiSan' ? (
+            <HoldingList cauHinh={cauHinh} dsDangGiu={dsDangGiu} dsNamGiu={dsNamGiu} />
+          ) : tab === 'gia' ? (
             <VStack space="xl">
               <WorldPrice loaiTaiSan={loaiTaiSan} />
               {motGia ? <CoinPriceSection /> : <PriceTable loaiTaiSan={loaiTaiSan} />}
@@ -141,21 +140,6 @@ export default function Portfolio() {
             </VStack>
           ) : (
             <VStack space="lg">
-              {!!daBanHet.length && (
-                <Text size="sm" className="text-muted-foreground">
-                  Đã bán hết, lãi/lỗ đã chốt:{' '}
-                  {daBanHet.map((item, index) => (
-                    <Text key={item.maSanPham} size="sm">
-                      {index ? ', ' : ''}
-                      {tenSanPham(cauHinh, item.maSanPham)}{' '}
-                      <Text size="sm" className={mauLaiLo(item.laiDaChot)}>
-                        {formatLaiLo(item.laiDaChot, hien, cauHinh.tienTe)}
-                      </Text>
-                    </Text>
-                  ))}
-                </Text>
-              )}
-
               {(!!dsGiaoDich.length || !!cauHinh.choNhapXuatCsv) && (
                 <HStack className="items-center justify-between gap-3">
                   <Text size="sm" className="flex-1 text-muted-foreground">

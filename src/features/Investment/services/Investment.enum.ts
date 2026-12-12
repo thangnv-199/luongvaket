@@ -108,7 +108,7 @@ export interface ICauHinhDauTu {
   choThemSanPham?: boolean;
   /** Form giao dịch cho nhập tổng tiền thay đơn giá */
   choNhapTongTien?: boolean;
-  /** Hiện nút Nhập CSV (file lịch sử lệnh của sàn) + Xuất CSV ở tab Mua bán (chỉ tiền số) */
+  /** Hiện nút Nhập CSV (file lịch sử lệnh của sàn) + Xuất CSV ở tab Giao dịch (chỉ tiền số) */
   choNhapXuatCsv?: boolean;
   /** Hiện kèm đơn vị phụ khi số lượng >= nguong (vàng: "25 chỉ (2,5 lượng)") */
   donViPhu?: IDonViDauTu & { nguong: number };
@@ -126,7 +126,7 @@ export interface ICauHinhDauTu {
   tenTheGioi?: string; // "Vàng thế giới (XAU)"
   /** Sản phẩm hiện giá ở card tab Đầu tư + so chênh lệch với giá thế giới (theo giá bán ra) */
   maSoSanh: string;
-  /** Câu giải thích cách định giá ở tab Mua bán */
+  /** Câu giải thích cách định giá ở tab Giao dịch */
   ghiChuDinhGia: string;
   goiYNoiGiaoDich: string;
   goiYGhiChu: string;

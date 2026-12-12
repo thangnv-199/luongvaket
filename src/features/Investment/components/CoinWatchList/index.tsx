@@ -75,7 +75,7 @@ const NutNho = ({
 
 /**
  * @component
- * @description Danh sách coin theo dõi (tab Giá tiền số › Theo dõi): giá USDT, % 24h, % 7 ngày, đồ thị
+ * @description Danh sách coin theo dõi (tab Thị trường tiền số › Theo dõi): giá USDT, % 24h, % 7 ngày, đồ thị
  * nhỏ 7 ngày (CoinGecko 1 lần gọi cho cả danh sách). Nút "Xếp" trên tiêu đề đổi lần lượt tự xếp / % 24h / vốn hoá
  * (không lưu). Nút Sửa: đổi thứ tự lên / xuống, bỏ theo dõi. Chạm 1 dòng => chi tiết coin. Trống =>
  * gợi ý thêm nhanh vài coin phổ biến

@@ -13,8 +13,8 @@ type TLoc = 'theo_doi' | 'tat_ca';
 
 /**
  * @component
- * @description Tab Giá tiền số: 2 chip lọc [★ Theo dõi] [Tất cả] trên bảng giá (không dùng thêm thanh
- * chuyển tab chồng lên thanh Giá / Mua bán của màn). Mở lần đầu: có coin theo dõi => Theo dõi, chưa
+ * @description Tab Thị trường tiền số: 2 chip lọc [★ Theo dõi] [Tất cả] trên bảng giá (không dùng thêm thanh
+ * chuyển tab chồng lên thanh Tài sản / Thị trường / Giao dịch của màn). Mở lần đầu: có coin theo dõi => Theo dõi, chưa
  * có => Tất cả (chưa đọc xong SQLite thì chưa hiện)
  */
 export default function CoinPriceSection() {

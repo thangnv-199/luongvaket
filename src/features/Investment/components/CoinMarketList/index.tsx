@@ -20,7 +20,7 @@ import { chuanHoaTuKhoaCoin } from '../../utils/crypto';
 
 /**
  * @component
- * @description Bảng giá thị trường tiền số (tab Giá tiền số): coin theo vốn hoá giảm dần (CoinGecko,
+ * @description Bảng giá thị trường tiền số (tab Thị trường tiền số): coin theo vốn hoá giảm dần (CoinGecko,
  * mỗi trang 50 coin, nút tải thêm vì nằm trong ScrollView của màn), giá USDT + % 24h, ô tìm theo mã
  * hoặc tên coin. Chạm 1 dòng => màn chi tiết coin (CoinDetail, có nút mua / bán); nhấn giữ => bật /
  * tắt theo dõi (coin đang theo dõi có sao cạnh tên)
