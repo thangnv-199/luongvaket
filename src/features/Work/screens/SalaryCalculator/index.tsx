@@ -23,29 +23,6 @@ import { tyLeDongTheoThang } from '../../utils/socialInsurance';
 
 const tien = (soTien: number) => formatLuong(soTien, true);
 
-const Chip = ({
-  nhan,
-  selected,
-  onPress,
-}: {
-  nhan: string;
-  selected: boolean;
-  onPress: () => void;
-}) => (
-  <Pressable
-    accessibilityRole="radio"
-    accessibilityState={{ selected }}
-    onPress={onPress}
-    className={`flex-1 items-center rounded-lg border py-2 ${
-      selected ? 'border-primary bg-primary/10' : 'border-border'
-    }`}
-  >
-    <Text size="sm" className={selected ? 'font-medium text-primary' : 'text-foreground'}>
-      {nhan}
-    </Text>
-  </Pressable>
-);
-
 const Tab = ({
   nhan,
   selected,
@@ -131,7 +108,8 @@ const Dong = ({
  * @screen
  * @description Máy tính lương Gross <=> Net theo luật hiện hành: bảo hiểm bắt buộc (có trần BHXH
  * theo lương cơ sở, BHTN theo vùng), giảm trừ gia cảnh, thuế TNCN lũy tiến từng bậc, chi phí công
- * ty. Lương đóng bảo hiểm theo gross hoặc mức khác. Vùng lấy từ cài đặt chung (tab Tài khoản), số
+ * ty. Ô lương đóng bảo hiểm thực tế (không bắt buộc): trống => bảo hiểm và thuế tính theo gross; có
+ * nhập => bảo hiểm và thuế tính theo lương đóng bảo hiểm, net = gross - bảo hiểm - thuế. Vùng lấy từ cài đặt chung (tab Tài khoản), số
  * người phụ thuộc theo danh sách người phụ thuộc tháng này (chỉnh tạm được để thử, không lưu)
  * @author thangnv
  * @createdAt 10/12/2026
@@ -149,21 +127,23 @@ export default function SalaryCalculator() {
 
   const [tuGross, setTuGross] = useState(true);
   const [soTien, setSoTien] = useState(params?.gross ? formatTienKhiGo(String(params.gross)) : '');
-  const [dongTheoGross, setDongTheoGross] = useState(true);
   const [luongDongBh, setLuongDongBh] = useState('');
 
   const tyLe = tyLeDongTheoThang(thangHienTaiIso());
   const giaTri = tienSangSo(soTien);
+  // Trống => tính như cũ theo gross
+  const giaTriDongBh = tienSangSo(luongDongBh) || null;
 
   const ketQua = useMemo(() => {
     if (!giaTri) return null;
     const thamSo = {
       soNguoiPhuThuoc,
       vung,
-      luongDongBh: dongTheoGross ? null : tienSangSo(luongDongBh),
+      luongDongBh: giaTriDongBh,
+      thueTheoLuongDongBh: true,
     };
     return tuGross ? tinhLuongTuGross(giaTri, thamSo) : tinhLuongTuNet(giaTri, thamSo);
-  }, [giaTri, soNguoiPhuThuoc, vung, dongTheoGross, luongDongBh, tuGross]);
+  }, [giaTri, soNguoiPhuThuoc, vung, giaTriDongBh, tuGross]);
 
   return (
     <KeyboardAvoidingView
@@ -201,29 +181,20 @@ export default function SalaryCalculator() {
           </VStack>
 
           <VStack space="xs">
-            <Nhan>Lương đóng bảo hiểm</Nhan>
-            <HStack className="gap-2">
-              <Chip
-                nhan="Theo lương gross"
-                selected={dongTheoGross}
-                onPress={() => setDongTheoGross(true)}
+            <Nhan>Lương đóng bảo hiểm thực tế (VNĐ/tháng)</Nhan>
+            <Input className="h-11">
+              <InputField
+                value={luongDongBh}
+                onChangeText={(text) => setLuongDongBh(formatTienKhiGo(text))}
+                placeholder="Không bắt buộc, VD: 6.000.000"
+                keyboardType="number-pad"
               />
-              <Chip
-                nhan="Mức khác"
-                selected={!dongTheoGross}
-                onPress={() => setDongTheoGross(false)}
-              />
-            </HStack>
-            {!dongTheoGross && (
-              <Input className="h-11">
-                <InputField
-                  value={luongDongBh}
-                  onChangeText={(text) => setLuongDongBh(formatTienKhiGo(text))}
-                  placeholder="Mức lương đóng BHXH, VD: 6.000.000"
-                  keyboardType="number-pad"
-                />
-              </Input>
-            )}
+            </Input>
+            <Text size="xs" className="text-muted-foreground">
+              {giaTriDongBh
+                ? 'Bảo hiểm và thuế TNCN tính theo lương đóng bảo hiểm'
+                : 'Để trống nếu đóng bảo hiểm đúng lương hợp đồng (tính theo lương gross)'}
+            </Text>
           </VStack>
 
           <CalculationSettingSummary />
@@ -307,6 +278,9 @@ export default function SalaryCalculator() {
                 <Text className="font-semibold text-muted-foreground">Chi tiết</Text>
                 <VStack className="rounded-2xl bg-secondary px-4 py-3">
                   <Dong nhan="Lương gross" giaTri={ketQua.gross} dam />
+                  {!!giaTriDongBh && (
+                    <Dong nhan="Lương đóng bảo hiểm" giaTri={ketQua.luongDongBh} />
+                  )}
                   <Dong
                     nhan={`BHXH (${formatTyLe(tyLe.nguoiLaoDong.bhxh)})`}
                     giaTri={ketQua.nguoiLaoDong.bhxh}
@@ -329,7 +303,15 @@ export default function SalaryCalculator() {
                     </Text>
                   )}
                   <Divider className="my-1 opacity-50" />
-                  <Dong nhan="Thu nhập trước thuế" giaTri={ketQua.thuNhapTruocThue} dam />
+                  <Dong
+                    nhan={
+                      giaTriDongBh
+                        ? 'Thu nhập trước thuế (theo lương đóng BH)'
+                        : 'Thu nhập trước thuế'
+                    }
+                    giaTri={ketQua.thuNhapTruocThue}
+                    dam
+                  />
                   <Dong nhan="Giảm trừ bản thân" giaTri={ketQua.giamTruBanThan} am />
                   {soNguoiPhuThuoc > 0 && (
                     <Dong

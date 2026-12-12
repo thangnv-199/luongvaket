@@ -5,6 +5,8 @@ export interface IThamSoTinhLuong {
   soNguoiPhuThuoc: number;
   vung: EVUNG_LUONG;
   luongDongBh: number | null; // null = đóng bảo hiểm trên lương gross
+  /** true + có luongDongBh => thu nhập chịu thuế = lương đóng bảo hiểm thay vì gross */
+  thueTheoLuongDongBh?: boolean;
   thang?: string; // YYYY-MM, tháng áp dụng luật (mặc định tháng hiện tại)
 }
 
@@ -34,7 +36,8 @@ export interface IKetQuaTinhLuong {
   biGioiHanTranBhtn: boolean; // lương đóng vượt trần BHTN
   nguoiLaoDong: IBaoHiemBen;
   congTy: IBaoHiemBen;
-  thuNhapTruocThue: number; // gross - bảo hiểm người lao động
+  thuNhapChiuThue: number; // gross, hoặc lương đóng bảo hiểm nếu thueTheoLuongDongBh
+  thuNhapTruocThue: number; // thu nhập chịu thuế - bảo hiểm người lao động
   giamTruBanThan: number;
   giamTruPhuThuoc: number;
   thuNhapTinhThue: number;

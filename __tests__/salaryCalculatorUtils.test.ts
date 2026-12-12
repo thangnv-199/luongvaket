@@ -53,6 +53,22 @@ describe('features/Work/utils/salaryCalculator', () => {
     expect(kq.net).toBeCloseTo(14.37 * TR);
   });
 
+  it('tinhLuongTuGross: tính thuế theo lương đóng bảo hiểm', () => {
+    const thamSo = { ...THAM_SO, luongDongBh: 20 * TR, thueTheoLuongDongBh: true };
+    const kq = tinhLuongTuGross(40 * TR, thamSo);
+    // Bảo hiểm 10,5% × 20tr = 2,1tr; tính thuế 20 - 2,1 - 15,5 = 2,4tr => 5% = 120k
+    expect(kq.nguoiLaoDong.tong).toBeCloseTo(2.1 * TR);
+    expect(kq.thuNhapChiuThue).toBe(20 * TR);
+    expect(kq.thuNhapTinhThue).toBeCloseTo(2.4 * TR);
+    expect(kq.thue).toBeCloseTo(0.12 * TR);
+    expect(kq.net).toBeCloseTo(37.78 * TR);
+    expect(tinhLuongTuNet(kq.net, thamSo).gross).toBe(40 * TR);
+    // Không bật cờ => vẫn tính thuế trên gross
+    expect(tinhLuongTuGross(40 * TR, { ...THAM_SO, luongDongBh: 20 * TR }).thuNhapChiuThue).toBe(
+      40 * TR
+    );
+  });
+
   it('tinhLuongTuNet: quy đổi ngược khớp với gross', () => {
     expect(tinhLuongTuNet(26_215_000, THAM_SO).gross).toBe(30 * TR);
     const kq = tinhLuongTuNet(50 * TR, { ...THAM_SO, soNguoiPhuThuoc: 1 });

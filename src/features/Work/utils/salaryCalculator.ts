@@ -52,7 +52,9 @@ const tinhBaoHiem = (luongBhxh: number, luongBhtn: number, tyLe: ITyLeDongBen): 
  * - Bảo hiểm người lao động: BHXH 8% + BHYT 1,5% trên lương đóng (tối đa 20 × lương cơ sở),
  *   BHTN 1% (tối đa 20 × lương tối thiểu vùng). Lương đóng mặc định = gross
  * - Thu nhập tính thuế = gross - bảo hiểm - giảm trừ bản thân - giảm trừ người phụ thuộc
- *   (coi toàn bộ gross là thu nhập chịu thuế, chưa trừ phụ cấp miễn thuế)
+ *   (coi toàn bộ gross là thu nhập chịu thuế, chưa trừ phụ cấp miễn thuế). Cờ
+ *   `thueTheoLuongDongBh` + có `luongDongBh` => thay gross bằng lương đóng bảo hiểm (lương thực tế
+ *   khai với cơ quan bảo hiểm/thuế khác lương hợp đồng)
  * - Thuế theo biểu lũy tiến; net = gross - bảo hiểm - thuế
  */
 export const tinhLuongTuGross = (gross: number, thamSo: IThamSoTinhLuong): IKetQuaTinhLuong => {
@@ -69,7 +71,9 @@ export const tinhLuongTuGross = (gross: number, thamSo: IThamSoTinhLuong): IKetQ
   const congTy = tinhBaoHiem(luongBhxh, luongBhtn, tyLe.congTy);
 
   const giamTru = dongApDung(GIAM_TRU_GIA_CANH, thang);
-  const thuNhapTruocThue = Math.max(0, gross - nguoiLaoDong.tong);
+  const thuNhapChiuThue =
+    thamSo.thueTheoLuongDongBh && thamSo.luongDongBh !== null ? thamSo.luongDongBh : gross;
+  const thuNhapTruocThue = Math.max(0, thuNhapChiuThue - nguoiLaoDong.tong);
   const giamTruBanThan = giamTru.banThan;
   const giamTruPhuThuoc = giamTru.nguoiPhuThuoc * thamSo.soNguoiPhuThuoc;
   const thuNhapTinhThue = Math.max(0, thuNhapTruocThue - giamTruBanThan - giamTruPhuThuoc);
@@ -83,6 +87,7 @@ export const tinhLuongTuGross = (gross: number, thamSo: IThamSoTinhLuong): IKetQ
     biGioiHanTranBhtn: luongDongBh > tranBhtn,
     nguoiLaoDong,
     congTy,
+    thuNhapChiuThue,
     thuNhapTruocThue,
     giamTruBanThan,
     giamTruPhuThuoc,
