@@ -10,7 +10,7 @@ import { useAppNavigation } from 'src/configs/navigation';
 import { useAppTheme } from 'src/configs/theme';
 import { SCREENS_NAME } from 'src/constants';
 import { hienLuongAtom, useGetDanhSachMucDong } from '../../services';
-import { formatLuong, formatPhanTram, isoSangThangHienThi } from '../../utils';
+import { formatSoTien, formatPhanTram, isoSangThangHienThi } from '../../utils';
 import { phanTramMucDongSoVoiMucTruoc } from '../../utils/socialInsurance';
 import ToggleSalaryButton from '../ToggleSalaryButton';
 
@@ -72,7 +72,7 @@ export default function ContributionLevelSection({
                   <Text className="w-[72px] text-muted-foreground">
                     {isoSangThangHienThi(item.tuThang)}
                   </Text>
-                  <Text className="flex-1 font-medium">{formatLuong(item.soTien, hienLuong)}</Text>
+                  <Text className="flex-1 font-medium">{formatSoTien(item.soTien, hienLuong)}</Text>
                   {thayDoi !== undefined && (
                     <Text
                       size="sm"

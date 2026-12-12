@@ -17,7 +17,7 @@ import {
   MUC_DO_VAN_DE_LABEL,
   TY_LE_DONG_THAP_CANH_BAO,
 } from '../../services';
-import { formatLuong } from '../../utils';
+import { formatSoTien } from '../../utils';
 
 /**
  * @component
@@ -91,13 +91,13 @@ export default function InsuranceCheckSection({
           <Text size="sm" className="text-muted-foreground">
             Ước tính hiện tại{' '}
             <Text size="sm" className="font-semibold text-foreground">
-              {formatLuong(luongHuu.hienTai, hienLuong)}
+              {formatSoTien(luongHuu.hienTai, hienLuong)}
             </Text>
             /tháng. Nếu các khoảng đóng thấp được đóng theo lương gross:{' '}
             <Text size="sm" className="font-semibold text-primary">
-              {formatLuong(luongHuu.neuDongDu, hienLuong)}
+              {formatSoTien(luongHuu.neuDongDu, hienLuong)}
             </Text>
-            /tháng (+{formatLuong(luongHuu.neuDongDu - luongHuu.hienTai, hienLuong)}).
+            /tháng (+{formatSoTien(luongHuu.neuDongDu - luongHuu.hienTai, hienLuong)}).
           </Text>
         </VStack>
       )}

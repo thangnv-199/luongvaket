@@ -8,7 +8,7 @@ import { Text } from 'src/components/ui/text';
 import { VStack } from 'src/components/ui/vstack';
 import { useAppTheme } from 'src/configs/theme';
 import { hienLuongAtom, ICotThuNhap } from '../../services';
-import { formatLuong } from '../../utils';
+import { formatSoTien } from '../../utils';
 import { formatTienRutGon } from '../../utils/income';
 
 interface IIncomeBarChartProps {
@@ -64,12 +64,12 @@ export default function IncomeBarChart({ cot, chonBanDau, onXemChiTietNam }: IIn
               {dangChon.tieuDe}
             </Text>
             <Text className="font-semibold">
-              {formatLuong(dangChon.luong + dangChon.khac, hienLuong)}
+              {formatSoTien(dangChon.luong + dangChon.khac, hienLuong)}
             </Text>
           </HStack>
           <Text size="xs" className="text-right text-muted-foreground">
-            Lương {formatLuong(dangChon.luong, hienLuong)} · Ngoài lương{' '}
-            {formatLuong(dangChon.khac, hienLuong)}
+            Lương {formatSoTien(dangChon.luong, hienLuong)} · Ngoài lương{' '}
+            {formatSoTien(dangChon.khac, hienLuong)}
           </Text>
           {!!onXemChiTietNam && (
             <Pressable
@@ -99,7 +99,7 @@ export default function IncomeBarChart({ cot, chonBanDau, onXemChiTietNam }: IIn
               <Pressable
                 key={item.nhan}
                 accessibilityRole="button"
-                accessibilityLabel={`${item.tieuDe}: ${formatLuong(tong, hienLuong)}`}
+                accessibilityLabel={`${item.tieuDe}: ${formatSoTien(tong, hienLuong)}`}
                 onPress={() => setChon(index)}
                 className={`h-full flex-1 justify-end ${
                   index === chon ? 'opacity-100' : 'opacity-50'

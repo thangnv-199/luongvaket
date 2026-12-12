@@ -1,6 +1,6 @@
 import type { IMucLuong, INoiLamViec } from '../src/features/Work/services/Work.type';
 import {
-  formatLuong,
+  formatSoTien,
   formatPhanTram,
   formatSoThang,
   formatTienKhiGo,
@@ -112,14 +112,14 @@ describe('features/Work/utils', () => {
     expect(tomTat.hienTai).toEqual([]);
   });
 
-  it('formatTienKhiGo / tienSangSo / formatLuong', () => {
+  it('formatTienKhiGo / tienSangSo / formatSoTien', () => {
     expect(formatTienKhiGo('0025000000')).toBe('25.000.000');
     expect(formatTienKhiGo('25.000.0001')).toBe('250.000.001');
     expect(formatTienKhiGo('')).toBe('');
     expect(tienSangSo('25.000.000')).toBe(25000000);
     expect(tienSangSo('')).toBe(0);
-    expect(formatLuong(25000000, true)).toBe('25.000.000đ');
-    expect(formatLuong(25000000, false)).toBe('••••••đ');
+    expect(formatSoTien(25000000, true)).toBe('25.000.000đ');
+    expect(formatSoTien(25000000, false)).toBe('••••••đ');
     expect(formatPhanTram(25)).toBe('+25%');
     expect(formatPhanTram(-5)).toBe('-5%');
   });

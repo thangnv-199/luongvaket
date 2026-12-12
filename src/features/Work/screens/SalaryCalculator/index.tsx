@@ -15,13 +15,13 @@ import { SCREENS_NAME } from 'src/constants';
 import { vungLuongAtom } from '../../services';
 import CalculationSettingSummary from '../../components/CalculationSettingSummary';
 import useNguoiPhuThuoc from '../../hooks/useNguoiPhuThuoc';
-import { formatLuong, formatTienKhiGo, thangHienTaiIso, tienSangSo } from '../../utils';
+import { formatSoTien, formatTienKhiGo, thangHienTaiIso, tienSangSo } from '../../utils';
 import { formatTyLe } from '../../utils/pension';
 import { tinhLuongTuGross, tinhLuongTuNet } from '../../utils/salaryCalculator';
 import { formatTienRutGon } from '../../utils/income';
 import { tyLeDongTheoThang } from '../../utils/socialInsurance';
 
-const tien = (soTien: number) => formatLuong(soTien, true);
+const tien = (soTien: number) => formatSoTien(soTien, true);
 
 const Tab = ({
   nhan,

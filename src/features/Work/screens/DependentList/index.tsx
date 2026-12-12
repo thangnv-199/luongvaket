@@ -16,7 +16,7 @@ import { useAppTheme } from 'src/configs/theme';
 import { SCREENS_NAME } from 'src/constants';
 import useNguoiPhuThuoc from '../../hooks/useNguoiPhuThuoc';
 import { INguoiPhuThuoc, QUAN_HE_PHU_THUOC_LABEL } from '../../services';
-import { formatLuong, isoSangThangHienThi, thangHienTaiIso } from '../../utils';
+import { formatSoTien, isoSangThangHienThi, thangHienTaiIso } from '../../utils';
 import { ITrangThaiPhuThuoc, mucGiamTruMoiNguoi, trangThaiPhuThuoc } from '../../utils/dependent';
 
 const NHAN_TRANG_THAI: Record<ITrangThaiPhuThuoc, string> = {
@@ -124,9 +124,9 @@ export default function DependentList() {
               </Text>
             </HStack>
             <Text size="sm" className="text-muted-foreground">
-              Giảm trừ {formatLuong(moiNguoi, true)}/người/tháng
+              Giảm trừ {formatSoTien(moiNguoi, true)}/người/tháng
               {soNguoiThangNay > 0
-                ? ` · tổng ${formatLuong(moiNguoi * soNguoiThangNay, true)}/tháng`
+                ? ` · tổng ${formatSoTien(moiNguoi * soNguoiThangNay, true)}/tháng`
                 : ''}
             </Text>
             <Text size="xs" className="mt-1 text-muted-foreground">

@@ -8,7 +8,7 @@ import { useAppNavigation } from 'src/configs/navigation';
 import { useAppTheme } from 'src/configs/theme';
 import { SCREENS_NAME } from 'src/constants';
 import { hienLuongAtom, IThongKeThuNhap } from '../../services';
-import { formatLuong, formatPhanTram } from '../../utils';
+import { formatSoTien, formatPhanTram } from '../../utils';
 
 interface IIncomeOverviewProps {
   thongKe: IThongKeThuNhap;
@@ -44,17 +44,17 @@ export default function IncomeOverview({ thongKe, nam, laNamNay }: IIncomeOvervi
       <VStack className="gap-3 rounded-2xl bg-primary/10 p-4">
         <HStack className="items-start">
           <ChiSo
-            giaTri={formatLuong(thongKe.tong, hienLuong)}
-            nhan={nam === null ? 'Tổng thu nhập từ trước tới nay' : `Tổng thu nhập ${nam}`}
+            giaTri={formatSoTien(thongKe.tong, hienLuong)}
+            nhan={nam === null ? 'Tổng thu nhập' : `Thu nhập năm ${nam}`}
           />
           <ChiSo
-            giaTri={formatLuong(thongKe.binhQuanThang, hienLuong)}
-            nhan={`Bình quân/tháng (${thongKe.soThangCoThuNhap} tháng)`}
+            giaTri={formatSoTien(thongKe.binhQuanThang, hienLuong)}
+            nhan={`Bình quân/tháng\n(${thongKe.soThangCoThuNhap} tháng)`}
           />
         </HStack>
         <HStack className="items-start">
-          <ChiSo giaTri={formatLuong(thongKe.tongLuong, hienLuong)} nhan="Lương" />
-          <ChiSo giaTri={formatLuong(thongKe.tongKhac, hienLuong)} nhan="Ngoài lương" />
+          <ChiSo giaTri={formatSoTien(thongKe.tongLuong, hienLuong)} nhan="Lương" />
+          <ChiSo giaTri={formatSoTien(thongKe.tongKhac, hienLuong)} nhan="Ngoài lương" />
         </HStack>
 
         {soVoiNamTruoc !== null && (

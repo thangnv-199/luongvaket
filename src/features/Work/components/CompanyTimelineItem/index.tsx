@@ -8,7 +8,7 @@ import { Text } from 'src/components/ui/text';
 import { VStack } from 'src/components/ui/vstack';
 import { useAppTheme } from 'src/configs/theme';
 import { HINH_THUC_LAM_VIEC_LABEL, IMucLuong, INhomCongTy, INoiLamViec } from '../../services';
-import { formatKhoangThoiGian, formatLuong, formatSoThang, tongSoThang } from '../../utils';
+import { formatKhoangThoiGian, formatSoTien, formatSoThang, tongSoThang } from '../../utils';
 
 interface ICompanyTimelineItemProps {
   data: INhomCongTy;
@@ -92,7 +92,7 @@ export default function CompanyTimelineItem({
                   <HStack className="mt-1 items-center gap-1.5">
                     <Ionicon name="cash-outline" size={16} color={theme.SUCCESS_GREEN} />
                     <Text size="sm" className="font-medium">
-                      {formatLuong(luongGanNhat.soTien, hienLuong)}
+                      {formatSoTien(luongGanNhat.soTien, hienLuong)}
                     </Text>
                   </HStack>
                 )}

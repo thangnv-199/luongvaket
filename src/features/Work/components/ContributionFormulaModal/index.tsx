@@ -4,7 +4,7 @@ import { HStack } from 'src/components/ui/hstack';
 import { Text } from 'src/components/ui/text';
 import { VStack } from 'src/components/ui/vstack';
 import { HE_SO_TRAN_LUONG_DONG, ITyLeDongBen, LUONG_CO_SO, TY_LE_DONG } from '../../services';
-import { formatLuong, isoSangThangHienThi } from '../../utils';
+import { formatSoTien, isoSangThangHienThi } from '../../utils';
 import InfoModal, { InfoBullet, InfoSection } from '../InfoModal';
 
 interface IContributionFormulaModalProps {
@@ -101,8 +101,8 @@ export default function ContributionFormulaModal({
       <InfoSection tieuDe="Mức trần">
         <InfoBullet>
           Mức lương tính đóng tối đa {HE_SO_TRAN_LUONG_DONG} × lương cơ sở. Hiện tại:{' '}
-          {HE_SO_TRAN_LUONG_DONG} × {formatLuong(luongCoSoHienTai.soTien, true)} ={' '}
-          {formatLuong(luongCoSoHienTai.soTien * HE_SO_TRAN_LUONG_DONG, true)} (từ{' '}
+          {HE_SO_TRAN_LUONG_DONG} × {formatSoTien(luongCoSoHienTai.soTien, true)} ={' '}
+          {formatSoTien(luongCoSoHienTai.soTien * HE_SO_TRAN_LUONG_DONG, true)} (từ{' '}
           {isoSangThangHienThi(luongCoSoHienTai.tuThang)}).
         </InfoBullet>
         <InfoBullet>

@@ -18,7 +18,7 @@ import {
   SO_THANG_NGHI_DE_RUT,
   TY_LE_DUOI_1_NAM,
 } from '../../services';
-import { formatLuong, formatSoThang, isoSangThangHienThi } from '../../utils';
+import { formatSoTien, formatSoThang, isoSangThangHienThi } from '../../utils';
 import InfoModal, { InfoBullet, InfoSection } from '../InfoModal';
 
 interface IOneTimeWithdrawalModalProps {
@@ -68,7 +68,7 @@ export default function OneTimeWithdrawalModal({
   data,
 }: IOneTimeWithdrawalModalProps) {
   const hien = useAtomValue(hienLuongAtom);
-  const tien = (soTien: number) => formatLuong(soTien, hien);
+  const tien = (soTien: number) => formatSoTien(soTien, hien);
   const leChuyenSang = data.soThangTruoc2014 % 12;
   const daNghiDu = data.soThangDaNghi !== null && data.soThangDaNghi >= SO_THANG_NGHI_DE_RUT;
 

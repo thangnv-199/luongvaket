@@ -10,7 +10,7 @@ import { useAppNavigation } from 'src/configs/navigation';
 import { useAppTheme } from 'src/configs/theme';
 import { SCREENS_NAME } from 'src/constants';
 import { hienLuongAtom, IThuNhapKhac, LOAI_THU_NHAP_KHAC_LABEL } from '../../services';
-import { formatLuong, isoSangThangHienThi } from '../../utils';
+import { formatSoTien, isoSangThangHienThi } from '../../utils';
 
 interface IOtherIncomeSectionProps {
   dsKhac: IThuNhapKhac[]; // mới nhất trước, lọc lấy khoản không gắn nơi làm việc
@@ -70,7 +70,7 @@ export default function OtherIncomeSection({ dsKhac, nam, thangGoiY }: IOtherInc
                   <Text className="flex-1 font-medium" numberOfLines={1}>
                     {LOAI_THU_NHAP_KHAC_LABEL[item.loai]}
                   </Text>
-                  <Text className="font-medium">{formatLuong(item.soTien, hienLuong)}</Text>
+                  <Text className="font-medium">{formatSoTien(item.soTien, hienLuong)}</Text>
                 </HStack>
                 {!!item.ghiChu && (
                   <Text size="sm" numberOfLines={1} className="ml-[80px] text-muted-foreground">

@@ -12,7 +12,7 @@ import { iconMocSuNghiep } from 'src/features/Work/components/CareerMilestoneIte
 import useTimelineSuNghiep from 'src/features/Work/hooks/useTimelineSuNghiep';
 import { hienLuongAtom, useGetDanhSachNoiLamViec } from 'src/features/Work/services';
 import {
-  formatLuong,
+  formatSoTien,
   formatPhanTram,
   formatSoThang,
   isoSangThangHienThi,
@@ -58,14 +58,14 @@ export default function CareerCard() {
       moTa: suNghiep.dangLam
         ? `${congTy.tenCongTy} · ${congTy.soThang ? formatSoThang(congTy.soThang) : 'mới vào'}`
         : `Gần nhất: ${viTri.chucDanh} · ${congTy.tenCongTy}`,
-      benPhai: suNghiep.tongSoThang > 0 && (
-        <VStack className="items-end">
-          <Text className="font-semibold">{formatSoThang(suNghiep.tongSoThang)}</Text>
-          <Text size="xs" className="text-muted-foreground">
-            đi làm
-          </Text>
-        </VStack>
-      ),
+      // benPhai: suNghiep.tongSoThang > 0 && (
+      //   <VStack className="items-end">
+      //     <Text className="font-semibold">{formatSoThang(suNghiep.tongSoThang)}</Text>
+      //     <Text size="xs" className="text-muted-foreground">
+      //       đi làm
+      //     </Text>
+      //   </VStack>
+      // ),
       tab: 'congTy',
     },
   ];
@@ -100,7 +100,7 @@ export default function CareerCard() {
           </Text>
         ) : moc.soTien !== null ? (
           <Text size="sm" className="font-semibold">
-            {formatLuong(moc.soTien, hien)}
+            {formatSoTien(moc.soTien, hien)}
           </Text>
         ) : null,
       tab: 'cotMoc',

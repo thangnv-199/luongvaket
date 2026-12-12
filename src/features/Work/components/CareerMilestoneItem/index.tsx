@@ -6,7 +6,7 @@ import { Text } from 'src/components/ui/text';
 import { VStack } from 'src/components/ui/vstack';
 import { useAppTheme } from 'src/configs/theme';
 import { ELOAI_MOC_SU_NGHIEP, ELOAI_MOC_TU_THEM, IMocSuNghiep } from '../../services';
-import { formatLuong, formatPhanTram, isoSangThangHienThi } from '../../utils';
+import { formatSoTien, formatPhanTram, isoSangThangHienThi } from '../../utils';
 
 const ICON_LOAI: Record<ELOAI_MOC_SU_NGHIEP, IoniconProps['name']> = {
   [ELOAI_MOC_SU_NGHIEP.BAT_DAU]: 'flag-outline',
@@ -96,7 +96,7 @@ export default function CareerMilestoneItem({
           )}
           {moc.soTien !== null && (
             <Text size="sm" className="font-semibold">
-              {formatLuong(moc.soTien, hienLuong)}
+              {formatSoTien(moc.soTien, hienLuong)}
             </Text>
           )}
         </HStack>

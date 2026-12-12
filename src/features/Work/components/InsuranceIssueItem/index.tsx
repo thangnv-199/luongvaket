@@ -18,7 +18,7 @@ import {
   VUNG_LUONG_LABEL,
   vanDeDaBoQuaAtom,
 } from '../../services';
-import { formatLuong, formatSoThang, isoSangThangHienThi } from '../../utils';
+import { formatSoTien, formatSoThang, isoSangThangHienThi } from '../../utils';
 import { InfoBullet } from '../InfoModal';
 
 type IAppNavigation = ReturnType<typeof useAppNavigation>;
@@ -102,9 +102,9 @@ const noiDungVanDe = (
           vanDe.tu,
           vanDe.den,
           vanDe.soThang
-        )} đóng trên ${formatLuong(vanDe.mucDong, hienLuong)}, thấp hơn mức tối thiểu ${
+        )} đóng trên ${formatSoTien(vanDe.mucDong, hienLuong)}, thấp hơn mức tối thiểu ${
           VUNG_LUONG_LABEL[vanDe.vung]
-        } ${formatLuong(vanDe.mucToiThieu, hienLuong)}.`,
+        } ${formatSoTien(vanDe.mucToiThieu, hienLuong)}.`,
         nenLam: [
           'Kiểm tra lại mức đóng đã nhập và vùng lương của nơi làm việc (theo địa bàn công ty hoạt động)',
           'Tiền lương đóng BHXH không được thấp hơn lương tối thiểu vùng: đề nghị công ty điều chỉnh và truy đóng phần chênh lệch',
@@ -132,13 +132,16 @@ const noiDungVanDe = (
     case ELOAI_VAN_DE_BHXH.DONG_THAP:
       return {
         tieuDe: 'Mức đóng thấp so với lương',
-        moTa: `${vanDe.donVi}: ${khoang(vanDe.tu, vanDe.den, vanDe.soThang)} mức đóng ${formatLuong(
-          vanDe.mucDong,
-          hienLuong
-        )} chỉ khoảng ${vanDe.tyLe}% lương gross ước tính ${formatLuong(
+        moTa: `${vanDe.donVi}: ${khoang(
+          vanDe.tu,
+          vanDe.den,
+          vanDe.soThang
+        )} mức đóng ${formatSoTien(vanDe.mucDong, hienLuong)} chỉ khoảng ${
+          vanDe.tyLe
+        }% lương gross ước tính ${formatSoTien(
           vanDe.grossUocTinh,
           hienLuong
-        )} (từ lương thực nhận). Quỹ BHXH nhận ít hơn khoảng ${formatLuong(
+        )} (từ lương thực nhận). Quỹ BHXH nhận ít hơn khoảng ${formatSoTien(
           vanDe.chenhLechMoiThang,
           hienLuong
         )}/tháng (cả bạn và công ty).`,

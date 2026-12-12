@@ -10,7 +10,7 @@ import { useAppNavigation } from 'src/configs/navigation';
 import { useAppTheme } from 'src/configs/theme';
 import { SCREENS_NAME } from 'src/constants';
 import { hienLuongAtom, LOAI_THU_NHAP_KHAC_LABEL, useGetDanhSachThuNhapKhac } from '../../services';
-import { formatLuong, isoSangThangHienThi } from '../../utils';
+import { formatSoTien, isoSangThangHienThi } from '../../utils';
 
 interface IBonusSectionProps {
   /** null = nơi làm việc chưa lưu (form thêm mới): bấm thêm => gọi luuTruoc lấy id trước */
@@ -72,7 +72,7 @@ export default function BonusSection({ noiLamViecId, luuTruoc }: IBonusSectionPr
                 <Text className="flex-1 font-medium" numberOfLines={1}>
                   {LOAI_THU_NHAP_KHAC_LABEL[item.loai]}
                 </Text>
-                <Text className="font-medium">{formatLuong(item.soTien, hienLuong)}</Text>
+                <Text className="font-medium">{formatSoTien(item.soTien, hienLuong)}</Text>
               </HStack>
               {!!item.ghiChu && (
                 <Text size="sm" numberOfLines={1} className="ml-[80px] text-muted-foreground">

@@ -1,5 +1,5 @@
 import moment from 'moment';
-import { formatLuong } from 'src/features/Work/utils';
+import { formatSoTien } from 'src/features/Work/utils';
 import { DS_LOAI_DAU_TU } from '../services/Investment.config';
 // Chỉ import type/hằng số (không kéo theo SQLite) để test được thuần JS
 import {
@@ -283,7 +283,7 @@ const lamTronTien = (soTien: number, tienTe: ETIEN_TE) =>
  * USDT 1234.5 => "1.234,5 USDT"
  */
 export const formatTien = (soTien: number, hien = true, tienTe: ETIEN_TE = ETIEN_TE.VND) => {
-  if (tienTe === ETIEN_TE.VND) return formatLuong(soTien, hien);
+  if (tienTe === ETIEN_TE.VND) return formatSoTien(soTien, hien);
   return `${hien ? formatSoThapPhan(soTien, 2) : '••••••'}${kyHieuTien(tienTe)}`;
 };
 

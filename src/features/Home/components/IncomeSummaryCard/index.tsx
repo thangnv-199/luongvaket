@@ -12,7 +12,7 @@ import { hienLuongAtom } from 'src/features/Work/services';
 import type { IDuLieuThuNhap } from 'src/features/Work/services/Income.type';
 import {
   chiSoThang,
-  formatLuong,
+  formatSoTien,
   formatPhanTram,
   phanTramThayDoi,
   thangHienTaiIso,
@@ -115,7 +115,7 @@ export default function IncomeSummaryCard({
             </VStack>
 
             <VStack className="items-end">
-              <Text className="font-semibold">{formatLuong(dong.soTien, hien)}</Text>
+              <Text className="font-semibold">{formatSoTien(dong.soTien, hien)}</Text>
               {dong.thayDoi && (
                 <Text size="xs" className="text-muted-foreground">
                   <Text size="xs" className={mauThayDoi(dong.thayDoi.phanTram)}>

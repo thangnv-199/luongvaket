@@ -148,7 +148,7 @@ export const formatTienKhiGo = (text: string) =>
 export const tienSangSo = (text: string) => Number(text.replace(/\D/g, '') || 0);
 
 /** Số tiền hiển thị, ẩn => "••••••đ" */
-export const formatLuong = (soTien: number, hien: boolean) =>
+export const formatSoTien = (soTien: number, hien: boolean) =>
   hien ? `${themDauCham(String(Math.round(soTien)))}đ` : '••••••đ';
 
 /** % thay đổi từ cũ sang mới, làm tròn số nguyên: 20tr => 25tr = 25 */

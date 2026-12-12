@@ -21,7 +21,7 @@ interface IInvestmentListCardProps {
  * @component
  * @description Thẻ "Đầu tư" ở Trang chủ: mỗi danh mục đang hiện ở tab Đầu tư 1 dòng (đúng thứ tự
  * tab Đầu tư, kể cả danh mục chưa có giao dịch => "Chưa có giao dịch") (số lượng đang giữ + số
- * tiền đã đầu tư = vốn của phần đang giữ), theo tiền tệ của danh mục (vàng, bạc: đồng; tiền số: USDT,
+ * tiền đã đầu tư = vốn của phần đang giữ, kèm số lần tích luỹ = số giao dịch mua), theo tiền tệ của danh mục (vàng, bạc: đồng; tiền số: USDT,
  * không quy đổi, không cộng tổng). Không hiện giá trị / lãi lỗ / biến động. Chạm dòng => màn danh mục
  */
 export default function InvestmentListCard({ dsLoai, taiSan }: IInvestmentListCardProps) {
@@ -34,7 +34,7 @@ export default function InvestmentListCard({ dsLoai, taiSan }: IInvestmentListCa
       <Text className="font-semibold">Đầu tư</Text>
       <VStack className="rounded-2xl bg-secondary px-4 py-1">
         {dsLoai.map((loai, index) => {
-          const { cauHinh, dsDangGiu, tong, tongSoLuong } = taiSan.theoLoai[loai];
+          const { cauHinh, dsDangGiu, tong, tongSoLuong, soLanMua } = taiSan.theoLoai[loai];
 
           return (
             <Pressable
@@ -71,7 +71,7 @@ export default function InvestmentListCard({ dsLoai, taiSan }: IInvestmentListCa
                     {formatTien(tong.tongVon, hien, cauHinh.tienTe)}
                   </Text>
                   <Text size="xs" className="text-muted-foreground">
-                    đã đầu tư
+                    {soLanMua} lần tích luỹ
                   </Text>
                 </VStack>
               )}

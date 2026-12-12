@@ -4,7 +4,7 @@ import { useAppNavigation } from 'src/configs/navigation';
 import { SCREENS_NAME } from 'src/constants';
 import useUocTinhLuongHuu from '../../hooks/useUocTinhLuongHuu';
 import { hienLuongAtom, SO_NAM_DONG_TOI_THIEU_HUU } from '../../services';
-import { formatLuong, formatSoThang, isoSangThangHienThi } from '../../utils';
+import { formatSoTien, formatSoThang, isoSangThangHienThi } from '../../utils';
 import { formatTuoi } from '../../utils/pension';
 import WorkCard from '../WorkCard';
 
@@ -41,7 +41,7 @@ export default function PensionCard() {
               <>
                 Ước tính{' '}
                 <Text size="sm" className="font-semibold text-foreground">
-                  {formatLuong(kichBan.luongHuu, hienLuong)}
+                  {formatSoTien(kichBan.luongHuu, hienLuong)}
                 </Text>
                 /tháng
               </>

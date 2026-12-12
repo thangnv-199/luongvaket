@@ -3,7 +3,7 @@ import { HStack } from 'src/components/ui/hstack';
 import { Text } from 'src/components/ui/text';
 import { VStack } from 'src/components/ui/vstack';
 import { hienLuongAtom, ITomTatCongViec, ITomTatLuong } from '../../services';
-import { formatLuong, formatPhanTram, formatSoThang } from '../../utils';
+import { formatSoTien, formatPhanTram, formatSoThang } from '../../utils';
 
 interface IWorkplaceSummaryProps {
   tomTat: ITomTatCongViec;
@@ -39,7 +39,7 @@ export default function WorkplaceSummary({ tomTat, tomTatLuong }: IWorkplaceSumm
 
       {!!hienTai && (
         <HStack className="items-start">
-          <ChiSo giaTri={formatLuong(hienTai.soTien, hienLuong)} nhan="Lương thực nhận hiện tại" />
+          <ChiSo giaTri={formatSoTien(hienTai.soTien, hienLuong)} nhan="Lương thực nhận hiện tại" />
           {phanTramTang !== null && (
             <ChiSo giaTri={formatPhanTram(phanTramTang)} nhan="So với mức lương đầu tiên" />
           )}

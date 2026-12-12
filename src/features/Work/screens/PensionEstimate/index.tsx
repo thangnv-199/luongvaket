@@ -23,7 +23,7 @@ import {
   SO_NAM_DONG_TOI_THIEU_HUU,
   tangLuongGiaDinhAtom,
 } from '../../services';
-import { formatLuong, formatSoThang, isoSangThangHienThi } from '../../utils';
+import { formatSoTien, formatSoThang, isoSangThangHienThi } from '../../utils';
 import { formatTuoi, formatTyLe, soNamDatToiDa } from '../../utils/pension';
 
 /** Màn trống khi thiếu dữ liệu: lời nhắn + nút đi bổ sung */
@@ -119,7 +119,7 @@ export default function PensionEstimate() {
                 Giả định tăng lương đóng mỗi năm
               </Text>
               <Text size="xs" className="text-muted-foreground">
-                Từ mức đóng gần nhất {formatLuong(uocTinh.mucDongGanNhat ?? 0, hienLuong)}, áp dụng
+                Từ mức đóng gần nhất {formatSoTien(uocTinh.mucDongGanNhat ?? 0, hienLuong)}, áp dụng
                 cho kịch bản đóng tiếp
               </Text>
             </VStack>

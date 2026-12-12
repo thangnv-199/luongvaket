@@ -24,7 +24,7 @@ import {
   VUNG_LUONG_MO_TA,
   vungLuongAtom,
 } from '../../services';
-import { formatLuong, formatSoThang, isoSangThangHienThi } from '../../utils';
+import { formatSoTien, formatSoThang, isoSangThangHienThi } from '../../utils';
 import { conHanNopHoSoTroCap } from '../../utils/socialInsurance';
 import CalculationSettingSummary from '../CalculationSettingSummary';
 import InfoModal, { InfoBullet, InfoSection } from '../InfoModal';
@@ -75,7 +75,7 @@ export default function UnemploymentBenefitModal({
 }: IUnemploymentBenefitModalProps) {
   const hien = useAtomValue(hienLuongAtom);
   const vung = useAtomValue(vungLuongAtom);
-  const tien = (soTien: number) => formatLuong(soTien, hien);
+  const tien = (soTien: number) => formatSoTien(soTien, hien);
   const conHan = conHanNopHoSoTroCap(data.soThangDaNghi);
   const luongToiThieuVung = LUONG_TOI_THIEU_VUNG[LUONG_TOI_THIEU_VUNG.length - 1];
 
@@ -109,9 +109,9 @@ export default function UnemploymentBenefitModal({
             {VUNG_LUONG_LABEL[vung]}: {VUNG_LUONG_MO_TA[vung]}
           </Text>
           <Text size="sm" className="text-muted-foreground">
-            Lương tối thiểu {formatLuong(luongToiThieuVung.mucTheoVung[vung], true)}/tháng (từ{' '}
+            Lương tối thiểu {formatSoTien(luongToiThieuVung.mucTheoVung[vung], true)}/tháng (từ{' '}
             {isoSangThangHienThi(luongToiThieuVung.tuThang)}) → trần trợ cấp{' '}
-            {formatLuong(HE_SO_TRAN_TCTN * luongToiThieuVung.mucTheoVung[vung], true)}/tháng
+            {formatSoTien(HE_SO_TRAN_TCTN * luongToiThieuVung.mucTheoVung[vung], true)}/tháng
           </Text>
         </VStack>
         <Text size="xs" className="text-muted-foreground">

@@ -4,7 +4,7 @@ import { HStack } from 'src/components/ui/hstack';
 import { Text } from 'src/components/ui/text';
 import { VStack } from 'src/components/ui/vstack';
 import { hienLuongAtom, IThuNhapCongTy } from '../../services';
-import { formatLuong } from '../../utils';
+import { formatSoTien } from '../../utils';
 
 interface IIncomeByCompanyProps {
   theoCongTy: IThuNhapCongTy[];
@@ -30,7 +30,7 @@ export default function IncomeByCompany({ theoCongTy }: IIncomeByCompanyProps) {
               <Text numberOfLines={1} className="flex-1 font-medium">
                 {item.tenCongTy}
               </Text>
-              <Text size="sm">{formatLuong(item.soTien, hienLuong)}</Text>
+              <Text size="sm">{formatSoTien(item.soTien, hienLuong)}</Text>
               <Text size="sm" className="w-10 text-right text-muted-foreground">
                 {item.phanTram}%
               </Text>

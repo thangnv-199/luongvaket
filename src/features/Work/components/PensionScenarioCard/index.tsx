@@ -4,7 +4,7 @@ import { HStack } from 'src/components/ui/hstack';
 import { Text } from 'src/components/ui/text';
 import { VStack } from 'src/components/ui/vstack';
 import { hienLuongAtom, IKichBanLuongHuu, SO_NAM_DONG_TOI_THIEU_HUU } from '../../services';
-import { formatLuong, formatSoThang } from '../../utils';
+import { formatSoTien, formatSoThang } from '../../utils';
 import { formatTyLe } from '../../utils/pension';
 
 interface IPensionScenarioCardProps {
@@ -51,7 +51,7 @@ export default function PensionScenarioCard({
       {kichBan.luongHuu !== null ? (
         <VStack className="gap-0.5">
           <Text size="2xl" className="font-semibold text-primary">
-            {formatLuong(kichBan.luongHuu, hienLuong)}
+            {formatSoTien(kichBan.luongHuu, hienLuong)}
             <Text size="sm" className="font-normal text-muted-foreground">
               {' '}
               /tháng
@@ -81,12 +81,12 @@ export default function PensionScenarioCard({
           năm)
         </Dong>
         {kichBan.tyLe !== null && <Dong nhan="Tỷ lệ hưởng">{formatTyLe(kichBan.tyLe)}</Dong>}
-        <Dong nhan="Bình quân lương đóng">{formatLuong(kichBan.mucBinhQuan, hienLuong)}</Dong>
+        <Dong nhan="Bình quân lương đóng">{formatSoTien(kichBan.mucBinhQuan, hienLuong)}</Dong>
         {kichBan.troCapMotLan > 0 && (
           <Dong
             nhan={`Trợ cấp 1 lần (đóng vượt ${String(kichBan.soNamVuot).replace('.', ',')} năm)`}
           >
-            {formatLuong(kichBan.troCapMotLan, hienLuong)}
+            {formatSoTien(kichBan.troCapMotLan, hienLuong)}
           </Dong>
         )}
       </VStack>

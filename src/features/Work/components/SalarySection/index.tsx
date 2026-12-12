@@ -12,7 +12,7 @@ import { useAppTheme } from 'src/configs/theme';
 import { SCREENS_NAME } from 'src/constants';
 import { hienLuongAtom, useGetDanhSachMucLuong } from '../../services';
 import {
-  formatLuong,
+  formatSoTien,
   formatPhanTram,
   isoSangThangHienThi,
   phanTramSoVoiMucTruoc,
@@ -76,7 +76,7 @@ export default function SalarySection({ noiLamViecId, luuTruoc }: ISalarySection
                   <Text className="w-[72px] text-muted-foreground">
                     {isoSangThangHienThi(item.tuThang)}
                   </Text>
-                  <Text className="flex-1 font-medium">{formatLuong(item.soTien, hienLuong)}</Text>
+                  <Text className="flex-1 font-medium">{formatSoTien(item.soTien, hienLuong)}</Text>
                   {thayDoi !== undefined && (
                     <Text
                       size="sm"

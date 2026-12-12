@@ -16,7 +16,7 @@ import { namCuaChiSo, thongKeThuNhap } from '../../utils/income';
 
 /**
  * @screen
- * @description Thống kê thu nhập theo năm / toàn bộ: tổng quan, biểu đồ cột (lương + ngoài lương),
+ * @description Thống kê thu nhập theo năm / toàn bộ (mặc định toàn bộ, chọn ở IncomeYearSelector): tổng quan, biểu đồ cột (lương + ngoài lương),
  * theo công ty, tăng lương, danh sách thu nhập ngoài lương. Lương tính từ các mức lương thực nhận ở
  * Nơi làm việc, ngoài lương nhập ở màn này. Nút mắt ở header ẩn/hiện số tiền
  * @author thangnv
@@ -28,9 +28,8 @@ export default function IncomeStatistics() {
 
   const thangHienTai = chiSoThang(thangHienTaiIso());
   const namNay = namCuaChiSo(thangHienTai);
-  const [namChon, setNamChon] = useState(namNay);
-  const [toanBo, setToanBo] = useState(false);
-  const nam = toanBo ? null : namChon;
+  // null = toàn bộ (mặc định)
+  const [nam, setNam] = useState<number | null>(null);
 
   // Chọn được từ năm cũ nhất có thu nhập tới năm nay (luôn có năm nay, kể cả khi chưa có dữ liệu)
   const namDau = Math.min(namNay, ...duLieu.dsNam);
@@ -57,14 +56,7 @@ export default function IncomeStatistics() {
       showsVerticalScrollIndicator={false}
     >
       <VStack space="xl">
-        <IncomeYearSelector
-          namDau={namDau}
-          namCuoi={namCuoi}
-          namChon={namChon}
-          toanBo={toanBo}
-          onChangeNam={setNamChon}
-          onChangeToanBo={setToanBo}
-        />
+        <IncomeYearSelector namDau={namDau} namCuoi={namCuoi} nam={nam} onChange={setNam} />
 
         <IncomeOverview thongKe={thongKe} nam={nam} laNamNay={nam === namNay} />
 
@@ -72,14 +64,7 @@ export default function IncomeStatistics() {
           key={String(nam)}
           cot={thongKe.cot}
           chonBanDau={cotBanDau}
-          onXemChiTietNam={
-            toanBo
-              ? (namXem) => {
-                  setNamChon(namXem);
-                  setToanBo(false);
-                }
-              : undefined
-          }
+          onXemChiTietNam={nam === null ? setNam : undefined}
         />
 
         <IncomeByCompany theoCongTy={thongKe.theoCongTy} />

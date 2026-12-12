@@ -4,7 +4,7 @@ import { HStack } from 'src/components/ui/hstack';
 import { Text } from 'src/components/ui/text';
 import { VStack } from 'src/components/ui/vstack';
 import { hienLuongAtom, IThongKeTangLuong } from '../../services';
-import { formatLuong, formatPhanTram, isoSangThangHienThi } from '../../utils';
+import { formatSoTien, formatPhanTram, isoSangThangHienThi } from '../../utils';
 
 interface ISalaryRaiseStatsProps {
   tangLuong: IThongKeTangLuong;
@@ -49,7 +49,7 @@ export default function SalaryRaiseStats({ tangLuong, nam }: ISalaryRaiseStatsPr
               {formatPhanTram(lonNhat.phanTram)}
             </Text>
             <Text size="xs" className="text-right text-muted-foreground">
-              {formatLuong(lonNhat.tu, hienLuong)} → {formatLuong(lonNhat.den, hienLuong)}
+              {formatSoTien(lonNhat.tu, hienLuong)} → {formatSoTien(lonNhat.den, hienLuong)}
             </Text>
             <Text size="xs" className="text-right text-muted-foreground">
               {lonNhat.doiCongTy ? 'Chuyển sang ' : ''}
@@ -64,7 +64,7 @@ export default function SalaryRaiseStats({ tangLuong, nam }: ISalaryRaiseStatsPr
               {formatPhanTram(phanTramTang)}
             </Text>
             <Text size="xs" className="text-right text-muted-foreground">
-              {formatLuong(luongDau, hienLuong)} → {formatLuong(luongCuoi, hienLuong)}
+              {formatSoTien(luongDau, hienLuong)} → {formatSoTien(luongCuoi, hienLuong)}
             </Text>
           </Dong>
         )}

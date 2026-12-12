@@ -16,7 +16,7 @@ import {
   IQuaTrinhDongBhxh,
   useGetDanhSachMucDong,
 } from '../../services';
-import { formatKhoangThoiGian, formatLuong, formatSoThang, tongSoThang } from '../../utils';
+import { formatKhoangThoiGian, formatSoTien, formatSoThang, tongSoThang } from '../../utils';
 import { nhomMucDongTheoQuaTrinh } from '../../utils/socialInsurance';
 
 interface IContributionTimelineProps {
@@ -104,13 +104,13 @@ export default function ContributionTimeline({
                 </HStack>
                 <Text size="sm" className="text-muted-foreground">
                   {formatKhoangThoiGian(item)}
-                  {!!dsMucDongItem.length && ` · ${formatLuong(dsMucDongItem[0].soTien, hien)}`}
+                  {!!dsMucDongItem.length && ` · ${formatSoTien(dsMucDongItem[0].soTien, hien)}`}
                   {dsMucDongItem.length > 1 && ` (${dsMucDongItem.length} mức)`}
                 </Text>
                 {!!tien && tien.nguoiLaoDong > 0 && (
                   <Text size="xs" className="text-muted-foreground">
-                    Đã đóng: bạn {formatLuong(tien.nguoiLaoDong, hien)} · công ty{' '}
-                    {formatLuong(tien.congTy, hien)}
+                    Đã đóng: bạn {formatSoTien(tien.nguoiLaoDong, hien)} · công ty{' '}
+                    {formatSoTien(tien.congTy, hien)}
                   </Text>
                 )}
                 {idTrung.has(item.id) && (

@@ -5,7 +5,7 @@ import { useAppNavigation } from 'src/configs/navigation';
 import { SCREENS_NAME } from 'src/constants';
 import useDuLieuThuNhap from '../../hooks/useDuLieuThuNhap';
 import { hienLuongAtom } from '../../services';
-import { chiSoThang, formatLuong, formatPhanTram, thangHienTaiIso } from '../../utils';
+import { chiSoThang, formatSoTien, formatPhanTram, thangHienTaiIso } from '../../utils';
 import { namCuaChiSo, thongKeThuNhap } from '../../utils/income';
 import WorkCard from '../WorkCard';
 
@@ -35,7 +35,7 @@ export default function IncomeCard() {
           <Text size="sm">
             Năm {namNay}:{' '}
             <Text size="sm" className="font-semibold">
-              {formatLuong(thongKe.tong, hienLuong)}
+              {formatSoTien(thongKe.tong, hienLuong)}
             </Text>
           </Text>
           {thongKe.soVoiNamTruoc !== null && (

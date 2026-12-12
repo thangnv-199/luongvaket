@@ -15,7 +15,7 @@ import {
   ITienDongBen,
   ITroCapThatNghiep,
 } from '../../services';
-import { formatLuong } from '../../utils';
+import { formatSoTien } from '../../utils';
 import ContributionFormulaModal from '../ContributionFormulaModal';
 import OneTimeWithdrawalModal from '../OneTimeWithdrawalModal';
 import UnemploymentBenefitModal from '../UnemploymentBenefitModal';
@@ -32,11 +32,11 @@ const DongBen = ({ nhan, ben, hien }: { nhan: string; ben: ITienDongBen; hien: b
   <VStack className="gap-0.5">
     <HStack className="items-center">
       <Text className="flex-1">{nhan}</Text>
-      <Text className="font-semibold">{formatLuong(ben.tong, hien)}</Text>
+      <Text className="font-semibold">{formatSoTien(ben.tong, hien)}</Text>
     </HStack>
     <Text size="xs" className="text-muted-foreground">
-      BHXH {formatLuong(ben.bhxh, hien)} · BHYT {formatLuong(ben.bhyt, hien)} · BHTN{' '}
-      {formatLuong(ben.bhtn, hien)}
+      BHXH {formatSoTien(ben.bhxh, hien)} · BHYT {formatSoTien(ben.bhyt, hien)} · BHTN{' '}
+      {formatSoTien(ben.bhtn, hien)}
     </Text>
   </VStack>
 );
@@ -87,7 +87,7 @@ export default function ContributionAmountSummary({
             <HStack className="items-center">
               <Text className="flex-1 font-semibold">Tổng cộng</Text>
               <Text size="lg" className="font-semibold text-primary">
-                {formatLuong(tong, hien)}
+                {formatSoTien(tong, hien)}
               </Text>
             </HStack>
           </>

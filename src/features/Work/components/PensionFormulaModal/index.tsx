@@ -4,7 +4,7 @@ import {
   SO_THANG_TRO_CAP_MOI_NAM_VUOT,
   TY_LE_HUU,
 } from '../../services';
-import { formatLuong } from '../../utils';
+import { formatSoTien } from '../../utils';
 import InfoModal, { InfoBullet, InfoSection } from '../InfoModal';
 
 interface IPensionFormulaModalProps {
@@ -62,7 +62,7 @@ export default function PensionFormulaModal({ visible, onClose }: IPensionFormul
           của năm đó. Tháng chưa nhập mức đóng không được tính vào bình quân.
         </InfoBullet>
         <InfoBullet>
-          Không thấp hơn mức tham chiếu, hiện là {formatLuong(mucThamChieu, true)}.
+          Không thấp hơn mức tham chiếu, hiện là {formatSoTien(mucThamChieu, true)}.
         </InfoBullet>
       </InfoSection>
 
