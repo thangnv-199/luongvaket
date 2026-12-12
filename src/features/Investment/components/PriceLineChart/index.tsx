@@ -6,25 +6,62 @@ import { HStack } from 'src/components/ui/hstack';
 import { Text } from 'src/components/ui/text';
 import { VStack } from 'src/components/ui/vstack';
 import { useAppTheme } from 'src/configs/theme';
-import { EKHUNG_BIEU_DO, ETIEN_TE, IDiemGia } from '../../services';
-import { formatGia, formatPhanTramLai, mauLaiLo } from '../../utils/common';
+import { EKHUNG_BIEU_DO, ETIEN_TE, IDiemGia, INenGia } from '../../services';
+import { formatGia, formatPhanTramLai, formatSoThapPhan, mauLaiLo } from '../../utils/common';
+import { timNenTheoLuc } from '../../utils/crypto';
 
 interface IPriceLineChartProps {
   dsDiem: IDiemGia[];
+  /** Nến OHLC của khung (CoinGecko /ohlc) cho popup khi chạm. Chưa có => popup chỉ có giá tại mốc */
+  dsNen?: INenGia[];
   khung: EKHUNG_BIEU_DO;
 }
 
 const CHIEU_CAO = 160;
 /** Chừa trên / dưới để đường và chấm chọn không bị cắt */
 const LE_DOC = 8;
+const RONG_POPUP = 176;
+
+const usdt = (gia: number) => formatGia(gia, ETIEN_TE.USDT);
+
+/** Khoảng thời gian của nến: cùng ngày "08:00 – 12:00 11/12", khác ngày ghi đủ 2 đầu */
+const khoangNen = (nen: INenGia, khung: EKHUNG_BIEU_DO) => {
+  const dau = moment(nen.batDau);
+  const cuoi = moment(nen.ketThuc);
+  if (khung === EKHUNG_BIEU_DO.NAM) return `${dau.format('DD/MM')} – ${cuoi.format('DD/MM/YYYY')}`;
+  return dau.isSame(cuoi, 'day')
+    ? `${dau.format('HH:mm')} – ${cuoi.format('HH:mm DD/MM')}`
+    : `${dau.format('HH:mm DD/MM')} – ${cuoi.format('HH:mm DD/MM')}`;
+};
+
+const DongPopup = ({
+  nhan,
+  giaTri,
+  className,
+}: {
+  nhan: string;
+  giaTri: string;
+  className?: string;
+}) => (
+  <HStack className="justify-between gap-2">
+    <Text size="xs" className="text-muted-foreground">
+      {nhan}
+    </Text>
+    <Text size="xs" className={`font-medium ${className ?? ''}`}>
+      {giaTri}
+    </Text>
+  </HStack>
+);
 
 /**
  * @component
  * @description Biểu đồ đường giá 1 coin (USDT) theo khung thời gian: màu xanh khi tăng, đỏ khi giảm
- * so với đầu khung. Chạm / kéo ngang trên biểu đồ để xem giá tại thời điểm đó, thả tay => về điểm
- * cuối. Vẽ bằng react-native-svg, rộng theo khung chứa (onLayout)
+ * so với đầu khung. Chạm / kéo ngang để xem giá + thời điểm của mốc, kèm popup nến chứa mốc đó: mở,
+ * đóng, cao, thấp, % tăng / giảm (đóng so với mở), % biên độ (cao so với thấp). Nến sau nến cuối của
+ * CoinGecko là nến tạm tính từ điểm giá (timNenTheoLuc). Thả tay => về điểm cuối. Vẽ bằng
+ * react-native-svg, rộng theo khung chứa (onLayout)
  */
-export default function PriceLineChart({ dsDiem, khung }: IPriceLineChartProps) {
+export default function PriceLineChart({ dsDiem, dsNen = [], khung }: IPriceLineChartProps) {
   const theme = useAppTheme();
   const [rong, setRong] = useState(0);
   const [chon, setChon] = useState<number | null>(null);
@@ -69,8 +106,14 @@ export default function PriceLineChart({ dsDiem, khung }: IPriceLineChartProps) 
   }
 
   const diemChon = chon === null ? cuoi : dsDiem[chon];
-  const phanTram = ((diemChon.gia - dau.gia) / dau.gia) * 100;
-  const dinhDangLuc = khung === EKHUNG_BIEU_DO.NGAY ? 'HH:mm DD/MM' : 'DD/MM/YYYY';
+  const nen = chon === null ? null : timNenTheoLuc(dsNen, dsDiem, diemChon.luc);
+  const phanTramNen = nen && nen.mo ? ((nen.dong - nen.mo) / nen.mo) * 100 : null;
+  const bienDoNen = nen && nen.thap ? ((nen.cao - nen.thap) / nen.thap) * 100 : null;
+  // 24h chỉ trong 1-2 ngày nên bỏ năm; khung dài có cả giờ để phân biệt các mốc trong ngày
+  const dinhDangLuc = khung === EKHUNG_BIEU_DO.NGAY ? 'HH:mm DD/MM' : 'HH:mm DD/MM/YYYY';
+  // Popup nằm phía đối diện ngón tay để không bị che
+  const xChon = chon !== null ? toaDo[chon]?.x ?? 0 : 0;
+  const popupBenTrai = xChon > rong / 2;
 
   /** Chạm ở toạ độ x => điểm gần nhất theo trục ngang */
   const chonTheoX = (event: GestureResponderEvent) => {
@@ -85,18 +128,12 @@ export default function PriceLineChart({ dsDiem, khung }: IPriceLineChartProps) 
 
   return (
     <VStack space="xs">
-      <HStack className="items-baseline justify-between gap-2">
-        <Text size="sm" className="font-medium">
-          {formatGia(diemChon.gia, ETIEN_TE.USDT)} USDT
-        </Text>
-        <Text size="sm" className={`font-medium ${mauLaiLo(phanTram)}`}>
-          {formatPhanTramLai(Math.round(phanTram * 100) / 100)}
-        </Text>
-      </HStack>
+      <Text size="sm" className="font-medium">
+        {usdt(diemChon.gia)} USDT
+      </Text>
       <Text size="xs" className="text-muted-foreground">
-        {chon === null
-          ? `So với đầu khung · ${moment(dau.luc).format(dinhDangLuc)}`
-          : moment(diemChon.luc).format(dinhDangLuc)}
+        {moment(diemChon.luc).format(dinhDangLuc)}
+        {chon === null ? ' · chạm biểu đồ để xem từng mốc' : ''}
       </Text>
 
       <View
@@ -110,9 +147,7 @@ export default function PriceLineChart({ dsDiem, khung }: IPriceLineChartProps) 
         onResponderMove={chonTheoX}
         onResponderRelease={() => setChon(null)}
         onResponderTerminate={() => setChon(null)}
-        accessibilityLabel={`Biểu đồ giá, ${formatPhanTramLai(
-          Math.round(phanTram * 100) / 100
-        )} trong khung đang chọn`}
+        accessibilityLabel="Biểu đồ giá, chạm hoặc kéo để xem giá từng mốc"
       >
         {!!rong && (
           <Svg width={rong} height={CHIEU_CAO} pointerEvents="none">
@@ -147,14 +182,55 @@ export default function PriceLineChart({ dsDiem, khung }: IPriceLineChartProps) 
             )}
           </Svg>
         )}
+
+        {nen && (
+          <VStack
+            pointerEvents="none"
+            className="absolute top-0 gap-0.5 rounded-xl border border-border bg-background px-3 py-2"
+            style={[
+              { width: RONG_POPUP },
+              popupBenTrai ? { left: 0 } : { right: 0 },
+              {
+                shadowColor: theme.BLACK,
+                shadowOpacity: 0.12,
+                shadowRadius: 6,
+                shadowOffset: { width: 0, height: 2 },
+                elevation: 4,
+              },
+            ]}
+          >
+            <Text size="xs" className="font-semibold">
+              {nen.tamTinh ? 'Nến đang chạy (tạm tính)' : khoangNen(nen, khung)}
+            </Text>
+            {nen.tamTinh && (
+              <Text size="xs" className="text-muted-foreground">
+                {khoangNen(nen, khung)}
+              </Text>
+            )}
+            <DongPopup nhan="Giá mở" giaTri={usdt(nen.mo)} />
+            <DongPopup nhan="Giá đóng" giaTri={usdt(nen.dong)} />
+            <DongPopup nhan="Cao nhất" giaTri={usdt(nen.cao)} />
+            <DongPopup nhan="Thấp nhất" giaTri={usdt(nen.thap)} />
+            {phanTramNen !== null && (
+              <DongPopup
+                nhan="Tăng/giảm"
+                giaTri={formatPhanTramLai(Math.round(phanTramNen * 100) / 100)}
+                className={mauLaiLo(phanTramNen)}
+              />
+            )}
+            {bienDoNen !== null && (
+              <DongPopup nhan="Biên độ" giaTri={`${formatSoThapPhan(bienDoNen, 2)}%`} />
+            )}
+          </VStack>
+        )}
       </View>
 
       <HStack className="justify-between">
         <Text size="xs" className="text-muted-foreground">
-          Thấp nhất {formatGia(thap, ETIEN_TE.USDT)}
+          Thấp nhất {usdt(thap)}
         </Text>
         <Text size="xs" className="text-muted-foreground">
-          Cao nhất {formatGia(cao, ETIEN_TE.USDT)}
+          Cao nhất {usdt(cao)}
         </Text>
       </HStack>
     </VStack>

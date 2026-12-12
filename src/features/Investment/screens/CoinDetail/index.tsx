@@ -25,6 +25,7 @@ import {
   ELOAI_TAI_SAN,
   ETIEN_TE,
   useBieuDoGia,
+  useNenGia,
   useChiTietCoin,
   useThemSanPham,
 } from '../../services';
@@ -129,6 +130,8 @@ export default function CoinDetail() {
 
   const chiTiet = useChiTietCoin({ params: maCoin });
   const bieuDo = useBieuDoGia({ params: { ma: maCoin, khung } });
+  // Nến cho popup khi chạm biểu đồ, lỗi thì popup chỉ thiếu mở / đóng / cao / thấp
+  const nenGia = useNenGia({ params: { ma: maCoin, khung } });
   // Không gọi lại nguồn giá cả danh mục: giá hiện tại lấy từ chi tiết coin
   const { cauHinh, dsNamGiu, dsGiaoDich, giaTheoMa } = useDanhMuc(ELOAI_TAI_SAN.TIEN_SO, false);
   const { mutate: themSanPham, isPending: dangThemCoin } = useThemSanPham();
@@ -136,9 +139,10 @@ export default function CoinDetail() {
 
   const { refetch: taiLaiChiTiet } = chiTiet;
   const { refetch: taiLaiBieuDo } = bieuDo;
+  const { refetch: taiLaiNen } = nenGia;
   const lamMoi = useCallback(
-    () => Promise.all([taiLaiChiTiet(), taiLaiBieuDo()]),
-    [taiLaiChiTiet, taiLaiBieuDo]
+    () => Promise.all([taiLaiChiTiet(), taiLaiBieuDo(), taiLaiNen()]),
+    [taiLaiChiTiet, taiLaiBieuDo, taiLaiNen]
   );
   const { refreshing, handleRefresh } = useRefreshControl(lamMoi);
 
@@ -285,7 +289,7 @@ export default function CoinDetail() {
               Không lấy được biểu đồ. Kéo xuống để thử lại.
             </Text>
           ) : (
-            <PriceLineChart dsDiem={bieuDo.data ?? []} khung={khung} />
+            <PriceLineChart dsDiem={bieuDo.data ?? []} dsNen={nenGia.data} khung={khung} />
           )}
         </VStack>
 

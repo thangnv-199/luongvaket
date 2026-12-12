@@ -7,6 +7,8 @@ import type {
   IDiemGia,
   IDinhDayCoin,
   ICoinThiTruong,
+  INenGia,
+  TNenGiaResponse,
   ICoinThiTruongResponse,
   IGiaCoinGeckoResponse,
   IGiaMoi,
@@ -216,4 +218,58 @@ export const formatSoRutGon = (so: number) => {
     }
   }
   return `${am}${(Math.round(giaTri * 100) / 100).toString().replace('.', ',')}`;
+};
+
+/**
+ * Body /coins/{id}/ohlc => nến tăng dần theo thời gian. Thời điểm CoinGecko trả là lúc đóng nến, độ dài
+ * nến lấy theo khoảng cách nhỏ nhất giữa 2 nến liền nhau (30 phút / 4 giờ / 4 ngày tuỳ khung)
+ */
+export const chuyenNenGia = (body: TNenGiaResponse): INenGia[] => {
+  const ds = (Array.isArray(body) ? body : [])
+    .filter(
+      (item) =>
+        Array.isArray(item) && item.length >= 5 && item.every(Number.isFinite) && item[4] > 0
+    )
+    .sort((a, b) => a[0] - b[0]);
+  let doDai = Infinity;
+  for (let i = 1; i < ds.length; i++) doDai = Math.min(doDai, ds[i][0] - ds[i - 1][0]);
+  if (!Number.isFinite(doDai) || doDai <= 0) doDai = 0;
+  return ds.map(([ketThuc, mo, cao, thap, dong]) => ({
+    batDau: ketThuc - doDai,
+    ketThuc,
+    mo,
+    cao,
+    thap,
+    dong,
+  }));
+};
+
+/**
+ * Nến chứa thời điểm `luc` (batDau < luc <= ketThuc). Sau nến cuối (CoinGecko trả nến trễ vài giờ
+ * đến vài ngày) => dựng nến tạm tính từ điểm giá của biểu đồ: mở = đóng của nến cuối, đóng = điểm giá
+ * tại `luc`, cao / thấp theo các điểm giá trong khoảng. Trước nến đầu / chưa có nến => null
+ */
+export const timNenTheoLuc = (
+  dsNen: INenGia[],
+  dsDiem: IDiemGia[],
+  luc: number
+): INenGia | null => {
+  if (!dsNen.length) return null;
+  const nen = dsNen.find((item) => item.batDau < luc && luc <= item.ketThuc);
+  if (nen) return nen;
+  const cuoi = dsNen[dsNen.length - 1];
+  if (luc <= cuoi.ketThuc) return null;
+  const dsGia = [
+    cuoi.dong,
+    ...dsDiem.filter((item) => item.luc > cuoi.ketThuc && item.luc <= luc).map((item) => item.gia),
+  ];
+  return {
+    batDau: cuoi.ketThuc,
+    ketThuc: luc,
+    mo: cuoi.dong,
+    cao: Math.max(...dsGia),
+    thap: Math.min(...dsGia),
+    dong: dsGia[dsGia.length - 1],
+    tamTinh: true,
+  };
 };

@@ -42,9 +42,11 @@ import {
   chuyenChiTietCoin,
   chuyenGiaCoinGecko,
   chuyenKetQuaTimCoin,
+  chuyenNenGia,
   chuyenThiTruongCoin,
   formatSoRutGon,
   lamSachMoTa,
+  timNenTheoLuc,
 } from 'src/features/Investment/utils/crypto';
 import { chuyenGiaPnj } from 'src/features/Investment/utils/gold';
 import { chuyenGiaPhuQuy, giaiMaHtml } from 'src/features/Investment/utils/silver';
@@ -565,5 +567,44 @@ describe('thứ tự danh mục', () => {
     expect(formatSoRutGon(420690000000000)).toBe('421 nghìn tỷ');
     expect(formatSoRutGon(12500)).toBe('12,5 nghìn');
     expect(formatSoRutGon(999.456)).toBe('999,46');
+  });
+
+  it('chuyenNenGia: xếp theo thời gian, độ dài nến theo khoảng cách nhỏ nhất, bỏ nến lỗi', () => {
+    const H = 3600_000;
+    const ds = chuyenNenGia([
+      [8 * H, 10, 12, 9, 11],
+      [4 * H, 9, 10, 8, 10],
+      [12 * H, 11, 13, 10, NaN],
+    ]);
+    expect(ds).toEqual([
+      { batDau: 0, ketThuc: 4 * H, mo: 9, cao: 10, thap: 8, dong: 10 },
+      { batDau: 4 * H, ketThuc: 8 * H, mo: 10, cao: 12, thap: 9, dong: 11 },
+    ]);
+  });
+
+  it('timNenTheoLuc: nến chứa mốc, sau nến cuối dựng nến tạm tính, trước nến đầu => null', () => {
+    const dsNen = [
+      { batDau: 0, ketThuc: 100, mo: 9, cao: 10, thap: 8, dong: 10 },
+      { batDau: 100, ketThuc: 200, mo: 10, cao: 12, thap: 9, dong: 11 },
+    ];
+    const dsDiem = [
+      { luc: 150, gia: 11.5 },
+      { luc: 210, gia: 13 },
+      { luc: 220, gia: 10.5 },
+      { luc: 230, gia: 12 },
+    ];
+    expect(timNenTheoLuc(dsNen, dsDiem, 150)).toBe(dsNen[1]);
+    expect(timNenTheoLuc(dsNen, dsDiem, 100)).toBe(dsNen[0]);
+    expect(timNenTheoLuc(dsNen, dsDiem, 220)).toEqual({
+      batDau: 200,
+      ketThuc: 220,
+      mo: 11,
+      cao: 13,
+      thap: 10.5,
+      dong: 10.5,
+      tamTinh: true,
+    });
+    expect(timNenTheoLuc(dsNen, dsDiem, 0)).toBeNull();
+    expect(timNenTheoLuc([], dsDiem, 150)).toBeNull();
   });
 });

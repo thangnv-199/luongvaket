@@ -13,6 +13,8 @@ import {
   layBieuDoGiaKey,
   layChiTietCoin,
   layChiTietCoinKey,
+  layNenGia,
+  layNenGiaKey,
   layThiTruongCoin,
   layThiTruongCoinKey,
   timCoin,
@@ -48,6 +50,7 @@ import {
   ICoinThiTruong,
   IDiemGia,
   IGiaoDichDauTu,
+  INenGia,
   IGiaTaiSan,
   IKetQuaTimCoin,
   ISanPhamThem,
@@ -201,6 +204,27 @@ export const useBieuDoGia = ({
   return useQuery({
     queryKey: [layBieuDoGiaKey, params.ma, params.khung],
     queryFn: () => layBieuDoGia(params),
+    staleTime: THOI_GIAN_GIA_CU,
+    gcTime: THOI_GIAN_GIA_CU,
+    retry: false,
+    ...options,
+  });
+};
+
+/**
+ * @query
+ * @description Nến giá 1 coin theo khung (CoinGecko), cho popup mở / đóng / cao / thấp khi chạm biểu
+ * đồ. Giữ THOI_GIAN_GIA_CU như useBieuDoGia
+ */
+export const useNenGia = ({
+  params,
+  options,
+}: IQueryParams<{ ma: string; khung: EKHUNG_BIEU_DO }> & {
+  params: { ma: string; khung: EKHUNG_BIEU_DO };
+}): UseQueryResult<INenGia[]> => {
+  return useQuery({
+    queryKey: [layNenGiaKey, params.ma, params.khung],
+    queryFn: () => layNenGia(params),
     staleTime: THOI_GIAN_GIA_CU,
     gcTime: THOI_GIAN_GIA_CU,
     retry: false,

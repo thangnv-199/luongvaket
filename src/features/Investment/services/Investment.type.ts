@@ -204,3 +204,18 @@ export interface IDiemGia {
   luc: number; // ms
   gia: number; // USDT
 }
+
+/** Body /coins/{id}/ohlc của CoinGecko: [thời điểm đóng nến (ms), mở, cao, thấp, đóng] */
+export type TNenGiaResponse = [number, number, number, number, number][];
+
+/** 1 nến giá (USDT) */
+export interface INenGia {
+  batDau: number; // ms
+  ketThuc: number; // ms, thời điểm đóng nến
+  mo: number;
+  cao: number;
+  thap: number;
+  dong: number;
+  /** Nến đang chạy dựng từ điểm giá của biểu đồ (sau nến cuối của CoinGecko), cao / thấp gần đúng */
+  tamTinh?: boolean;
+}

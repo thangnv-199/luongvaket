@@ -4,6 +4,7 @@ import {
   chuyenChiTietCoin,
   chuyenGiaCoinGecko,
   chuyenKetQuaTimCoin,
+  chuyenNenGia,
   chuyenThiTruongCoin,
 } from '../utils/crypto';
 import {
@@ -21,6 +22,8 @@ import {
   IChiTietCoinResponse,
   IDiemGia,
   ICoinThiTruong,
+  INenGia,
+  TNenGiaResponse,
   ICoinThiTruongResponse,
   IGiaCoinGeckoResponse,
   IKetQuaTimCoin,
@@ -143,4 +146,23 @@ export const layBieuDoGia = async ({
     { params: { vs_currency: 'usd', days: khung }, timeout: 15000 }
   );
   return chuyenBieuDoGia(data);
+};
+
+/**
+ * Nến giá 1 coin theo USD (CoinGecko /coins/{id}/ohlc), dùng cho popup khi chạm biểu đồ. Độ dài nến do
+ * CoinGecko chọn theo số ngày: 1 ngày => 30 phút, 7 / 30 ngày => 4 giờ, 365 ngày => 4 ngày
+ */
+export const layNenGiaKey = 'layNenGia';
+export const layNenGia = async ({
+  ma,
+  khung,
+}: {
+  ma: string;
+  khung: EKHUNG_BIEU_DO;
+}): Promise<INenGia[]> => {
+  const { data } = await axios.get<TNenGiaResponse>(
+    `${URL_COINGECKO}/coins/${encodeURIComponent(ma)}/ohlc`,
+    { params: { vs_currency: 'usd', days: khung }, timeout: 15000 }
+  );
+  return chuyenNenGia(data);
 };
