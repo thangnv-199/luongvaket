@@ -30,8 +30,8 @@ import { ETHE_TRANG_CHU } from './services/Home.enum';
  * @screen
  * @description Trang chủ (tab): tổng quan tài chính. Lời chào + ngày dương/âm (GreetingHeader) luôn ở
  * đầu, hướng dẫn bắt đầu (GettingStarted) khi chưa có thu nhập lẫn giao dịch, rồi các thẻ theo bố cục
- * người dùng chọn (cauHinhTrangChuAtom, màn HomeCustomize): danh mục đầu tư (InvestmentListCard, khi
- * có giao dịch), thu nhập tháng/năm + đếm ngược ngày nhận lương (IncomeSummaryCard, khi có thu nhập hoặc đã đặt ngày nhận lương), sự nghiệp (CareerCard, khi
+ * người dùng chọn (cauHinhTrangChuAtom, màn HomeCustomize): danh mục đầu tư (InvestmentListCard: danh
+ * mục chọn ở tab Đầu tư + danh mục có giao dịch), thu nhập tháng/năm + đếm ngược ngày nhận lương (IncomeSummaryCard, khi có thu nhập hoặc đã đặt ngày nhận lương), sự nghiệp (CareerCard, khi
  * có nơi làm việc), hoạt động gần đây (RecentActivityCard), việc cần chú ý (ReminderList). Cuối trang: nút Tuỳ chỉnh trang chủ.
  * Chỉ đọc dữ liệu có sẵn của tab Công việc / Đầu tư; kéo xuống lấy lại giá danh mục đang hiện
  * @author thangnv
@@ -56,8 +56,8 @@ export default function Home() {
   const daTai = taiSan.daTai && !dangTaiThuNhap;
 
   const THE: Record<ETHE_TRANG_CHU, ReactNode> = {
-    [ETHE_TRANG_CHU.DAU_TU]: coGiaoDich && (
-      <InvestmentListCard dsLoai={taiSan.dsCoGiaoDich} taiSan={taiSan} />
+    [ETHE_TRANG_CHU.DAU_TU]: taiSan.dsHien.length > 0 && (
+      <InvestmentListCard dsLoai={taiSan.dsHien} taiSan={taiSan} />
     ),
     [ETHE_TRANG_CHU.THU_NHAP]: (coThuNhap || coNgayLuong) && (
       <IncomeSummaryCard duLieu={duLieu} coThuNhap={coThuNhap} />

@@ -19,7 +19,8 @@ interface IInvestmentListCardProps {
 
 /**
  * @component
- * @description Thẻ "Đầu tư" ở Trang chủ: mỗi danh mục có giao dịch 1 dòng (số lượng đang giữ + số
+ * @description Thẻ "Đầu tư" ở Trang chủ: mỗi danh mục đang hiện ở tab Đầu tư 1 dòng (đúng thứ tự
+ * tab Đầu tư, kể cả danh mục chưa có giao dịch => "Chưa có giao dịch") (số lượng đang giữ + số
  * tiền đã đầu tư = vốn của phần đang giữ), theo tiền tệ của danh mục (vàng, bạc: đồng; tiền số: USDT,
  * không quy đổi, không cộng tổng). Không hiện giá trị / lãi lỗ / biến động. Chạm dòng => màn danh mục
  */
@@ -54,7 +55,9 @@ export default function InvestmentListCard({ dsLoai, taiSan }: IInvestmentListCa
               <VStack className="flex-1">
                 <Text className="font-semibold">{cauHinh.ten}</Text>
                 <Text size="xs" className="text-muted-foreground">
-                  {!dsDangGiu.length
+                  {!taiSan.dsCoGiaoDich.includes(loai)
+                    ? 'Chưa có giao dịch'
+                    : !dsDangGiu.length
                     ? 'Không còn giữ'
                     : cauHinh.donViTheoSanPham
                     ? `${dsDangGiu.length} coin`
