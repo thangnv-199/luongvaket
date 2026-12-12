@@ -42,10 +42,7 @@ describe('NHOM_DU_LIEU', () => {
 
   it('chuanHoaDsNhom: bỏ giá trị lạ, không phải mảng => undefined', () => {
     expect(chuanHoaDsNhom(undefined)).toBeUndefined();
-    expect(chuanHoaDsNhom(['dau_tu', 'la', 'bhxh'])).toEqual([
-      ENHOM_DU_LIEU.BHXH,
-      ENHOM_DU_LIEU.DAU_TU,
-    ]);
+    expect(chuanHoaDsNhom(['ket', 'la', 'bhxh'])).toEqual([ENHOM_DU_LIEU.BHXH, ENHOM_DU_LIEU.KET]);
   });
 
   it('laChonHet + sao lưu không có bản dự phòng', () => {

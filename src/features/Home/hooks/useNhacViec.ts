@@ -2,11 +2,11 @@ import { useAppNavigation } from 'src/configs/navigation';
 import { SCREENS_NAME } from 'src/constants';
 import usePhienBanMoi from 'src/features/Account/hooks/usePhienBanMoi';
 import useTrangThaiSaoLuu from 'src/features/Account/hooks/useTrangThaiSaoLuu';
-import { laySanPham } from 'src/features/Investment/services';
-import useKiemTraBhxh from 'src/features/Work/hooks/useKiemTraBhxh';
-import { useGetDanhSachNguoiPhuThuoc, useGetThongTinBhxh } from 'src/features/Work/services';
-import { isoSangThangHienThi } from 'src/features/Work/utils';
-import type { IDuLieuThuNhap } from 'src/features/Work/services/Income.type';
+import { laySanPham } from 'src/features/Vault/services';
+import useKiemTraBhxh from 'src/features/Salary/hooks/useKiemTraBhxh';
+import { useGetDanhSachNguoiPhuThuoc, useGetThongTinBhxh } from 'src/features/Salary/services';
+import { isoSangThangHienThi } from 'src/features/Salary/utils';
+import type { IDuLieuThuNhap } from 'src/features/Salary/services/Income.type';
 import type { IoniconProps } from 'src/components/Icons';
 import type useTaiSanDauTu from './useTaiSanDauTu';
 import { ngayHienThi, nhacNguoiPhuThuoc, nhacTheBhyt } from '../utils/nhacViec';
@@ -98,7 +98,7 @@ export default function useNhacViec(
       mucDo: 'canhBao',
       tieuDe: `${soThangThieuLuong} tháng đã làm chưa có mức lương`,
       moTa: 'Thống kê thu nhập đang thiếu các tháng này',
-      onPress: () => navigation.navigate(SCREENS_NAME.WORKPLACE_LIST),
+      onPress: () => navigation.navigate(SCREENS_NAME.CAREER),
     });
   }
 

@@ -5,12 +5,12 @@ import { HStack } from 'src/components/ui/hstack';
 import { Text } from 'src/components/ui/text';
 import { VStack } from 'src/components/ui/vstack';
 import { useAppTheme } from 'src/configs/theme';
-import useXacThucKhiHien from 'src/features/Work/hooks/useXacThucKhiHien';
-import { hienLuongMacDinhAtom } from 'src/features/Work/services';
+import useXacThucKhiHien from 'src/features/Salary/hooks/useXacThucKhiHien';
+import { hienLuongMacDinhAtom } from 'src/features/Salary/services';
 
 /**
  * @component
- * @description Bật/tắt mặc định hiện số tiền lương (tab Công việc > Nơi làm việc).
+ * @description Bật/tắt mặc định hiện số tiền lương (tab Lương > Sự nghiệp).
  * Nút mắt ở màn Nơi làm việc vẫn đổi tạm được trong phiên. Bật (hiện) => xác thực vân tay/mã PIN
  * trước; tắt => không cần
  */

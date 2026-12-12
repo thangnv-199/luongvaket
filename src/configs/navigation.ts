@@ -7,8 +7,8 @@ import {
   useRoute,
 } from '@react-navigation/native';
 import { StackNavigationOptions } from '@react-navigation/stack';
-import type { IGoiYQuaTrinhDong } from 'src/features/Work/services/SocialInsurance.type';
-import type { ELOAI_GIAO_DICH, TLoaiDauTu } from 'src/features/Investment/services/Investment.enum';
+import type { IGoiYQuaTrinhDong } from 'src/features/Salary/services/SocialInsurance.type';
+import type { ELOAI_GIAO_DICH, TLoaiDauTu } from 'src/features/Vault/services/Vault.enum';
 
 /**
  * Danh sách màn hình + params. Thêm màn hình mới:
@@ -20,13 +20,13 @@ export type RootStackParamList = {
   HomeBottomTabs: undefined; //Tab chính
   Home: undefined; //Trang chủ (tab)
   HomeCustomize: undefined; //Tuỳ chỉnh trang chủ
-  Investment: undefined; //Đầu tư (tab)
-  Work: undefined; //Công việc (tab)
+  Vault: undefined; //Két (tab)
+  Salary: undefined; //Lương (tab)
   Account: undefined; //Hồ sơ (tab)
   PersonalInfo: undefined; //Thông tin cá nhân
   BackupRestore: undefined; //Sao lưu & khôi phục dữ liệu
   DataManagement: undefined; //Quản lý dữ liệu & thông tin app
-  WorkplaceList: { tab?: 'congTy' | 'cotMoc' } | undefined; //Nơi làm việc (tab mở lần đầu)
+  Career: { tab?: 'congTy' | 'cotMoc' } | undefined; //Sự nghiệp (tab mở lần đầu)
   WorkplaceForm: { noiLamViecId?: number } | undefined; //Thêm (không có id) / sửa nơi làm việc
   SalaryForm: { noiLamViecId: number; mucLuongId?: number }; //Thêm (không có mucLuongId) / sửa mức lương
   SocialInsurance: { tab?: 'tongQuan' | 'kiemTra' } | undefined; //Bảo hiểm xã hội, tab mở sẵn (mặc định Tổng quan)

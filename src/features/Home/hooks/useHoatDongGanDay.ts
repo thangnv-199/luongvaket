@@ -3,7 +3,7 @@ import {
   useGetDanhSachMucLuong,
   useGetDanhSachNoiLamViec,
   useGetDanhSachThuNhapKhac,
-} from 'src/features/Work/services';
+} from 'src/features/Salary/services';
 import { taoHoatDongGanDay } from '../utils/hoatDong';
 import type useTaiSanDauTu from './useTaiSanDauTu';
 

@@ -1,5 +1,5 @@
 import { SCREENS_NAME } from 'src/constants';
-import { ELOAI_TAI_SAN } from 'src/features/Investment/services/Investment.enum';
+import { ELOAI_TAI_SAN } from 'src/features/Vault/services/Vault.enum';
 import type { INhomCauHoi, IPhienBan } from './Help.type';
 
 /**
@@ -62,19 +62,19 @@ export const CAU_HOI_THUONG_GAP: INhomCauHoi[] = [
     ],
   },
   {
-    tieuDe: 'Đầu tư vàng, bạc, tiền số',
+    tieuDe: 'Két: vàng, bạc, tiền số',
     dsCauHoi: [
       {
         id: 'chon-danh-muc',
-        cauHoi: 'Sao tab Đầu tư không hiện đủ vàng, bạc, tiền số?',
+        cauHoi: 'Sao tab Két không hiện đủ vàng, bạc, tiền số?',
         traLoi:
-          'Tab Đầu tư chỉ hiện các danh mục bạn chọn. Bấm nút điều chỉnh ở góc trên hoặc "Thêm danh mục" ở cuối tab để bật/tắt từng danh mục. Danh mục đã có giao dịch luôn được hiện; muốn ẩn thì xoá hết giao dịch của danh mục đó trước. Danh mục đang ẩn không tự lấy giá. Muốn đổi thứ tự (vd. đưa tiền số lên đầu), bấm mũi tên lên/xuống cạnh từng danh mục ở cùng chỗ đó.',
+          'Tab Két chỉ hiện các danh mục bạn chọn. Bấm nút điều chỉnh ở góc trên hoặc "Thêm danh mục" ở cuối tab để bật/tắt từng danh mục. Danh mục đã có giao dịch luôn được hiện; muốn ẩn thì xoá hết giao dịch của danh mục đó trước. Danh mục đang ẩn không tự lấy giá. Muốn đổi thứ tự (vd. đưa tiền số lên đầu), bấm mũi tên lên/xuống cạnh từng danh mục ở cùng chỗ đó.',
       },
       {
         id: 'gia-vang-nguon',
         cauHoi: 'Giá vàng lấy từ đâu?',
         traLoi:
-          'App lấy bảng giá vàng PNJ (khu vực TP.HCM) khi bạn mở tab Đầu tư, giá cũ hơn 5 phút thì tự lấy lại, kéo xuống để lấy ngay. Đây là giá tham khảo, mỗi tiệm và mỗi khu vực có thể khác. Mất mạng vẫn hiện giá lấy được lần gần nhất. Loại "Vàng khác" (tiệm nhỏ, vàng không có trong bảng giá) thì bạn tự nhập giá.',
+          'App lấy bảng giá vàng PNJ (khu vực TP.HCM) khi bạn mở danh mục vàng, giá cũ hơn 5 phút thì tự lấy lại, kéo xuống để lấy ngay. Đây là giá tham khảo, mỗi tiệm và mỗi khu vực có thể khác. Mất mạng vẫn hiện giá lấy được lần gần nhất. Loại "Vàng khác" (tiệm nhỏ, vàng không có trong bảng giá) thì bạn tự nhập giá.',
       },
       {
         id: 'gia-bac-nguon',
@@ -160,7 +160,7 @@ export const LICH_SU_PHIEN_BAN: IPhienBan[] = [
       'Danh mục vàng: ghi các lần mua bán, giá vốn bình quân, lãi/lỗ theo giá vàng PNJ cập nhật tự động, kèm giá vàng thế giới quy đổi và chênh lệch với SJC',
       'Danh mục bạc theo giá Phú Quý (tính theo lượng, nhập được lượng/kg/gram), giá bạc thế giới, thẻ tổng tài sản đầu tư',
       'Danh mục tiền số theo USDT: bảng giá CoinGecko theo vốn hoá kèm % 24h, tìm theo mã coin, giao dịch được coin bất kỳ, nhập theo đơn giá hoặc tổng tiền',
-      'Tab Đầu tư chỉ hiện danh mục bạn chọn, theo thứ tự bạn xếp; danh mục đang ẩn không tự lấy giá',
+      'Tab Két chỉ hiện danh mục bạn chọn, theo thứ tự bạn xếp; danh mục đang ẩn không tự lấy giá',
       'Khoá app bằng vân tay/mã PIN, che nội dung khi chuyển app',
       'Sao lưu & khôi phục dữ liệu, có thể đặt mật khẩu cho file',
       'Thông tin ứng dụng: có gì mới, nguồn dữ liệu, quyền riêng tư, góp ý và thông tin kỹ thuật để báo lỗi',

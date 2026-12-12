@@ -12,7 +12,7 @@ import { useAppNavigation } from 'src/configs/navigation';
 import { useAppTheme } from 'src/configs/theme';
 import { SCREENS_NAME } from 'src/constants';
 import { xacThucThietBi } from 'src/features/AppLock/services';
-import useXuatCsvGiaoDich from 'src/features/Investment/hooks/useXuatCsvGiaoDich';
+import useXuatCsvGiaoDich from 'src/features/Vault/hooks/useXuatCsvGiaoDich';
 import useRefreshQueryOnScreenFocus from 'src/hooks/useRefreshQueryOnScreenFocus';
 import useTrangThaiSaoLuu from '../../hooks/useTrangThaiSaoLuu';
 import DataGroupSheet from '../../components/DataGroupSheet';

@@ -3,7 +3,7 @@ import {
   soNguoiPhuThuocTaiThang,
   thangCuoiDuoiTuoi,
   trangThaiPhuThuoc,
-} from 'src/features/Work/utils/dependent';
+} from 'src/features/Salary/utils/dependent';
 
 const DS = [
   { tuThang: '2020-01', denThang: null }, // vợ/chồng, đang giảm trừ

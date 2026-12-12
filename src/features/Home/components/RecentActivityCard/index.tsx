@@ -7,8 +7,8 @@ import { VStack } from 'src/components/ui/vstack';
 import { useAppNavigation } from 'src/configs/navigation';
 import { useAppTheme } from 'src/configs/theme';
 import { SCREENS_NAME } from 'src/constants';
-import { formatTien } from 'src/features/Investment/utils/common';
-import { hienLuongAtom } from 'src/features/Work/services';
+import { formatTien } from 'src/features/Vault/utils/common';
+import { hienLuongAtom } from 'src/features/Salary/services';
 import useHomNay from '../../hooks/useHomNay';
 import { formatLucThem, IDichHoatDong, IHoatDong, TLoaiHoatDong } from '../../utils/hoatDong';
 

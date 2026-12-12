@@ -3,9 +3,9 @@ import { ASYNC_STORAGE_KEYS } from 'src/constants';
 /** Nhóm dữ liệu chọn riêng khi xoá (màn Quản lý dữ liệu) và khi sao lưu / khôi phục */
 export enum ENHOM_DU_LIEU {
   CA_NHAN = 'ca_nhan',
-  CONG_VIEC = 'cong_viec',
+  LUONG = 'luong',
   BHXH = 'bhxh',
-  DAU_TU = 'dau_tu',
+  KET = 'ket',
   LICH_SU_GIA = 'lich_su_gia',
   CAI_DAT = 'cai_dat',
   DU_PHONG = 'du_phong',
@@ -27,8 +27,8 @@ export const NHOM_DU_LIEU: Record<ENHOM_DU_LIEU, INhomDuLieu> = {
     dsBang: ['thong_tin_ca_nhan', 'nguoi_phu_thuoc'],
     dsKey: [],
   },
-  [ENHOM_DU_LIEU.CONG_VIEC]: {
-    ten: 'Công việc và thu nhập',
+  [ENHOM_DU_LIEU.LUONG]: {
+    ten: 'Lương và thu nhập',
     moTa: 'Nơi làm việc, mức lương, thu nhập khác, mốc sự nghiệp',
     dsBang: ['noi_lam_viec', 'muc_luong', 'thu_nhap_khac', 'moc_su_nghiep'],
     dsKey: [],
@@ -39,8 +39,8 @@ export const NHOM_DU_LIEU: Record<ENHOM_DU_LIEU, INhomDuLieu> = {
     dsBang: ['bao_hiem_xa_hoi', 'qua_trinh_dong_bhxh', 'muc_dong_bhxh'],
     dsKey: [ASYNC_STORAGE_KEYS.VAN_DE_BHXH_DA_BO_QUA],
   },
-  [ENHOM_DU_LIEU.DAU_TU]: {
-    ten: 'Đầu tư',
+  [ENHOM_DU_LIEU.KET]: {
+    ten: 'Két',
     moTa: 'Giao dịch vàng, bạc, tiền số, coin tự thêm, coin theo dõi, lịch sử nhập từ sàn, danh mục đã chọn',
     dsBang: [
       'giao_dich_dau_tu',

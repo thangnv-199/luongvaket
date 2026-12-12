@@ -1,11 +1,11 @@
 import { useCallback } from 'react';
-import useDanhMuc from 'src/features/Investment/hooks/useDanhMuc';
-import useDanhMucHienThi from 'src/features/Investment/hooks/useDanhMucHienThi';
-import { ELOAI_TAI_SAN, TLoaiDauTu } from 'src/features/Investment/services';
+import useDanhMuc from 'src/features/Vault/hooks/useDanhMuc';
+import useDanhMucHienThi from 'src/features/Vault/hooks/useDanhMucHienThi';
+import { ELOAI_TAI_SAN, TLoaiDauTu } from 'src/features/Vault/services';
 
 /**
  * @hook
- * @description Danh mục đầu tư cho Trang chủ: vàng, bạc, tiền số như tab Đầu tư (chỉ lấy giá danh
+ * @description Danh mục đầu tư cho Trang chủ: vàng, bạc, tiền số như tab Két (chỉ lấy giá danh
  * mục đang hiện, để nhắc chưa có giá / lỗi giá), theo tiền tệ của danh mục (không quy đổi)
  */
 const useTaiSanDauTu = () => {

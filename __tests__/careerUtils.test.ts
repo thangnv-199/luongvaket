@@ -2,13 +2,17 @@ import {
   ELOAI_MOC_SU_NGHIEP,
   ELOAI_MOC_TU_THEM,
   ENHOM_MOC_SU_NGHIEP,
-} from '../src/features/Work/services/Career.enum';
-import type { IMocTuThem } from '../src/features/Work/services/Career.type';
-import { ELOAI_THU_NHAP_KHAC } from '../src/features/Work/services/Income.enum';
-import type { IThuNhapKhac } from '../src/features/Work/services/Income.type';
-import { EHINH_THUC_LAM_VIEC } from '../src/features/Work/services/Work.enum';
-import type { IMucLuong, INoiLamViec } from '../src/features/Work/services/Work.type';
-import { formatHeSo, taoTimelineSuNghiep, tomTatSuNghiep } from '../src/features/Work/utils/career';
+} from '../src/features/Salary/services/Career.enum';
+import type { IMocTuThem } from '../src/features/Salary/services/Career.type';
+import { ELOAI_THU_NHAP_KHAC } from '../src/features/Salary/services/Income.enum';
+import type { IThuNhapKhac } from '../src/features/Salary/services/Income.type';
+import { EHINH_THUC_LAM_VIEC } from '../src/features/Salary/services/Salary.enum';
+import type { IMucLuong, INoiLamViec } from '../src/features/Salary/services/Salary.type';
+import {
+  formatHeSo,
+  taoTimelineSuNghiep,
+  tomTatSuNghiep,
+} from '../src/features/Salary/utils/career';
 
 const viTri = (
   id: number,
@@ -72,7 +76,7 @@ const DS_LUONG = [
   luong(1, 1, '2020-07', 16_000_000),
 ];
 
-describe('features/Work/utils/career', () => {
+describe('features/Salary/utils/career', () => {
   beforeAll(() => {
     jest.useFakeTimers().setSystemTime(new Date('2026-12-09T10:00:00'));
   });

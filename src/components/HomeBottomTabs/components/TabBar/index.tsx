@@ -24,17 +24,17 @@ interface ITabConfig {
 // Icon + nhãn từng tab theo Figma (Menu 91:563)
 const TAB_CONFIG: Record<string, ITabConfig> = {
   [SCREENS_NAME.HOME]: {
-    label: 'Trang chủ',
+    label: 'Nhà',
     renderIcon: ({ color }) => <Ionicon name="home" color={color} />,
   },
-  [SCREENS_NAME.INVESTMENT]: {
-    label: 'Đầu tư',
+  [SCREENS_NAME.VAULT]: {
+    label: 'Két',
     // Icon lệch phải 3px so với tâm (Figma: left calc(50% + 3px))
     renderIcon: ({ color }) => <MaterialCommunityIcon color={color} name="finance" />,
   },
-  [SCREENS_NAME.WORK]: {
-    label: 'Công việc',
-    renderIcon: ({ color }) => <MaterialCommunityIcon name="facebook-workplace" color={color} />,
+  [SCREENS_NAME.SALARY]: {
+    label: 'Lương',
+    renderIcon: ({ color }) => <MaterialCommunityIcon name="cash-multiple" color={color} />,
   },
   [SCREENS_NAME.ACCOUNT]: {
     label: 'Tài khoản',

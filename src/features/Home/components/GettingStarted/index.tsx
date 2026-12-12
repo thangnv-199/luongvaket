@@ -40,7 +40,7 @@ export default function GettingStarted({
       xong: coGiaoDich,
       tieuDe: 'Ghi lại lần mua vàng, bạc, tiền số',
       moTa: 'Xem lãi/lỗ theo giá hôm nay',
-      onPress: () => navigation.navigate(SCREENS_NAME.INVESTMENT),
+      onPress: () => navigation.navigate(SCREENS_NAME.VAULT),
     },
     {
       key: 'caNhan',

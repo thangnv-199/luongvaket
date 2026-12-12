@@ -1,15 +1,15 @@
-import { EVUNG_LUONG } from '../src/features/Work/services/SocialInsurance.enum';
+import { EVUNG_LUONG } from '../src/features/Salary/services/SocialInsurance.enum';
 import {
   tinhLuongTuGross,
   tinhLuongTuNet,
   tinhThueLuyTien,
-} from '../src/features/Work/utils/salaryCalculator';
+} from '../src/features/Salary/utils/salaryCalculator';
 
 const TR = 1_000_000;
 // 06/2026: lương cơ sở 2,34tr => trần BHXH 46,8tr; vùng I 5,31tr => trần BHTN 106,2tr
 const THAM_SO = { soNguoiPhuThuoc: 0, vung: EVUNG_LUONG.I, luongDongBh: null, thang: '2026-06' };
 
-describe('features/Work/utils/salaryCalculator', () => {
+describe('features/Salary/utils/salaryCalculator', () => {
   it('tinhThueLuyTien: biểu 5 bậc từ 2026, 7 bậc trước đó', () => {
     expect(tinhThueLuyTien(0, '2026-06').thue).toBe(0);
     expect(tinhThueLuyTien(11.35 * TR, '2026-06').thue).toBeCloseTo(0.635 * TR);

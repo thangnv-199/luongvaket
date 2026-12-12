@@ -63,18 +63,18 @@ describe('features/Account/utils/backup', () => {
 
     const noiDungFile = await taoFileSaoLuu({
       noiDung: NOI_DUNG,
-      thongTin: { ...THONG_TIN, dsNhom: ['cong_viec'] },
+      thongTin: { ...THONG_TIN, dsNhom: ['luong'] },
       matKhau: 'matkhau123',
     });
     expect(JSON.parse(noiDungFile).phienBanDinhDang).toBe(2);
     const daDoc = docFileSaoLuu(noiDungFile, 10);
-    expect(daDoc.thongTin.dsNhom).toEqual(['cong_viec']);
+    expect(daDoc.thongTin.dsNhom).toEqual(['luong']);
     expect(await giaiMaFileSaoLuu(daDoc, 'matkhau123')).toEqual(NOI_DUNG);
   });
 
   it('dsNhom không phải mảng => file không hợp lệ', async () => {
     const file = JSON.parse(await taoFileSaoLuu({ noiDung: NOI_DUNG, thongTin: THONG_TIN }));
-    file.thongTin.dsNhom = 'cong_viec';
+    file.thongTin.dsNhom = 'luong';
     expect(await loiCua(() => docFileSaoLuu(JSON.stringify(file), 10))).toBe(
       ELOI_SAO_LUU.KHONG_HOP_LE
     );

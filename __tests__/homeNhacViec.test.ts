@@ -1,5 +1,5 @@
-import { EQUAN_HE_PHU_THUOC } from '../src/features/Work/services/Dependent.enum';
-import type { INguoiPhuThuoc } from '../src/features/Work/services/Dependent.type';
+import { EQUAN_HE_PHU_THUOC } from '../src/features/Salary/services/Dependent.enum';
+import type { INguoiPhuThuoc } from '../src/features/Salary/services/Dependent.type';
 import { nhacNguoiPhuThuoc, nhacTheBhyt, tuoiSinhNhat } from '../src/features/Home/utils/nhacViec';
 
 const homNay = new Date(2026, 11, 12, 21, 0); // 12/12/2026

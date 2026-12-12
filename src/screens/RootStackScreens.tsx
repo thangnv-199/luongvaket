@@ -3,8 +3,8 @@ import { RootScreenConfig } from 'src/configs/navigation';
 import { SCREENS_NAME } from 'src/constants';
 import { ACCOUNT_SCREEN } from './AccountScreen';
 import { HOME_SCREEN } from './HomeScreen';
-import { INVESTMENT_SCREEN } from './InvestmentScreen';
-import { WORK_SCREEN } from './WorkScreen';
+import { VAULT_SCREEN } from './VaultScreen';
+import { SALARY_SCREEN } from './SalaryScreen';
 
 /**
  * Toàn bộ màn hình của root stack. Mỗi nhóm màn hình khai báo trong 1 file
@@ -20,6 +20,6 @@ export const ROOT_STACK_SCREENS: RootScreenConfig[] = [
 
   ...HOME_SCREEN,
   ...ACCOUNT_SCREEN,
-  ...WORK_SCREEN,
-  ...INVESTMENT_SCREEN,
+  ...SALARY_SCREEN,
+  ...VAULT_SCREEN,
 ];

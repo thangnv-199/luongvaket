@@ -15,7 +15,7 @@ import { chuanHoaCauHinhTrangChu } from '../../utils/home';
 
 /**
  * @screen
- * @description Tuỳ chỉnh Trang chủ: bật/tắt từng thẻ (Đầu tư, Thu nhập, Sự nghiệp, Việc cần chú ý) và
+ * @description Tuỳ chỉnh Trang chủ: bật/tắt từng thẻ (Két, Lương, Sự nghiệp, Việc cần chú ý) và
  * đổi thứ tự bằng nút lên/xuống (đổi chỗ với thẻ liền kề), lưu ngay (cauHinhTrangChuAtom). Nút khôi
  * phục mặc định. Lời chào luôn ở đầu, không tuỳ chỉnh
  * @author thangnv

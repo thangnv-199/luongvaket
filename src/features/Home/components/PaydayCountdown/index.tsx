@@ -7,14 +7,14 @@ import { Text } from 'src/components/ui/text';
 import { VStack } from 'src/components/ui/vstack';
 import { useAppTheme } from 'src/configs/theme';
 import PaydaySheet from 'src/features/Account/components/PaydaySheet';
-import { ngayNhanLuongAtom } from 'src/features/Work/services';
-import { kyNhanLuong } from 'src/features/Work/utils/payday';
+import { ngayNhanLuongAtom } from 'src/features/Salary/services';
+import { kyNhanLuong } from 'src/features/Salary/utils/payday';
 import useHomNay from '../../hooks/useHomNay';
 import { formatThuNgayThang, loiDemNguocLuong } from '../../utils/home';
 
 /**
  * @component
- * @description Dòng đếm ngược ngày nhận lương trong thẻ Thu nhập ở Trang chủ (cùng kiểu dòng tháng /
+ * @description Dòng đếm ngược ngày nhận lương trong thẻ Lương ở Trang chủ (cùng kiểu dòng tháng /
  * năm): số ngày còn lại, ngày nhận (đã áp quy tắc cuối tuần), thanh tiến độ của kỳ lương (từ lần nhận
  * trước tới lần tới). Chạm => sửa ngày nhận lương (PaydaySheet). Chưa đặt ngày nhận lương (tab Tài
  * khoản › Tính toán) => không hiện

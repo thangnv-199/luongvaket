@@ -1,10 +1,15 @@
 // Hàm thuần cho thẻ Sự nghiệp + lời chúc kỷ niệm ở Trang chủ (không kéo theo SQLite) để test được:
 // __tests__/homeSuNghiep.test.ts
-import { ELOAI_MOC_SU_NGHIEP, MOC_THAM_NIEN_NAM } from 'src/features/Work/services/Career.enum';
-import type { IMocSuNghiep } from 'src/features/Work/services/Career.type';
-import type { INhomCongTy, INoiLamViec } from 'src/features/Work/services/Work.type';
-import { chiSoThang, nhomTheoCongTy, thangHienTaiIso, tongSoThang } from 'src/features/Work/utils';
-import { chiSoSangThangIso } from 'src/features/Work/utils/income';
+import { ELOAI_MOC_SU_NGHIEP, MOC_THAM_NIEN_NAM } from 'src/features/Salary/services/Career.enum';
+import type { IMocSuNghiep } from 'src/features/Salary/services/Career.type';
+import type { INhomCongTy, INoiLamViec } from 'src/features/Salary/services/Salary.type';
+import {
+  chiSoThang,
+  nhomTheoCongTy,
+  thangHienTaiIso,
+  tongSoThang,
+} from 'src/features/Salary/utils';
+import { chiSoSangThangIso } from 'src/features/Salary/utils/income';
 
 /** Mốc sắp tới: tròn N năm đi làm (thâm niên) hoặc tròn N năm ở công ty đang làm */
 export interface IMocSapToi {

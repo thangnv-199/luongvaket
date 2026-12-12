@@ -1,8 +1,8 @@
-import { ELOAI_VANG, CAU_HINH_VANG } from '../src/features/Investment/services/Gold.enum';
-import { ELOAI_GIAO_DICH, ETIEN_TE } from '../src/features/Investment/services/Investment.enum';
-import type { IGiaoDichDauTu } from '../src/features/Investment/services/Investment.type';
-import { ELOAI_THU_NHAP_KHAC } from '../src/features/Work/services/Income.enum';
-import type { INoiLamViec } from '../src/features/Work/services/Work.type';
+import { ELOAI_VANG, CAU_HINH_VANG } from '../src/features/Vault/services/Gold.enum';
+import { ELOAI_GIAO_DICH, ETIEN_TE } from '../src/features/Vault/services/Vault.enum';
+import type { IGiaoDichDauTu } from '../src/features/Vault/services/Vault.type';
+import { ELOAI_THU_NHAP_KHAC } from '../src/features/Salary/services/Income.enum';
+import type { INoiLamViec } from '../src/features/Salary/services/Salary.type';
 import { formatLucThem, taoHoatDongGanDay } from '../src/features/Home/utils/hoatDong';
 
 const giaoDich = (

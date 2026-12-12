@@ -2,13 +2,13 @@
 export const HOME_BOTTOMS_TABS = 'HomeBottomTabs'; //Tab chính
 export const HOME = 'Home'; //Trang chủ
 export const HOME_CUSTOMIZE = 'HomeCustomize'; //Tuỳ chỉnh trang chủ (bật/tắt, xếp thẻ)
-export const INVESTMENT = 'Investment'; //Đầu tư (tab)
-export const WORK = 'Work'; //Công việc (tab)
+export const VAULT = 'Vault'; //Két (tab)
+export const SALARY = 'Salary'; //Lương (tab)
 export const ACCOUNT = 'Account'; //Hồ sơ
 export const PERSONAL_INFO = 'PersonalInfo'; //Thông tin cá nhân
 export const BACKUP_RESTORE = 'BackupRestore'; //Sao lưu & khôi phục dữ liệu
 export const DATA_MANAGEMENT = 'DataManagement'; //Quản lý dữ liệu
-export const WORKPLACE_LIST = 'WorkplaceList'; //Nơi làm việc
+export const CAREER = 'Career'; //Sự nghiệp
 export const WORKPLACE_FORM = 'WorkplaceForm'; //Thêm/sửa nơi làm việc
 export const SALARY_FORM = 'SalaryForm'; //Thêm/sửa mức lương
 export const SOCIAL_INSURANCE = 'SocialInsurance'; //Bảo hiểm xã hội

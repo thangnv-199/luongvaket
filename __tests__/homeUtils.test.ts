@@ -53,10 +53,10 @@ describe('lời chào', () => {
 });
 
 describe('bố cục trang chủ', () => {
-  const { DAU_TU, THU_NHAP, SU_NGHIEP, HOAT_DONG, VIEC_CAN_CHU_Y } = ETHE_TRANG_CHU;
+  const { KET, LUONG, SU_NGHIEP, HOAT_DONG, VIEC_CAN_CHU_Y } = ETHE_TRANG_CHU;
 
   it('chưa lưu / sai kiểu => mặc định hiện hết', () => {
-    const macDinh = { thuTu: [DAU_TU, THU_NHAP, SU_NGHIEP, HOAT_DONG, VIEC_CAN_CHU_Y], an: [] };
+    const macDinh = { thuTu: [KET, LUONG, SU_NGHIEP, HOAT_DONG, VIEC_CAN_CHU_Y], an: [] };
     expect(chuanHoaCauHinhTrangChu(undefined)).toEqual(macDinh);
     expect(chuanHoaCauHinhTrangChu('abc')).toEqual(macDinh);
     expect(chuanHoaCauHinhTrangChu({ thuTu: 1, an: null })).toEqual(macDinh);
@@ -65,12 +65,12 @@ describe('bố cục trang chủ', () => {
   it('giữ thứ tự đã lưu, bỏ thẻ lạ / trùng, thẻ mới nối cuối', () => {
     expect(
       chuanHoaCauHinhTrangChu({
-        thuTu: [SU_NGHIEP, 'la', DAU_TU, SU_NGHIEP],
-        an: [VIEC_CAN_CHU_Y, 'la', DAU_TU, DAU_TU],
+        thuTu: [SU_NGHIEP, 'la', KET, SU_NGHIEP],
+        an: [VIEC_CAN_CHU_Y, 'la', KET, KET],
       })
     ).toEqual({
-      thuTu: [SU_NGHIEP, DAU_TU, THU_NHAP, HOAT_DONG, VIEC_CAN_CHU_Y],
-      an: [DAU_TU, VIEC_CAN_CHU_Y],
+      thuTu: [SU_NGHIEP, KET, LUONG, HOAT_DONG, VIEC_CAN_CHU_Y],
+      an: [KET, VIEC_CAN_CHU_Y],
     });
   });
 });

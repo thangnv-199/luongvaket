@@ -1,10 +1,10 @@
-import { ECUOI_TUAN_LUONG, NGAY_CUOI_THANG } from '../src/features/Work/services/Payday.enum';
+import { ECUOI_TUAN_LUONG, NGAY_CUOI_THANG } from '../src/features/Salary/services/Payday.enum';
 import {
   chuanHoaNgayLuong,
   kyNhanLuong,
   ngayLuongCuaThang,
   nhanNgayLuong,
-} from '../src/features/Work/utils/payday';
+} from '../src/features/Salary/utils/payday';
 
 const ngay = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(

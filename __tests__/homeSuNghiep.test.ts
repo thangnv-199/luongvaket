@@ -1,9 +1,9 @@
 import {
   ELOAI_MOC_SU_NGHIEP,
   ENHOM_MOC_SU_NGHIEP,
-} from '../src/features/Work/services/Career.enum';
-import type { IMocSuNghiep } from '../src/features/Work/services/Career.type';
-import type { INoiLamViec } from '../src/features/Work/services/Work.type';
+} from '../src/features/Salary/services/Career.enum';
+import type { IMocSuNghiep } from '../src/features/Salary/services/Career.type';
+import type { INoiLamViec } from '../src/features/Salary/services/Salary.type';
 import { formatConThang, mocGanDay, phanTichSuNghiep } from '../src/features/Home/utils/suNghiep';
 
 const viTri = (

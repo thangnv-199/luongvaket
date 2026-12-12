@@ -44,7 +44,7 @@ const MIGRATIONS: string[][] = [
       soCccd TEXT,
       capNhatLuc TEXT NOT NULL DEFAULT (datetime('now'))
     )`,
-    // Nơi làm việc (tab Công việc). Mỗi dòng = 1 vị trí ở 1 công ty (thăng chức = thêm dòng cùng tên
+    // Nơi làm việc (tab Lương). Mỗi dòng = 1 vị trí ở 1 công ty (thăng chức = thêm dòng cùng tên
     // công ty, giao diện tự gộp)
     `CREATE TABLE noi_lam_viec (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -62,7 +62,7 @@ const MIGRATIONS: string[][] = [
     )`,
     'CREATE INDEX idx_noi_lam_viec_bat_dau ON noi_lam_viec (batDau)',
     // Lịch sử lương thực nhận (net) của từng vị trí. Mỗi dòng áp dụng từ tuThang tới lần đổi lương
-    // sau / tới khi nghỉ. Xoá vị trí => xoá lương trong cùng transaction (Work.api.ts)
+    // sau / tới khi nghỉ. Xoá vị trí => xoá lương trong cùng transaction (Salary.api.ts)
     `CREATE TABLE muc_luong (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       noiLamViecId INTEGER NOT NULL REFERENCES noi_lam_viec(id),
@@ -73,7 +73,7 @@ const MIGRATIONS: string[][] = [
     )`,
     'CREATE INDEX idx_muc_luong_noi_lam_viec ON muc_luong (noiLamViecId, tuThang)',
     // Thu nhập ngoài lương, số tiền thực nhận. Có noiLamViecId = thưởng/tháng 13... của vị trí đó
-    // (xoá nơi làm việc => xoá kèm, Work.api.ts); NULL = thu nhập ngoài công ty
+    // (xoá nơi làm việc => xoá kèm, Salary.api.ts); NULL = thu nhập ngoài công ty
     `CREATE TABLE thu_nhap_khac (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       thang TEXT NOT NULL,           -- YYYY-MM
@@ -86,7 +86,7 @@ const MIGRATIONS: string[][] = [
     )`,
     'CREATE INDEX idx_thu_nhap_khac_thang ON thu_nhap_khac (thang)',
     // Mốc sự nghiệp tự thêm (chứng chỉ, khen thưởng, dự án...) cho Timeline sự nghiệp. noiLamViecId
-    // tuỳ chọn (xoá nơi làm việc => set NULL, giữ mốc, Work.api.ts)
+    // tuỳ chọn (xoá nơi làm việc => set NULL, giữ mốc, Salary.api.ts)
     `CREATE TABLE moc_su_nghiep (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       thang TEXT NOT NULL,           -- YYYY-MM
@@ -98,7 +98,7 @@ const MIGRATIONS: string[][] = [
       capNhatLuc TEXT NOT NULL DEFAULT (datetime('now'))
     )`,
     'CREATE INDEX idx_moc_su_nghiep_thang ON moc_su_nghiep (thang)',
-    // Bảo hiểm xã hội (tab Công việc): thông tin sổ/thẻ, chỉ có 1 dòng id = 1
+    // Bảo hiểm xã hội (tab Lương): thông tin sổ/thẻ, chỉ có 1 dòng id = 1
     `CREATE TABLE bao_hiem_xa_hoi (
       id INTEGER PRIMARY KEY CHECK (id = 1),
       maSoBhxh TEXT,
@@ -108,7 +108,7 @@ const MIGRATIONS: string[][] = [
       capNhatLuc TEXT NOT NULL DEFAULT (datetime('now'))
     )`,
     // Quá trình đóng BHXH: mỗi dòng = 1 giai đoạn đóng ở 1 đơn vị, liên kết tuỳ chọn tới
-    // noi_lam_viec (xoá nơi làm việc => noiLamViecId = NULL, Work.api.ts)
+    // noi_lam_viec (xoá nơi làm việc => noiLamViecId = NULL, Salary.api.ts)
     `CREATE TABLE qua_trinh_dong_bhxh (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       noiLamViecId INTEGER REFERENCES noi_lam_viec(id),
@@ -146,7 +146,7 @@ const MIGRATIONS: string[][] = [
       capNhatLuc TEXT NOT NULL DEFAULT (datetime('now'))
     )`,
     'CREATE INDEX idx_nguoi_phu_thuoc_tu_thang ON nguoi_phu_thuoc (tuThang)',
-    // Giao dịch mua/bán tài sản đầu tư (tab Đầu tư). Số đang giữ + giá vốn bình quân tính từ
+    // Giao dịch mua/bán tài sản đầu tư (tab Két). Số đang giữ + giá vốn bình quân tính từ
     // toàn bộ giao dịch. Đơn vị gốc theo loại tài sản: vàng = chỉ
     `CREATE TABLE giao_dich_dau_tu (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -195,7 +195,7 @@ const MIGRATIONS: string[][] = [
     'ALTER TABLE gia_tai_san ADD COLUMN phanTram24h REAL',
   ],
   // 3: nhập giao dịch từ file của sàn (Binance). Không dùng FOREIGN KEY (khôi phục sao lưu chèn lại
-  // từng bảng): xoá giao dịch thì xoá lenh_da_nhap của giao dịch đó ở Investment.api.ts
+  // từng bảng): xoá giao dịch thì xoá lenh_da_nhap của giao dịch đó ở Vault.api.ts
   [
     // Mỗi lần nhập 1 file (để hoàn tác cả lần nhập)
     `CREATE TABLE lan_nhap_giao_dich (

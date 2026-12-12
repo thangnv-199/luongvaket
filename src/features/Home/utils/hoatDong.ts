@@ -1,21 +1,21 @@
 // Hàm thuần cho thẻ Hoạt động gần đây ở Trang chủ (không kéo theo SQLite) để test được:
 // __tests__/homeHoatDong.test.ts
-import { tenSanPham } from 'src/features/Investment/services/Investment.config';
+import { tenSanPham } from 'src/features/Vault/services/Vault.config';
 import {
   ELOAI_GIAO_DICH,
   ETIEN_TE,
   ICauHinhDauTu,
   LOAI_GIAO_DICH_LABEL,
   TLoaiDauTu,
-} from 'src/features/Investment/services/Investment.enum';
-import type { IGiaoDichDauTu } from 'src/features/Investment/services/Investment.type';
-import { formatSoLuong } from 'src/features/Investment/utils/common';
-import { LOAI_MOC_TU_THEM_LABEL } from 'src/features/Work/services/Career.enum';
-import type { IMocTuThem } from 'src/features/Work/services/Career.type';
-import { LOAI_THU_NHAP_KHAC_LABEL } from 'src/features/Work/services/Income.enum';
-import type { IThuNhapKhac } from 'src/features/Work/services/Income.type';
-import type { IMucLuong, INoiLamViec } from 'src/features/Work/services/Work.type';
-import { isoSangThangHienThi } from 'src/features/Work/utils';
+} from 'src/features/Vault/services/Vault.enum';
+import type { IGiaoDichDauTu } from 'src/features/Vault/services/Vault.type';
+import { formatSoLuong } from 'src/features/Vault/utils/common';
+import { LOAI_MOC_TU_THEM_LABEL } from 'src/features/Salary/services/Career.enum';
+import type { IMocTuThem } from 'src/features/Salary/services/Career.type';
+import { LOAI_THU_NHAP_KHAC_LABEL } from 'src/features/Salary/services/Income.enum';
+import type { IThuNhapKhac } from 'src/features/Salary/services/Income.type';
+import type { IMucLuong, INoiLamViec } from 'src/features/Salary/services/Salary.type';
+import { isoSangThangHienThi } from 'src/features/Salary/utils';
 import { ngayHienThi } from './nhacViec';
 
 /** Chạm 1 hoạt động => mở màn tương ứng */

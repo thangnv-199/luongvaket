@@ -1,7 +1,7 @@
-import { ELOAI_THU_NHAP_KHAC } from '../src/features/Work/services/Income.enum';
-import type { IThuNhapKhac } from '../src/features/Work/services/Income.type';
-import type { IMucLuong, INoiLamViec } from '../src/features/Work/services/Work.type';
-import { chiSoThang } from '../src/features/Work/utils';
+import { ELOAI_THU_NHAP_KHAC } from '../src/features/Salary/services/Income.enum';
+import type { IThuNhapKhac } from '../src/features/Salary/services/Income.type';
+import type { IMucLuong, INoiLamViec } from '../src/features/Salary/services/Salary.type';
+import { chiSoThang } from '../src/features/Salary/utils';
 import {
   chiSoSangThangIso,
   dsLanTangLuong,
@@ -9,7 +9,7 @@ import {
   thongKeThuNhap,
   tinhDuLieuThuNhap,
   TEN_KHONG_GAN_CONG_TY,
-} from '../src/features/Work/utils/income';
+} from '../src/features/Salary/utils/income';
 
 const TR = 1_000_000;
 const THANG_HIEN_TAI = chiSoThang('2026-03');
@@ -79,7 +79,7 @@ const dsKhac = [
 
 const duLieu = tinhDuLieuThuNhap(dsViTri, dsLuong, dsKhac, THANG_HIEN_TAI);
 
-describe('features/Work/utils/income', () => {
+describe('features/Salary/utils/income', () => {
   it('chiSoSangThangIso, formatTienRutGon', () => {
     expect(chiSoSangThangIso(chiSoThang('2025-01'))).toBe('2025-01');
     expect(chiSoSangThangIso(chiSoThang('2025-12'))).toBe('2025-12');

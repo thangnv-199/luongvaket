@@ -10,8 +10,8 @@ import { useAppNavigation } from 'src/configs/navigation';
 import { useAppTheme } from 'src/configs/theme';
 import { SCREENS_NAME } from 'src/constants';
 import { useGetThongTinCaNhan } from 'src/features/Account/services';
-import ToggleSalaryButton from 'src/features/Work/components/ToggleSalaryButton';
-import { useGetDanhSachNoiLamViec } from 'src/features/Work/services';
+import ToggleSalaryButton from 'src/features/Salary/components/ToggleSalaryButton';
+import { useGetDanhSachNoiLamViec } from 'src/features/Salary/services';
 import { canChiNam, canChiNgay, duongSangAm, formatNgayAm, ngayLeAm } from 'src/utils/amLich';
 import useHomNay from '../../hooks/useHomNay';
 import {

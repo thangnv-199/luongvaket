@@ -1,10 +1,10 @@
 import moment from 'moment';
 import { DATE_ISO_FORMAT } from '../src/constants';
-import { EVUNG_LUONG } from '../src/features/Work/services/SocialInsurance.enum';
+import { EVUNG_LUONG } from '../src/features/Salary/services/SocialInsurance.enum';
 import type {
   IMucDongBhxh,
   IQuaTrinhDongBhxh,
-} from '../src/features/Work/services/SocialInsurance.type';
+} from '../src/features/Salary/services/SocialInsurance.type';
 import {
   formatMaSoBhxh,
   heSoTruotGiaTheoThang,
@@ -26,9 +26,9 @@ import {
   timKhoangTrong,
   tomTatBhxh,
   trangThaiTheBhyt,
-} from '../src/features/Work/utils/socialInsurance';
-import { EHINH_THUC_LAM_VIEC } from '../src/features/Work/services/Work.enum';
-import type { INoiLamViec } from '../src/features/Work/services/Work.type';
+} from '../src/features/Salary/utils/socialInsurance';
+import { EHINH_THUC_LAM_VIEC } from '../src/features/Salary/services/Salary.enum';
+import type { INoiLamViec } from '../src/features/Salary/services/Salary.type';
 
 const giaiDoan = (
   id: number,
@@ -68,7 +68,7 @@ const viTri = (
   capNhatLuc: '',
 });
 
-describe('features/Work/utils/socialInsurance', () => {
+describe('features/Salary/utils/socialInsurance', () => {
   beforeAll(() => {
     jest.useFakeTimers().setSystemTime(new Date('2026-12-09T10:00:00'));
   });

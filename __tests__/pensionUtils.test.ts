@@ -1,16 +1,16 @@
 import { EGIOI_TINH } from '../src/features/Account/services/Account.enum';
-import { LUONG_CO_SO } from '../src/features/Work/services/SocialInsurance.enum';
+import { LUONG_CO_SO } from '../src/features/Salary/services/SocialInsurance.enum';
 import type {
   IMucDongBhxh,
   IQuaTrinhDongBhxh,
-} from '../src/features/Work/services/SocialInsurance.type';
-import { chiSoThang } from '../src/features/Work/utils';
+} from '../src/features/Salary/services/SocialInsurance.type';
+import { chiSoThang } from '../src/features/Salary/utils';
 import {
   soNamDatToiDa,
   tinhThoiDiemNghiHuu,
   tyLeHuongLuongHuu,
   uocTinhLuongHuu,
-} from '../src/features/Work/utils/pension';
+} from '../src/features/Salary/utils/pension';
 
 const TR = 1_000_000;
 const THANG_HIEN_TAI = chiSoThang('2026-03');
@@ -33,7 +33,7 @@ const mucDong = (
   soTien: number
 ): IMucDongBhxh => ({ id, quaTrinhDongId, tuThang, soTien, ghiChu: null, taoLuc: '' });
 
-describe('features/Work/utils/pension', () => {
+describe('features/Salary/utils/pension', () => {
   it('tinhThoiDiemNghiHuu theo lộ trình Nghị định 135/2020', () => {
     // Nam sinh 01/1961: đủ tuổi năm 2021 => 60 tuổi 3 tháng
     expect(tinhThoiDiemNghiHuu('1961-01-10', EGIOI_TINH.NAM, THANG_HIEN_TAI)).toMatchObject({

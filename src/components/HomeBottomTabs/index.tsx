@@ -2,9 +2,9 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { RootStackParamList } from 'src/configs/navigation';
 import { SCREENS_NAME } from 'src/constants';
 import Account from 'src/features/Account';
-import Investment from 'src/features/Investment';
+import Vault from 'src/features/Vault';
 import Home from 'src/features/Home';
-import Work from 'src/features/Work';
+import Salary from 'src/features/Salary';
 import TabBar from './components/TabBar';
 
 const Tab = createBottomTabNavigator<RootStackParamList>();
@@ -22,8 +22,8 @@ export default function HomeBottomTabs() {
       screenOptions={{ headerShown: false }}
     >
       <Tab.Screen name={SCREENS_NAME.HOME} component={Home} />
-      <Tab.Screen name={SCREENS_NAME.INVESTMENT} component={Investment} />
-      <Tab.Screen name={SCREENS_NAME.WORK} component={Work} />
+      <Tab.Screen name={SCREENS_NAME.VAULT} component={Vault} />
+      <Tab.Screen name={SCREENS_NAME.SALARY} component={Salary} />
       <Tab.Screen name={SCREENS_NAME.ACCOUNT} component={Account} />
     </Tab.Navigator>
   );

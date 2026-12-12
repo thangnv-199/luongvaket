@@ -10,7 +10,7 @@ import {
   DS_CUOI_TUAN_LUONG,
   NGAY_CUOI_THANG,
   ngayNhanLuongAtom,
-} from 'src/features/Work/services';
+} from 'src/features/Salary/services';
 
 const DS_NGAY = Array.from({ length: 31 }, (_, index) => index + 1);
 

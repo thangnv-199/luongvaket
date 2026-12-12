@@ -2,8 +2,8 @@ import type { IoniconProps } from 'src/components/Icons';
 
 /** Thẻ trên Trang chủ người dùng bật/tắt + xếp thứ tự được (lời chào luôn ở đầu) */
 export enum ETHE_TRANG_CHU {
-  DAU_TU = 'dau_tu',
-  THU_NHAP = 'thu_nhap',
+  KET = 'ket',
+  LUONG = 'luong',
   SU_NGHIEP = 'su_nghiep',
   HOAT_DONG = 'hoat_dong',
   VIEC_CAN_CHU_Y = 'viec_can_chu_y',
@@ -11,8 +11,8 @@ export enum ETHE_TRANG_CHU {
 
 /** Thứ tự mặc định */
 export const DS_THE_TRANG_CHU = [
-  ETHE_TRANG_CHU.DAU_TU,
-  ETHE_TRANG_CHU.THU_NHAP,
+  ETHE_TRANG_CHU.KET,
+  ETHE_TRANG_CHU.LUONG,
   ETHE_TRANG_CHU.SU_NGHIEP,
   ETHE_TRANG_CHU.HOAT_DONG,
   ETHE_TRANG_CHU.VIEC_CAN_CHU_Y,
@@ -22,13 +22,13 @@ export const CAU_HINH_THE_TRANG_CHU: Record<
   ETHE_TRANG_CHU,
   { ten: string; moTa: string; icon: IoniconProps['name'] }
 > = {
-  [ETHE_TRANG_CHU.DAU_TU]: {
-    ten: 'Đầu tư',
+  [ETHE_TRANG_CHU.KET]: {
+    ten: 'Két',
     moTa: 'Số lượng đang giữ, số tiền đã đầu tư từng danh mục',
     icon: 'trending-up-outline',
   },
-  [ETHE_TRANG_CHU.THU_NHAP]: {
-    ten: 'Thu nhập',
+  [ETHE_TRANG_CHU.LUONG]: {
+    ten: 'Lương',
     moTa: 'Thu nhập tháng này, từ đầu năm và đếm ngược ngày nhận lương',
     icon: 'wallet-outline',
   },

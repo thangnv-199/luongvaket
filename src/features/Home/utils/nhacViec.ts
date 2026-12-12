@@ -1,7 +1,10 @@
 // Hàm thuần cho Việc cần chú ý + lời chúc sinh nhật ở Trang chủ (không kéo theo SQLite) để test được:
 // __tests__/homeNhacViec.test.ts
-import { EQUAN_HE_PHU_THUOC, TUOI_CON_PHU_THUOC } from 'src/features/Work/services/Dependent.enum';
-import type { INguoiPhuThuoc } from 'src/features/Work/services/Dependent.type';
+import {
+  EQUAN_HE_PHU_THUOC,
+  TUOI_CON_PHU_THUOC,
+} from 'src/features/Salary/services/Dependent.enum';
+import type { INguoiPhuThuoc } from 'src/features/Salary/services/Dependent.type';
 
 /** Nhắc thẻ BHYT trước khi hết hạn bao nhiêu ngày */
 export const NGAY_NHAC_THE_BHYT = 30;

@@ -2,16 +2,16 @@ import { EGIOI_TINH } from '../src/features/Account/services/Account.enum';
 import {
   ELOAI_VAN_DE_BHXH,
   EMUC_DO_VAN_DE,
-} from '../src/features/Work/services/InsuranceCheck.enum';
-import { EVUNG_LUONG } from '../src/features/Work/services/SocialInsurance.enum';
+} from '../src/features/Salary/services/InsuranceCheck.enum';
+import { EVUNG_LUONG } from '../src/features/Salary/services/SocialInsurance.enum';
 import type {
   IMucDongBhxh,
   IQuaTrinhDongBhxh,
-} from '../src/features/Work/services/SocialInsurance.type';
-import { EHINH_THUC_LAM_VIEC } from '../src/features/Work/services/Work.enum';
-import type { IMucLuong, INoiLamViec } from '../src/features/Work/services/Work.type';
-import { chiSoThang } from '../src/features/Work/utils';
-import { kiemTraQuyenLoiBhxh } from '../src/features/Work/utils/insuranceCheck';
+} from '../src/features/Salary/services/SocialInsurance.type';
+import { EHINH_THUC_LAM_VIEC } from '../src/features/Salary/services/Salary.enum';
+import type { IMucLuong, INoiLamViec } from '../src/features/Salary/services/Salary.type';
+import { chiSoThang } from '../src/features/Salary/utils';
+import { kiemTraQuyenLoiBhxh } from '../src/features/Salary/utils/insuranceCheck';
 
 const THANG_HIEN_TAI = chiSoThang('2026-12');
 
@@ -86,7 +86,7 @@ const kiemTra = (thamSo: Partial<Parameters<typeof kiemTraQuyenLoiBhxh>[0]>) =>
     ...thamSo,
   });
 
-describe('features/Work/utils/insuranceCheck', () => {
+describe('features/Salary/utils/insuranceCheck', () => {
   beforeAll(() => {
     jest.useFakeTimers().setSystemTime(new Date('2026-12-09T10:00:00'));
   });

@@ -3,8 +3,8 @@ import { useState } from 'react';
 import SelectSheet from 'src/components/SelectSheet';
 import { useAppNavigation } from 'src/configs/navigation';
 import { SCREENS_NAME } from 'src/constants';
-import useNguoiPhuThuoc from 'src/features/Work/hooks/useNguoiPhuThuoc';
-import { kyNhanLuong, nhanNgayLuong } from 'src/features/Work/utils/payday';
+import useNguoiPhuThuoc from 'src/features/Salary/hooks/useNguoiPhuThuoc';
+import { kyNhanLuong, nhanNgayLuong } from 'src/features/Salary/utils/payday';
 import { formatNgayDuong } from 'src/features/Home/utils/home';
 import PaydaySheet from '../PaydaySheet';
 import { Ionicon } from 'src/components/Icons';
@@ -19,11 +19,11 @@ import {
   VUNG_LUONG_MO_TA,
   vungLuongAtom,
   ngayNhanLuongAtom,
-} from 'src/features/Work/services';
+} from 'src/features/Salary/services';
 
 /**
  * @component
- * @description Cài đặt dùng chung cho các phép tính ở tab Công việc: vùng lương tối thiểu chung
+ * @description Cài đặt dùng chung cho các phép tính ở tab Lương: vùng lương tối thiểu chung
  * (nơi làm việc chưa chọn vùng, trần BHTN, trợ cấp thất nghiệp), ngày nhận lương (đếm ngược ở Trang
  * chủ, PaydaySheet) và lối vào danh sách người phụ
  * thuộc giảm trừ gia cảnh (thuế TNCN, máy tính lương)
