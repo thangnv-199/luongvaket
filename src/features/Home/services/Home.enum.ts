@@ -5,6 +5,7 @@ export enum ETHE_TRANG_CHU {
   DAU_TU = 'dau_tu',
   THU_NHAP = 'thu_nhap',
   SU_NGHIEP = 'su_nghiep',
+  HOAT_DONG = 'hoat_dong',
   VIEC_CAN_CHU_Y = 'viec_can_chu_y',
 }
 
@@ -13,6 +14,7 @@ export const DS_THE_TRANG_CHU = [
   ETHE_TRANG_CHU.DAU_TU,
   ETHE_TRANG_CHU.THU_NHAP,
   ETHE_TRANG_CHU.SU_NGHIEP,
+  ETHE_TRANG_CHU.HOAT_DONG,
   ETHE_TRANG_CHU.VIEC_CAN_CHU_Y,
 ];
 
@@ -34,6 +36,11 @@ export const CAU_HINH_THE_TRANG_CHU: Record<
     ten: 'Sự nghiệp',
     moTa: 'Vị trí đang làm, mốc sắp tới, mốc gần đây',
     icon: 'briefcase-outline',
+  },
+  [ETHE_TRANG_CHU.HOAT_DONG]: {
+    ten: 'Hoạt động gần đây',
+    moTa: 'Giao dịch, lương, thu nhập, mốc vừa thêm',
+    icon: 'time-outline',
   },
   [ETHE_TRANG_CHU.VIEC_CAN_CHU_Y]: {
     ten: 'Việc cần chú ý',

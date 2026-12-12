@@ -26,11 +26,6 @@ export default function ProfileHeader({ thongTin }: IProfileHeaderProps) {
         <Text size="lg" className="font-semibold" numberOfLines={1}>
           {thongTin?.hoTen || 'Chưa có tên'}
         </Text>
-        {!!thongTin?.bietDanh && (
-          <Text size="sm" className="text-muted-foreground" numberOfLines={1}>
-            {thongTin.bietDanh}
-          </Text>
-        )}
       </VStack>
     </HStack>
   );

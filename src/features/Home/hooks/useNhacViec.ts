@@ -4,9 +4,12 @@ import usePhienBanMoi from 'src/features/Account/hooks/usePhienBanMoi';
 import useTrangThaiSaoLuu from 'src/features/Account/hooks/useTrangThaiSaoLuu';
 import { laySanPham } from 'src/features/Investment/services';
 import useKiemTraBhxh from 'src/features/Work/hooks/useKiemTraBhxh';
+import { useGetDanhSachNguoiPhuThuoc, useGetThongTinBhxh } from 'src/features/Work/services';
+import { isoSangThangHienThi } from 'src/features/Work/utils';
 import type { IDuLieuThuNhap } from 'src/features/Work/services/Income.type';
 import type { IoniconProps } from 'src/components/Icons';
 import type useTaiSanDauTu from './useTaiSanDauTu';
+import { ngayHienThi, nhacNguoiPhuThuoc, nhacTheBhyt } from '../utils/nhacViec';
 
 export interface INhacViec {
   key: string;
@@ -22,7 +25,8 @@ export interface INhacViec {
  * @hook
  * @description Việc cần chú ý ở Trang chủ (chỉ những việc đang có): vấn đề quyền lợi BHXH, tháng đã
  * làm chưa có mức lương, giá tài sản không lấy được / sản phẩm chưa có giá (đang tạm tính bằng giá
- * vốn), chưa sao lưu, có bản mới chưa xem. Xếp đỏ trước, cam, rồi thông tin
+ * vốn), thẻ BHYT sắp / đã hết hạn, người phụ thuộc sắp hết giảm trừ / con sắp đủ 18 tuổi, chưa sao
+ * lưu, có bản mới chưa xem. Xếp đỏ trước, cam, rồi thông tin
  */
 export default function useNhacViec(
   duLieuThuNhap: IDuLieuThuNhap,
@@ -32,6 +36,8 @@ export default function useNhacViec(
   const { soCanXuLy, soNenKiemTra } = useKiemTraBhxh();
   const saoLuu = useTrangThaiSaoLuu();
   const { coMoi } = usePhienBanMoi();
+  const { data: thongTinBhxh } = useGetThongTinBhxh();
+  const { data: dsNguoiPhuThuoc } = useGetDanhSachNguoiPhuThuoc();
   const ds: INhacViec[] = [];
 
   if (soCanXuLy + soNenKiemTra > 0) {
@@ -49,6 +55,40 @@ export default function useNhacViec(
       onPress: () => navigation.navigate(SCREENS_NAME.SOCIAL_INSURANCE, { tab: 'kiemTra' }),
     });
   }
+
+  const theBhyt = nhacTheBhyt(thongTinBhxh?.hanTheBhyt);
+  if (theBhyt && thongTinBhxh?.hanTheBhyt) {
+    ds.push({
+      key: 'theBhyt',
+      icon: 'medkit-outline',
+      mucDo: theBhyt.daHetHan ? 'loi' : 'canhBao',
+      tieuDe: theBhyt.daHetHan
+        ? 'Thẻ BHYT đã hết hạn'
+        : theBhyt.conNgay
+        ? `Thẻ BHYT còn ${theBhyt.conNgay} ngày hết hạn`
+        : 'Thẻ BHYT hết hạn hôm nay',
+      moTa: `Hạn thẻ ${ngayHienThi(thongTinBhxh.hanTheBhyt)}. Gia hạn xong thì cập nhật hạn mới`,
+      onPress: () => navigation.navigate(SCREENS_NAME.SOCIAL_INSURANCE_INFO_FORM),
+    });
+  }
+
+  nhacNguoiPhuThuoc(dsNguoiPhuThuoc ?? []).forEach(({ nguoi, loai, thang }) => {
+    ds.push({
+      key: `phuThuoc_${loai}_${nguoi.id}`,
+      icon: 'people-outline',
+      mucDo: loai === 'du_18' ? 'canhBao' : 'thongTin',
+      tieuDe:
+        loai === 'du_18'
+          ? `${nguoi.hoTen} đủ 18 tuổi tháng ${isoSangThangHienThi(thang)}`
+          : `Giảm trừ cho ${nguoi.hoTen} kết thúc tháng ${isoSangThangHienThi(thang)}`,
+      moTa:
+        loai === 'du_18'
+          ? 'Chỉ còn giảm trừ nếu đang đi học hoặc khuyết tật, nếu không thì nhập tháng kết thúc'
+          : 'Kiểm tra lại nếu người này vẫn còn được giảm trừ',
+      onPress: () =>
+        navigation.navigate(SCREENS_NAME.DEPENDENT_FORM, { nguoiPhuThuocId: nguoi.id }),
+    });
+  });
 
   const soThangThieuLuong = duLieuThuNhap.thangThieuLuong.length;
   if (soThangThieuLuong) {

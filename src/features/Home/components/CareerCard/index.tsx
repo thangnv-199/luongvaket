@@ -108,45 +108,45 @@ export default function CareerCard() {
   });
 
   return (
-    <VStack className="gap-1 rounded-2xl bg-secondary px-4 pb-1 pt-4">
-      <Text size="sm" className="font-medium text-muted-foreground">
-        Sự nghiệp
-      </Text>
-      {dsDong.map((dong, index) => (
-        <Pressable
-          key={dong.key}
-          accessibilityRole="button"
-          accessibilityLabel={`${dong.tieuDe}, ${dong.moTa}`}
-          onPress={() => navigation.navigate(SCREENS_NAME.WORKPLACE_LIST, { tab: dong.tab })}
-          className={`flex-row items-center gap-3 py-3 active:opacity-60 ${
-            index ? 'border-t border-border' : ''
-          }`}
-        >
-          <Box className="h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
-            <Ionicon name={dong.icon} size={22} color={theme.PRIMARY} />
-          </Box>
+    <VStack className="gap-2">
+      <Text className="font-semibold">Sự nghiệp</Text>
+      <VStack className="rounded-2xl bg-secondary px-4 py-1">
+        {dsDong.map((dong, index) => (
+          <Pressable
+            key={dong.key}
+            accessibilityRole="button"
+            accessibilityLabel={`${dong.tieuDe}, ${dong.moTa}`}
+            onPress={() => navigation.navigate(SCREENS_NAME.WORKPLACE_LIST, { tab: dong.tab })}
+            className={`flex-row items-center gap-3 py-3 active:opacity-60 ${
+              index ? 'border-t border-border' : ''
+            }`}
+          >
+            <Box className="h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
+              <Ionicon name={dong.icon} size={22} color={theme.PRIMARY} />
+            </Box>
 
-          <VStack className="flex-1">
-            <Text className="font-semibold" numberOfLines={2}>
-              {dong.tieuDe}
-            </Text>
-            <Text size="xs" className="text-muted-foreground" numberOfLines={1}>
-              {dong.moTa}
-            </Text>
-            {dong.tienDo !== undefined && (
-              <Box className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-primary/15">
-                <Box
-                  className="h-full rounded-full bg-primary"
-                  style={{ width: `${Math.round(Math.min(1, dong.tienDo) * 100)}%` }}
-                />
-              </Box>
-            )}
-          </VStack>
+            <VStack className="flex-1">
+              <Text className="font-semibold" numberOfLines={2}>
+                {dong.tieuDe}
+              </Text>
+              <Text size="xs" className="text-muted-foreground" numberOfLines={1}>
+                {dong.moTa}
+              </Text>
+              {dong.tienDo !== undefined && (
+                <Box className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-primary/15">
+                  <Box
+                    className="h-full rounded-full bg-primary"
+                    style={{ width: `${Math.round(Math.min(1, dong.tienDo) * 100)}%` }}
+                  />
+                </Box>
+              )}
+            </VStack>
 
-          {dong.benPhai}
-          <Ionicon name="chevron-forward" size={16} color={theme.TEXT_TERNARY} />
-        </Pressable>
-      ))}
+            {dong.benPhai}
+            <Ionicon name="chevron-forward" size={16} color={theme.TEXT_TERNARY} />
+          </Pressable>
+        ))}
+      </VStack>
     </VStack>
   );
 }

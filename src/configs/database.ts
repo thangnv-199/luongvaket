@@ -224,6 +224,9 @@ const MIGRATIONS: string[][] = [
       taoLuc TEXT NOT NULL DEFAULT (datetime('now'))
     )`,
   ],
+  // 5: bỏ biệt danh ở thông tin cá nhân (không còn dùng). Khôi phục sao lưu cũ chỉ chèn cột có ở bảng
+  // đích nên vẫn đọc được
+  ['ALTER TABLE thong_tin_ca_nhan DROP COLUMN bietDanh'],
 ];
 
 /** Version dữ liệu hiện tại của app (= số migration), ghi vào file sao lưu */

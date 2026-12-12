@@ -36,7 +36,7 @@ interface IDongThuNhap {
 /**
  * @component
  * @description Thẻ "Thu nhập" ở Trang chủ, cùng khung với thẻ Đầu tư (InvestmentListCard): tiêu đề
- * nhỏ + mỗi kỳ 1 dòng (icon, kỳ, số tiền bên phải, % thay đổi): tháng này so với tháng trước, năm nay
+ * section ngoài thẻ (như Việc cần chú ý) + mỗi kỳ 1 dòng (icon, kỳ, số tiền bên phải, % thay đổi): tháng này so với tháng trước, năm nay
  * so cùng kỳ năm trước. Chạm dòng => Thống kê thu nhập
  */
 export default function IncomeSummaryCard({ duLieu }: { duLieu: IDuLieuThuNhap }) {
@@ -80,45 +80,45 @@ export default function IncomeSummaryCard({ duLieu }: { duLieu: IDuLieuThuNhap }
   ];
 
   return (
-    <VStack className="gap-1 rounded-2xl bg-secondary px-4 pb-1 pt-4">
-      <Text size="sm" className="font-medium text-muted-foreground">
-        Thu nhập
-      </Text>
-      {dsDong.map((dong, index) => (
-        <Pressable
-          key={dong.key}
-          accessibilityRole="button"
-          accessibilityLabel={`Thu nhập ${dong.tieuDe.toLowerCase()}`}
-          onPress={() => navigation.navigate(SCREENS_NAME.INCOME_STATISTICS)}
-          className={`flex-row items-center gap-3 py-3 active:opacity-60 ${
-            index ? 'border-t border-border' : ''
-          }`}
-        >
-          <Box className="h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
-            <Ionicon name={dong.icon} size={22} color={theme.PRIMARY} />
-          </Box>
+    <VStack className="gap-2">
+      <Text className="font-semibold">Thu nhập</Text>
+      <VStack className="rounded-2xl bg-secondary px-4 py-1">
+        {dsDong.map((dong, index) => (
+          <Pressable
+            key={dong.key}
+            accessibilityRole="button"
+            accessibilityLabel={`Thu nhập ${dong.tieuDe.toLowerCase()}`}
+            onPress={() => navigation.navigate(SCREENS_NAME.INCOME_STATISTICS)}
+            className={`flex-row items-center gap-3 py-3 active:opacity-60 ${
+              index ? 'border-t border-border' : ''
+            }`}
+          >
+            <Box className="h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
+              <Ionicon name={dong.icon} size={22} color={theme.PRIMARY} />
+            </Box>
 
-          <VStack className="flex-1">
-            <Text className="font-semibold">{dong.tieuDe}</Text>
-            <Text size="xs" className="text-muted-foreground">
-              {dong.moTa}
-            </Text>
-          </VStack>
-
-          <VStack className="items-end">
-            <Text className="font-semibold">{formatLuong(dong.soTien, hien)}</Text>
-            {dong.thayDoi && (
+            <VStack className="flex-1">
+              <Text className="font-semibold">{dong.tieuDe}</Text>
               <Text size="xs" className="text-muted-foreground">
-                <Text size="xs" className={mauThayDoi(dong.thayDoi.phanTram)}>
-                  {formatPhanTram(dong.thayDoi.phanTram)}
-                </Text>{' '}
-                {dong.thayDoi.nhan}
+                {dong.moTa}
               </Text>
-            )}
-          </VStack>
-          <Ionicon name="chevron-forward" size={16} color={theme.TEXT_TERNARY} />
-        </Pressable>
-      ))}
+            </VStack>
+
+            <VStack className="items-end">
+              <Text className="font-semibold">{formatLuong(dong.soTien, hien)}</Text>
+              {dong.thayDoi && (
+                <Text size="xs" className="text-muted-foreground">
+                  <Text size="xs" className={mauThayDoi(dong.thayDoi.phanTram)}>
+                    {formatPhanTram(dong.thayDoi.phanTram)}
+                  </Text>{' '}
+                  {dong.thayDoi.nhan}
+                </Text>
+              )}
+            </VStack>
+            <Ionicon name="chevron-forward" size={16} color={theme.TEXT_TERNARY} />
+          </Pressable>
+        ))}
+      </VStack>
     </VStack>
   );
 }

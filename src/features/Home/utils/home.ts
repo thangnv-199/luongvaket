@@ -4,20 +4,30 @@ import type { ICauHinhTrangChu } from '../services/Home.type';
 
 const THU = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
 
-/** Lời chào theo giờ: 5h-11h sáng, 11h-13h trưa, 13h-18h chiều, còn lại tối */
-export const loiChao = (gio: number) => {
-  if (gio >= 5 && gio < 11) return 'Chào buổi sáng';
-  if (gio >= 11 && gio < 13) return 'Chào buổi trưa';
-  if (gio >= 13 && gio < 18) return 'Chào buổi chiều';
-  return 'Chào buổi tối';
-};
-
 /** Tên gọi = chữ cuối của họ tên: "Nguyễn Văn Thắng" => "Thắng". Trống => null */
 export const tenGoi = (hoTen?: string | null) => {
   const tu = hoTen?.trim().split(/\s+/).filter(Boolean) ?? [];
   return tu.length ? tu[tu.length - 1] : null;
 };
 
+export type TBuoi = 'sang' | 'trua' | 'chieu' | 'toi';
+
+/** Buổi trong ngày theo giờ: 5h-11h sáng, 11h-13h trưa, 13h-18h chiều, còn lại tối */
+export const buoiTrongNgay = (gio: number): TBuoi => {
+  if (gio >= 5 && gio < 11) return 'sang';
+  if (gio >= 11 && gio < 13) return 'trua';
+  if (gio >= 13 && gio < 18) return 'chieu';
+  return 'toi';
+};
+
+const TEN_BUOI: Record<TBuoi, string> = { sang: 'sáng', trua: 'trưa', chieu: 'chiều', toi: 'tối' };
+
+/** Lời chào theo buổi: "Chào buổi sáng" */
+export const loiChao = (gio: number) => `Chào buổi ${TEN_BUOI[buoiTrongNgay(gio)]}`;
+
+/** Chữ cái trên avatar = chữ cái đầu của tên gọi, viết hoa: "Nguyễn Văn Thắng" => "T". Trống => null */
+export const chuCaiAvatar = (hoTen?: string | null) =>
+  tenGoi(hoTen)?.charAt(0).toLocaleUpperCase('vi') ?? null;
 /** "Thứ Bảy, 12/12/2026" */
 export const formatNgayDuong = (ngay: Date) =>
   `${THU[ngay.getDay()]}, ${String(ngay.getDate()).padStart(2, '0')}/${String(

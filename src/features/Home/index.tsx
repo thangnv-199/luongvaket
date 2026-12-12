@@ -17,7 +17,9 @@ import GettingStarted from './components/GettingStarted';
 import GreetingHeader from './components/GreetingHeader';
 import IncomeSummaryCard from './components/IncomeSummaryCard';
 import InvestmentListCard from './components/InvestmentListCard';
+import RecentActivityCard from './components/RecentActivityCard';
 import ReminderList from './components/ReminderList';
+import useHoatDongGanDay from './hooks/useHoatDongGanDay';
 import useNhacViec from './hooks/useNhacViec';
 import useTaiSanDauTu from './hooks/useTaiSanDauTu';
 import { cauHinhTrangChuAtom } from './services/Home.atom';
@@ -29,7 +31,7 @@ import { ETHE_TRANG_CHU } from './services/Home.enum';
  * đầu, hướng dẫn bắt đầu (GettingStarted) khi chưa có thu nhập lẫn giao dịch, rồi các thẻ theo bố cục
  * người dùng chọn (cauHinhTrangChuAtom, màn HomeCustomize): danh mục đầu tư (InvestmentListCard, khi
  * có giao dịch), thu nhập tháng/năm (IncomeSummaryCard, khi có thu nhập), sự nghiệp (CareerCard, khi
- * có nơi làm việc), việc cần chú ý (ReminderList). Cuối trang: nút Tuỳ chỉnh trang chủ.
+ * có nơi làm việc), hoạt động gần đây (RecentActivityCard), việc cần chú ý (ReminderList). Cuối trang: nút Tuỳ chỉnh trang chủ.
  * Chỉ đọc dữ liệu có sẵn của tab Công việc / Đầu tư; kéo xuống lấy lại giá danh mục đang hiện
  * @author thangnv
  * @createdAt 16/11/2026
@@ -41,6 +43,7 @@ export default function Home() {
   const { duLieu, dsNoiLamViec, isLoading: dangTaiThuNhap } = useDuLieuThuNhap();
   const { data: thongTin } = useGetThongTinCaNhan();
   const dsNhacViec = useNhacViec(duLieu, taiSan);
+  const dsHoatDong = useHoatDongGanDay(taiSan);
   const { refreshing, handleRefresh } = useRefreshControl(taiSan.lamMoi);
   const { thuTu, an } = useAtomValue(cauHinhTrangChuAtom);
 
@@ -55,6 +58,7 @@ export default function Home() {
     ),
     [ETHE_TRANG_CHU.THU_NHAP]: coThuNhap && <IncomeSummaryCard duLieu={duLieu} />,
     [ETHE_TRANG_CHU.SU_NGHIEP]: dsNoiLamViec.length > 0 && <CareerCard />,
+    [ETHE_TRANG_CHU.HOAT_DONG]: dsHoatDong.length > 0 && <RecentActivityCard ds={dsHoatDong} />,
     [ETHE_TRANG_CHU.VIEC_CAN_CHU_Y]: dsNhacViec.length > 0 && <ReminderList ds={dsNhacViec} />,
   };
 

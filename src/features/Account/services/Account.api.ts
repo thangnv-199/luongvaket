@@ -10,7 +10,7 @@ import { ILuuThongTinCaNhanPayload, IThongTinCaNhan } from './Account.type';
 export const getThongTinCaNhanKey = 'getThongTinCaNhan';
 export const getThongTinCaNhan = async (): Promise<IThongTinCaNhan | null> => {
   const rows = await queryRows<IThongTinCaNhan>(
-    `SELECT hoTen, bietDanh, ngaySinh, gioiTinh, soDienThoai, email, diaChi, ngheNghiep,
+    `SELECT hoTen, ngaySinh, gioiTinh, soDienThoai, email, diaChi, ngheNghiep,
        noiLamViec, maSoThue, soCccd, capNhatLuc
      FROM thong_tin_ca_nhan WHERE id = 1`
   );
@@ -21,17 +21,16 @@ export const getThongTinCaNhan = async (): Promise<IThongTinCaNhan | null> => {
 export const luuThongTinCaNhan = async (payload: ILuuThongTinCaNhanPayload): Promise<void> => {
   await db.execute(
     `INSERT INTO thong_tin_ca_nhan
-       (id, hoTen, bietDanh, ngaySinh, gioiTinh, soDienThoai, email, diaChi, ngheNghiep, noiLamViec,
+       (id, hoTen, ngaySinh, gioiTinh, soDienThoai, email, diaChi, ngheNghiep, noiLamViec,
         maSoThue, soCccd)
-     VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+     VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT(id) DO UPDATE SET
-       hoTen = excluded.hoTen, bietDanh = excluded.bietDanh, ngaySinh = excluded.ngaySinh,
+       hoTen = excluded.hoTen, ngaySinh = excluded.ngaySinh,
        gioiTinh = excluded.gioiTinh, soDienThoai = excluded.soDienThoai, email = excluded.email,
        diaChi = excluded.diaChi, ngheNghiep = excluded.ngheNghiep, noiLamViec = excluded.noiLamViec,
        maSoThue = excluded.maSoThue, soCccd = excluded.soCccd, capNhatLuc = datetime('now')`,
     [
       payload.hoTen,
-      payload.bietDanh,
       payload.ngaySinh,
       payload.gioiTinh,
       payload.soDienThoai,

@@ -26,7 +26,6 @@ import { formatNgayKhiGo, isNgayHopLe, isoSangNgayHienThi, ngayHienThiSangIso } 
 /** Giá trị form: mọi trường là chuỗi (rỗng = chưa nhập), ngày sinh dạng DD/MM/YYYY */
 interface IFormValues {
   hoTen: string;
-  bietDanh: string;
   ngaySinh: string;
   gioiTinh: EGIOI_TINH | '';
   soDienThoai: string;
@@ -40,7 +39,6 @@ interface IFormValues {
 
 const DEFAULT_VALUES: IFormValues = {
   hoTen: '',
-  bietDanh: '',
   ngaySinh: '',
   gioiTinh: '',
   soDienThoai: '',
@@ -54,7 +52,6 @@ const DEFAULT_VALUES: IFormValues = {
 
 const validationSchema: Yup.ObjectSchema<IFormValues> = Yup.object({
   hoTen: Yup.string().trim().required('Vui lòng nhập họ tên'),
-  bietDanh: Yup.string().defined(),
   ngaySinh: Yup.string()
     .defined()
     .test('ngay-hop-le', 'Ngày không hợp lệ (DD/MM/YYYY)', (v) => !v || isNgayHopLe(v))
@@ -110,7 +107,6 @@ export default function PersonalInfo() {
     if (!thongTin) return;
     reset({
       hoTen: thongTin.hoTen,
-      bietDanh: thongTin.bietDanh ?? '',
       ngaySinh: isoSangNgayHienThi(thongTin.ngaySinh),
       gioiTinh: thongTin.gioiTinh ?? '',
       soDienThoai: thongTin.soDienThoai ?? '',
@@ -127,7 +123,6 @@ export default function PersonalInfo() {
     luuThongTin(
       {
         hoTen: values.hoTen.trim(),
-        bietDanh: rongThanhNull(values.bietDanh),
         ngaySinh: ngayHienThiSangIso(values.ngaySinh),
         gioiTinh: values.gioiTinh || null,
         soDienThoai: rongThanhNull(values.soDienThoai),
@@ -167,12 +162,6 @@ export default function PersonalInfo() {
             label="Họ tên"
             isRequired
             autoCapitalize="words"
-          />
-          <FormInput
-            control={control}
-            name="bietDanh"
-            label="Biệt danh"
-            placeholder="Tên hiển thị trong app"
           />
           <FormInput
             control={control}
