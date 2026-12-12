@@ -1,10 +1,10 @@
+import { ETHE_TRANG_CHU } from '../src/features/Home/services/Home.enum';
 import {
-  bienDong24h,
   formatGioPhut,
   formatNgayDuong,
   loiChao,
   tenGoi,
-  phanTramBienDong,
+  chuanHoaCauHinhTrangChu,
 } from '../src/features/Home/utils/home';
 
 describe('lời chào', () => {
@@ -31,34 +31,25 @@ describe('lời chào', () => {
   });
 });
 
-describe('bienDong24h', () => {
-  it('ưu tiên % 24h, không có thì giá lưu 24h trước', () => {
+describe('bố cục trang chủ', () => {
+  const { DAU_TU, THU_NHAP, SU_NGHIEP, VIEC_CAN_CHU_Y } = ETHE_TRANG_CHU;
+
+  it('chưa lưu / sai kiểu => mặc định hiện hết', () => {
+    const macDinh = { thuTu: [DAU_TU, THU_NHAP, SU_NGHIEP, VIEC_CAN_CHU_Y], an: [] };
+    expect(chuanHoaCauHinhTrangChu(undefined)).toEqual(macDinh);
+    expect(chuanHoaCauHinhTrangChu('abc')).toEqual(macDinh);
+    expect(chuanHoaCauHinhTrangChu({ thuTu: 1, an: null })).toEqual(macDinh);
+  });
+
+  it('giữ thứ tự đã lưu, bỏ thẻ lạ / trùng, thẻ mới nối cuối', () => {
     expect(
-      bienDong24h([
-        // 110 / 1.1 = 100 => +10 x 2
-        { soLuong: 2, giaHienTai: 110, phanTram24h: 10, giaTruoc: 50 },
-        { soLuong: 1, giaHienTai: 90, phanTram24h: null, giaTruoc: 100 },
-      ])
-    ).toBeCloseTo(10);
-  });
-
-  it('không tính được => null', () => {
-    expect(bienDong24h([{ soLuong: 1, giaHienTai: 90, phanTram24h: null, giaTruoc: null }])).toBe(
-      null
-    );
-    expect(bienDong24h([{ soLuong: 1, giaHienTai: null, phanTram24h: 5, giaTruoc: 1 }])).toBe(null);
-  });
-});
-
-describe('phanTramBienDong', () => {
-  it('so với giá trị 24h trước', () => {
-    // Bây giờ 110, tăng 10 => trước 100 => +10%
-    expect(phanTramBienDong(10, 110)).toBeCloseTo(10);
-    expect(phanTramBienDong(-5, 95)).toBeCloseTo(-5);
-  });
-
-  it('không có biến động / giá trị trước <= 0 => null', () => {
-    expect(phanTramBienDong(null, 100)).toBeNull();
-    expect(phanTramBienDong(100, 100)).toBeNull();
+      chuanHoaCauHinhTrangChu({
+        thuTu: [SU_NGHIEP, 'la', DAU_TU, SU_NGHIEP],
+        an: [VIEC_CAN_CHU_Y, 'la', DAU_TU, DAU_TU],
+      })
+    ).toEqual({
+      thuTu: [SU_NGHIEP, DAU_TU, THU_NHAP, VIEC_CAN_CHU_Y],
+      an: [DAU_TU, VIEC_CAN_CHU_Y],
+    });
   });
 });

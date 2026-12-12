@@ -23,3 +23,5 @@ export const PHIEN_BAN_DA_XEM = 'luongket_phien_ban_da_xem';
 export const DANH_MUC_DAU_TU = 'luongket_danh_muc_dau_tu';
 // Thứ tự danh mục đầu tư ở tab Đầu tư (TLoaiDauTu[], đủ mọi loại kể cả đang ẩn). Có trong file sao lưu
 export const THU_TU_DANH_MUC_DAU_TU = 'luongket_thu_tu_danh_muc_dau_tu';
+// Bố cục Trang chủ: { thuTu, an } (ETHE_TRANG_CHU[], thứ tự đủ mọi thẻ + thẻ đang ẩn). Có trong file sao lưu
+export const TRANG_CHU = 'luongket_trang_chu';

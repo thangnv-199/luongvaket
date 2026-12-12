@@ -1,4 +1,6 @@
 // Hàm thuần của Trang chủ (không kéo theo SQLite) để test được: __tests__/homeUtils.test.ts
+import { DS_THE_TRANG_CHU, ETHE_TRANG_CHU } from '../services/Home.enum';
+import type { ICauHinhTrangChu } from '../services/Home.type';
 
 const THU = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
 
@@ -26,42 +28,23 @@ export const formatNgayDuong = (ngay: Date) =>
 export const formatGioPhut = (luc: Date) =>
   `${String(luc.getHours()).padStart(2, '0')}:${String(luc.getMinutes()).padStart(2, '0')}`;
 
-/** 1 sản phẩm đang giữ để tính biến động 24h */
-export interface ISanPhamBienDong {
-  soLuong: number;
-  /** Giá mua vào hiện tại, chưa có => null */
-  giaHienTai: number | null;
-  /** % 24h của nguồn (tiền số), không có => null */
-  phanTram24h: number | null;
-  /** Giá mua vào đã lưu cách đây 24h, không có => null */
-  giaTruoc: number | null;
-}
-
 /**
- * Biến động giá trị 24h của các sản phẩm đang giữ (theo số lượng hiện tại, tiền tệ của danh mục).
- * Giá 24h trước: ưu tiên % 24h của nguồn (tiền số), không có thì giá đã lưu cách đây 24h. Không sản
- * phẩm nào tính được => null
+ * Bố cục Trang chủ đã lưu => hợp lệ: thứ tự đủ mọi thẻ không trùng (thẻ lạ bỏ, thẻ chưa có nối cuối
+ * theo DS_THE_TRANG_CHU), thẻ ẩn chỉ giữ thẻ hợp lệ. Không đọc được => mặc định (hiện hết)
  */
-export const bienDong24h = (dsSanPham: ISanPhamBienDong[]): number | null => {
-  let tong = 0;
-  let coSo = false;
-  dsSanPham.forEach(({ soLuong, giaHienTai, phanTram24h, giaTruoc }) => {
-    if (giaHienTai === null || !soLuong) return;
-    const truoc =
-      phanTram24h !== null && phanTram24h > -100 ? giaHienTai / (1 + phanTram24h / 100) : giaTruoc;
-    if (truoc === null) return;
-    tong += soLuong * (giaHienTai - truoc);
-    coSo = true;
-  });
-  return coSo ? tong : null;
-};
-
-/**
- * % biến động 24h so với giá trị 24h trước (giá trị hiện tại - biến động). Không có biến động / giá
- * trị trước <= 0 => null
- */
-export const phanTramBienDong = (bienDong: number | null, giaTri: number): number | null => {
-  if (bienDong === null) return null;
-  const truoc = giaTri - bienDong;
-  return truoc > 0 ? (bienDong / truoc) * 100 : null;
+export const chuanHoaCauHinhTrangChu = (value: unknown): ICauHinhTrangChu => {
+  const hopLe = (ds: unknown): ETHE_TRANG_CHU[] =>
+    Array.isArray(ds)
+      ? (ds.filter(
+          (the, index) => DS_THE_TRANG_CHU.includes(the) && ds.indexOf(the) === index
+        ) as ETHE_TRANG_CHU[])
+      : [];
+  const obj = (value && typeof value === 'object' ? value : {}) as Partial<
+    Record<keyof ICauHinhTrangChu, unknown>
+  >;
+  const daLuu = hopLe(obj.thuTu);
+  return {
+    thuTu: [...daLuu, ...DS_THE_TRANG_CHU.filter((the) => !daLuu.includes(the))],
+    an: DS_THE_TRANG_CHU.filter((the) => hopLe(obj.an).includes(the)),
+  };
 };

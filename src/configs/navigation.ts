@@ -19,6 +19,7 @@ import type { ELOAI_GIAO_DICH, TLoaiDauTu } from 'src/features/Investment/servic
 export type RootStackParamList = {
   HomeBottomTabs: undefined; //Tab chính
   Home: undefined; //Trang chủ (tab)
+  HomeCustomize: undefined; //Tuỳ chỉnh trang chủ
   Investment: undefined; //Đầu tư (tab)
   Work: undefined; //Công việc (tab)
   Account: undefined; //Hồ sơ (tab)

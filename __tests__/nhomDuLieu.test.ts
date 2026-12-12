@@ -35,6 +35,7 @@ describe('NHOM_DU_LIEU', () => {
       ASYNC_STORAGE_KEYS.VAN_DE_BHXH_DA_BO_QUA,
       ASYNC_STORAGE_KEYS.DANH_MUC_DAU_TU,
       ASYNC_STORAGE_KEYS.THU_TU_DANH_MUC_DAU_TU,
+      ASYNC_STORAGE_KEYS.TRANG_CHU,
     ].forEach((key) => expect(dsKeyNhom).toContain(key));
   });
 

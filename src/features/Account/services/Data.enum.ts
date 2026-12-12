@@ -59,12 +59,13 @@ export const NHOM_DU_LIEU: Record<ENHOM_DU_LIEU, INhomDuLieu> = {
   },
   [ENHOM_DU_LIEU.CAI_DAT]: {
     ten: 'Cài đặt tính toán',
-    moTa: 'Vùng lương tối thiểu, giả định tăng lương, hiện số tiền mặc định',
+    moTa: 'Vùng lương tối thiểu, giả định tăng lương, hiện số tiền mặc định, bố cục trang chủ',
     dsBang: [],
     dsKey: [
       ASYNC_STORAGE_KEYS.VUNG_LUONG,
       ASYNC_STORAGE_KEYS.TANG_LUONG_GIA_DINH,
       ASYNC_STORAGE_KEYS.HIEN_LUONG_MAC_DINH,
+      ASYNC_STORAGE_KEYS.TRANG_CHU,
     ],
   },
   [ENHOM_DU_LIEU.DU_PHONG]: {

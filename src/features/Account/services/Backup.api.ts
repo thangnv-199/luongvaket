@@ -20,6 +20,7 @@ export const KEY_CAI_DAT = [
   ASYNC_STORAGE_KEYS.VAN_DE_BHXH_DA_BO_QUA,
   ASYNC_STORAGE_KEYS.DANH_MUC_DAU_TU,
   ASYNC_STORAGE_KEYS.THU_TU_DANH_MUC_DAU_TU,
+  ASYNC_STORAGE_KEYS.TRANG_CHU,
 ];
 
 /** Bản dự phòng dữ liệu ngay trước lần khôi phục gần nhất (trong máy), để hoàn tác */

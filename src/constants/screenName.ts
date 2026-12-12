@@ -1,6 +1,7 @@
 // Tên màn hình. Giá trị phải trùng key trong RootStackParamList (src/configs/navigation.ts)
 export const HOME_BOTTOMS_TABS = 'HomeBottomTabs'; //Tab chính
 export const HOME = 'Home'; //Trang chủ
+export const HOME_CUSTOMIZE = 'HomeCustomize'; //Tuỳ chỉnh trang chủ (bật/tắt, xếp thẻ)
 export const INVESTMENT = 'Investment'; //Đầu tư (tab)
 export const WORK = 'Work'; //Công việc (tab)
 export const ACCOUNT = 'Account'; //Hồ sơ
