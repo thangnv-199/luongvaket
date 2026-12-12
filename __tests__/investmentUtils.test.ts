@@ -25,7 +25,6 @@ import {
   formatSoThapPhan,
   formatTien,
   formatUsd,
-  gopTongDanhMuc,
   quyDoiGiaTheGioi,
   sangDonViGoc,
   soLuongBanVuot,
@@ -219,17 +218,6 @@ describe('định giá', () => {
     expect(tong.thieuGia).toBe(true);
   });
 
-  it('gộp tổng nhiều danh mục (vàng + bạc)', () => {
-    const vang = tongDanhMuc([sjc, nhan], (ma) => (ma === SJC ? 12_350_000 : null));
-    const [bac] = tinhNamGiu([gd(ELOAI_BAC.PHU_QUY_999, MUA, 10, 1_500_000, '2026-01-01')]);
-    const tongBac = tongDanhMuc([bac], () => 1_600_000);
-    const tong = gopTongDanhMuc([vang, tongBac]);
-    expect(tong.tongVon).toBe(53_000_000);
-    expect(tong.giaTri).toBe(36_700_000 + 16_000_000);
-    expect(tong.laiTamTinh).toBe(-300_000);
-    expect(tong.thieuGia).toBe(true);
-    expect(gopTongDanhMuc([]).phanTram).toBe(0);
-  });
 });
 
 describe('chuyenGiaPhuQuy', () => {

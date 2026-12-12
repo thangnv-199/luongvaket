@@ -86,7 +86,7 @@ export const CAU_HOI_THUONG_GAP: INhomCauHoi[] = [
         id: 'gia-tien-so',
         cauHoi: 'Tiền số tính giá và lãi/lỗ thế nào?',
         traLoi:
-          'Giá tiền số lấy từ CoinGecko (giá USD trung bình các sàn, coi 1 USD = 1 USDT), kèm % thay đổi 24 giờ. Giao dịch tiền số nhập và tính theo USDT: đơn giá, phí, vốn, lãi/lỗ đều bằng USDT; có thể nhập tổng tiền đã trả thay cho đơn giá. Nếu sàn trừ phí bằng coin thì nhập số coin thực nhận. Tab Giá tiền số hiện bảng giá thị trường xếp theo vốn hoá (mỗi lần 50 coin, bấm "Xem thêm" để tải tiếp), gõ mã hoặc tên coin (vd. PEPE) để tìm nhanh; nhiều coin có thể trùng mã nên xem kỹ tên và hạng vốn hoá. Khi ghi giao dịch, gõ tên hoặc mã vào ô Coin để chọn coin bất kỳ (chưa gõ thì gợi ý coin bạn đã giao dịch và 10 coin phổ biến). Thẻ tổng tài sản đầu tư để riêng phần tiền số bằng USDT, không quy đổi ra đồng. App không kết nối ví hay tài khoản sàn.',
+          'Giá tiền số lấy từ CoinGecko (giá USD trung bình các sàn, coi 1 USD = 1 USDT), kèm % thay đổi 24 giờ. Giao dịch tiền số nhập và tính theo USDT: đơn giá, phí, vốn, lãi/lỗ đều bằng USDT; có thể nhập tổng tiền đã trả thay cho đơn giá. Nếu sàn trừ phí bằng coin thì nhập số coin thực nhận. Tab Giá tiền số hiện bảng giá thị trường xếp theo vốn hoá (mỗi lần 50 coin, bấm "Xem thêm" để tải tiếp), gõ mã hoặc tên coin (vd. PEPE) để tìm nhanh; nhiều coin có thể trùng mã nên xem kỹ tên và hạng vốn hoá. Khi ghi giao dịch, gõ tên hoặc mã vào ô Coin để chọn coin bất kỳ (chưa gõ thì gợi ý coin bạn đã giao dịch và 10 coin phổ biến). Danh mục tiền số tính bằng USDT, không quy đổi ra đồng. App không kết nối ví hay tài khoản sàn.',
       },
       {
         id: 'gia-the-gioi',

@@ -267,21 +267,6 @@ export const tongDanhMuc = (
   };
 };
 
-/** Gộp tổng nhiều danh mục (tab Đầu tư: vàng + bạc) */
-export const gopTongDanhMuc = (dsTong: ITongDanhMuc[]): ITongDanhMuc => {
-  const tongVon = dsTong.reduce((sum, item) => sum + item.tongVon, 0);
-  const giaTri = dsTong.reduce((sum, item) => sum + item.giaTri, 0);
-  const laiTamTinh = giaTri - tongVon;
-  return {
-    tongVon,
-    giaTri,
-    laiTamTinh,
-    phanTram: tongVon ? (laiTamTinh / tongVon) * 100 : 0,
-    laiDaChot: dsTong.reduce((sum, item) => sum + item.laiDaChot, 0),
-    thieuGia: dsTong.some((item) => item.thieuGia),
-  };
-};
-
 /** Ký hiệu tiền ghép sau số: "đ", " USDT" */
 export const kyHieuTien = (tienTe: ETIEN_TE = ETIEN_TE.VND) =>
   tienTe === ETIEN_TE.USDT ? ' USDT' : 'đ';

@@ -33,7 +33,7 @@ import {
 /**
  * Lấy giá USD + % 24h của coin có sẵn và coin tự thêm (CoinGecko, 1 lần gọi), lưu lịch sử giá theo
  * USDT (coi 1 USD = 1 USDT). Lấy kèm USDT theo đồng => lưu tỷ giá USDT_VND (loại THE_GIOI) để tham
- * khảo (thẻ tổng tài sản không quy đổi, tách riêng đồng / USDT). Trả về thời điểm lấy (ISO)
+ * khảo (không quy đổi danh mục tiền số sang đồng). Trả về thời điểm lấy (ISO)
  */
 export const capNhatGiaTienSo = async (): Promise<string> => {
   const dsThem = await getSanPhamThem(ELOAI_TAI_SAN.TIEN_SO);
