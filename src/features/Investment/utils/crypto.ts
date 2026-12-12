@@ -1,6 +1,11 @@
 // Chỉ import type/hằng số (không kéo theo SQLite) để test được thuần JS
 import { MA_COINGECKO_USDT, SO_LE_GIA_USDT } from '../services/Crypto.enum';
 import type {
+  IBieuDoGiaResponse,
+  IChiTietCoin,
+  IChiTietCoinResponse,
+  IDiemGia,
+  IDinhDayCoin,
   ICoinThiTruong,
   ICoinThiTruongResponse,
   IGiaCoinGeckoResponse,
@@ -92,3 +97,123 @@ export const chuyenThiTruongCoin = (body: ICoinThiTruongResponse[]): ICoinThiTru
         ? Math.round(item.price_change_percentage_24h * 10) / 10 || 0
         : null,
   }));
+
+const soHopLe = (so: unknown): number | null =>
+  typeof so === 'number' && Number.isFinite(so) ? so : null;
+
+/** Giá USD dương => giá USDT đã làm tròn, không thì null */
+const giaUsdt = (so: unknown) => {
+  const gia = soHopLe(so);
+  return gia !== null && gia > 0 ? lamTronGiaUsdt(gia) : null;
+};
+
+/** Phần trăm làm tròn 2 số lẻ */
+const phanTram = (so: unknown) => {
+  const giaTri = soHopLe(so);
+  return giaTri === null ? null : Math.round(giaTri * 100) / 100;
+};
+
+/** URL http(s) đầu tiên không rỗng */
+const urlDau = (ds: (string | null | undefined)[] | null | undefined) =>
+  (ds ?? []).map((item) => item?.trim() ?? '').find((item) => /^https?:\/\//i.test(item)) ?? null;
+
+/** Mô tả CoinGecko (có thẻ <a>, xuống dòng \r\n) => chữ thường, bỏ thẻ, giải mã ký tự HTML cơ bản */
+export const lamSachMoTa = (html?: string | null) =>
+  (html ?? '')
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&quot;/g, '"')
+    .replace(/&#0?39;|&apos;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&')
+    .replace(/\r\n?/g, '\n')
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+
+/** Body /coins/{id} của CoinGecko => chi tiết coin (giá USDT, coi 1 USD = 1 USDT) */
+export const chuyenChiTietCoin = (body: IChiTietCoinResponse): IChiTietCoin => {
+  const m = body.market_data ?? {};
+  const gia = giaUsdt(m.current_price?.usd);
+  const dinhDay = (
+    giaMoc: unknown,
+    phanTramMoc: unknown,
+    ngay?: string | null
+  ): IDinhDayCoin | null => {
+    const giaTri = giaUsdt(giaMoc);
+    return giaTri === null
+      ? null
+      : { gia: giaTri, phanTramSoVoiHienTai: phanTram(phanTramMoc), ngay: ngay || null };
+  };
+  const moTaVi = lamSachMoTa(body.description?.vi);
+  const moTaEn = lamSachMoTa(body.description?.en);
+  const giaVnd = soHopLe(m.current_price?.vnd);
+
+  return {
+    ma: body.id,
+    ten: body.name,
+    tenNgan: body.symbol.toUpperCase(),
+    hang: soHopLe(body.market_cap_rank),
+    logo: body.image?.large || body.image?.small || null,
+    gia,
+    giaVnd: giaVnd !== null && giaVnd > 0 ? giaVnd : null,
+    phanTram: {
+      ngay: phanTram(m.price_change_percentage_24h),
+      tuan: phanTram(m.price_change_percentage_7d),
+      thang: phanTram(m.price_change_percentage_30d),
+      nam: phanTram(m.price_change_percentage_1y),
+    },
+    cao24h: giaUsdt(m.high_24h?.usd),
+    thap24h: giaUsdt(m.low_24h?.usd),
+    dinh: dinhDay(m.ath?.usd, m.ath_change_percentage?.usd, m.ath_date?.usd),
+    day: dinhDay(m.atl?.usd, m.atl_change_percentage?.usd, m.atl_date?.usd),
+    vonHoa: soHopLe(m.market_cap?.usd) || null,
+    vonHoaPhaLoangHoanToan: soHopLe(m.fully_diluted_valuation?.usd) || null,
+    khoiLuong24h: soHopLe(m.total_volume?.usd) || null,
+    cungLuuHanh: soHopLe(m.circulating_supply) || null,
+    tongCung: soHopLe(m.total_supply) || null,
+    cungToiDa: soHopLe(m.max_supply) || null,
+    dsDanhMuc: (body.categories ?? []).filter((item): item is string => !!item?.trim()),
+    moTa: moTaVi || moTaEn,
+    moTaTiengViet: !!moTaVi,
+    website: urlDau(body.links?.homepage),
+    whitepaper: urlDau([body.links?.whitepaper]),
+    explorer: urlDau(body.links?.blockchain_site),
+    ngayRaMat: body.genesis_date || null,
+    capNhatLuc: m.last_updated || body.last_updated || null,
+  };
+};
+
+/** Body /coins/{id}/market_chart => điểm giá theo thời gian tăng dần, bỏ điểm lỗi */
+export const chuyenBieuDoGia = (body: IBieuDoGiaResponse): IDiemGia[] =>
+  (Array.isArray(body?.prices) ? body.prices : [])
+    .filter(
+      (item) =>
+        Array.isArray(item) && Number.isFinite(item[0]) && Number.isFinite(item[1]) && item[1] > 0
+    )
+    .map(([luc, gia]) => ({ luc, gia }))
+    .sort((a, b) => a.luc - b.luc);
+
+/** Số lớn rút gọn kèm đơn vị tiếng Việt: 1,54 nghìn tỷ / 236,3 triệu / 12,5 nghìn */
+export const formatSoRutGon = (so: number) => {
+  const am = so < 0 ? '-' : '';
+  const giaTri = Math.abs(so);
+  const MOC: [number, string][] = [
+    [1e12, ' nghìn tỷ'],
+    [1e9, ' tỷ'],
+    [1e6, ' triệu'],
+    [1e3, ' nghìn'],
+  ];
+  for (const [moc, nhan] of MOC) {
+    if (giaTri >= moc) {
+      const rutGon = giaTri / moc;
+      const soLe = rutGon >= 100 ? 0 : rutGon >= 10 ? 1 : 2;
+      return `${am}${(Math.round(rutGon * 10 ** soLe) / 10 ** soLe)
+        .toString()
+        .replace('.', ',')}${nhan}`;
+    }
+  }
+  return `${am}${(Math.round(giaTri * 100) / 100).toString().replace('.', ',')}`;
+};

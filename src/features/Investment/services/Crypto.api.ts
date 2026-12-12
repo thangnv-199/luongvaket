@@ -1,9 +1,25 @@
 import axios from 'axios';
-import { chuyenGiaCoinGecko, chuyenKetQuaTimCoin, chuyenThiTruongCoin } from '../utils/crypto';
-import { DS_COIN_CO_SAN, MA_COINGECKO_USDT, SO_COIN_MOI_TRANG, URL_COINGECKO } from './Crypto.enum';
+import {
+  chuyenBieuDoGia,
+  chuyenChiTietCoin,
+  chuyenGiaCoinGecko,
+  chuyenKetQuaTimCoin,
+  chuyenThiTruongCoin,
+} from '../utils/crypto';
+import {
+  DS_COIN_CO_SAN,
+  EKHUNG_BIEU_DO,
+  MA_COINGECKO_USDT,
+  SO_COIN_MOI_TRANG,
+  URL_COINGECKO,
+} from './Crypto.enum';
 import { getSanPhamThem, ghiGia } from './Investment.api';
 import { ELOAI_TAI_SAN, EMA_THE_GIOI, ENGUON_GIA } from './Investment.enum';
 import {
+  IBieuDoGiaResponse,
+  IChiTietCoin,
+  IChiTietCoinResponse,
+  IDiemGia,
   ICoinThiTruong,
   ICoinThiTruongResponse,
   IGiaCoinGeckoResponse,
@@ -92,4 +108,39 @@ export const layThiTruongCoin = async ({
     timeout: 15000,
   });
   return chuyenThiTruongCoin(data);
+};
+
+/** Chi tiết 1 coin (CoinGecko /coins/{id}, bỏ tickers / cộng đồng / lập trình cho nhẹ). Chỉ xem */
+export const layChiTietCoinKey = 'layChiTietCoin';
+export const layChiTietCoin = async (ma: string): Promise<IChiTietCoin> => {
+  const { data } = await axios.get<IChiTietCoinResponse>(
+    `${URL_COINGECKO}/coins/${encodeURIComponent(ma)}`,
+    {
+      params: {
+        localization: true,
+        tickers: false,
+        community_data: false,
+        developer_data: false,
+        sparkline: false,
+      },
+      timeout: 15000,
+    }
+  );
+  return chuyenChiTietCoin(data);
+};
+
+/** Giá theo thời gian của 1 coin theo USD (CoinGecko /coins/{id}/market_chart), tối đa 365 ngày */
+export const layBieuDoGiaKey = 'layBieuDoGia';
+export const layBieuDoGia = async ({
+  ma,
+  khung,
+}: {
+  ma: string;
+  khung: EKHUNG_BIEU_DO;
+}): Promise<IDiemGia[]> => {
+  const { data } = await axios.get<IBieuDoGiaResponse>(
+    `${URL_COINGECKO}/coins/${encodeURIComponent(ma)}/market_chart`,
+    { params: { vs_currency: 'usd', days: khung }, timeout: 15000 }
+  );
+  return chuyenBieuDoGia(data);
 };

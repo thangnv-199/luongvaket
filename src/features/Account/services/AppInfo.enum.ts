@@ -14,7 +14,10 @@ export const NGUON_DU_LIEU: INhomNguonDuLieu[] = [
     ds: [
       { ten: 'PNJ', moTa: 'Giá vàng mua vào, bán ra khu vực TP.HCM' },
       { ten: 'Phú Quý', moTa: 'Giá bạc mua vào, bán ra (giabac.phuquygroup.vn)' },
-      { ten: 'CoinGecko', moTa: 'Giá tiền số theo USD (coi như USDT), % thay đổi 24 giờ' },
+      {
+        ten: 'CoinGecko',
+        moTa: 'Giá tiền số theo USD (coi như USDT), % thay đổi 24 giờ, biểu đồ giá và thông tin thị trường của từng coin',
+      },
       { ten: 'Gold API', moTa: 'Giá vàng (XAU), bạc (XAG) thế giới theo USD/ounce' },
       { ten: 'Vietcombank', moTa: 'Tỷ giá USD để quy đổi giá thế giới' },
     ],
@@ -55,7 +58,7 @@ export const QUYEN_RIENG_TU: IMucRiengTu[] = [
     icon: 'globe-outline',
     tieuDe: 'Kết nối mạng chỉ để lấy giá',
     noiDung:
-      'App chỉ dùng mạng để lấy giá vàng, bạc, tiền số và tỷ giá từ các nguồn công khai, và tìm coin trên CoinGecko khi bạn chọn coin hoặc nhập file từ sàn (chỉ gửi tên / ký hiệu coin, nội dung file đọc trên máy). Các yêu cầu này không kèm dữ liệu cá nhân. Không dùng mạng thì mọi tính năng khác vẫn chạy bình thường.',
+      'App chỉ dùng mạng để lấy giá vàng, bạc, tiền số và tỷ giá từ các nguồn công khai, cùng với tìm coin và xem chi tiết coin trên CoinGecko (chỉ gửi tên / ký hiệu / mã coin, nội dung file từ sàn đọc trên máy). Các yêu cầu này không kèm dữ liệu cá nhân. Không dùng mạng thì mọi tính năng khác vẫn chạy bình thường.',
   },
   {
     icon: 'eye-off-outline',

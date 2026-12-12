@@ -9,8 +9,9 @@ import { Input, InputField, InputIcon, InputSlot } from 'src/components/ui/input
 import { Pressable } from 'src/components/ui/pressable';
 import { Text } from 'src/components/ui/text';
 import { VStack } from 'src/components/ui/vstack';
+import { useAppNavigation } from 'src/configs/navigation';
 import { useAppTheme } from 'src/configs/theme';
-import { DATE_TIME_FORMAT } from 'src/constants';
+import { DATE_TIME_FORMAT, SCREENS_NAME } from 'src/constants';
 import useDebounce from 'src/hooks/useDebounce';
 import { ETIEN_TE, layThiTruongCoinKey, SO_LE_GIA_USDT, useThiTruongCoin } from '../../services';
 import { formatGia, formatPhanTramLai, mauLaiLo } from '../../utils/common';
@@ -20,10 +21,11 @@ import { chuanHoaTuKhoaCoin } from '../../utils/crypto';
  * @component
  * @description Bảng giá thị trường tiền số (tab Giá tiền số): coin theo vốn hoá giảm dần (CoinGecko,
  * mỗi trang 50 coin, nút tải thêm vì nằm trong ScrollView của màn), giá USDT + % 24h, ô tìm theo mã
- * hoặc tên coin. Chỉ để xem: coin cần ghi giao dịch chọn ở form giao dịch
+ * hoặc tên coin. Chạm 1 dòng => màn chi tiết coin (CoinDetail, có nút mua / bán)
  */
 export default function CoinMarketList() {
   const theme = useAppTheme();
+  const navigation = useAppNavigation();
   const queryClient = useQueryClient();
   const debounce = useDebounce(500);
   const [nhap, setNhap] = useState('');
@@ -126,9 +128,19 @@ export default function CoinMarketList() {
           </Text>
         ) : (
           dsCoin.map((coin, index) => (
-            <HStack
+            <Pressable
               key={coin.ma}
-              className={`items-center py-2.5 ${index ? 'border-t border-border' : ''}`}
+              accessibilityRole="button"
+              accessibilityHint="Xem chi tiết coin"
+              onPress={() =>
+                navigation.navigate(SCREENS_NAME.COIN_DETAIL, {
+                  maCoin: coin.ma,
+                  tenNgan: coin.tenNgan,
+                })
+              }
+              className={`flex-row items-center py-2.5 active:opacity-60 ${
+                index ? 'border-t border-border' : ''
+              }`}
             >
               <Text size="xs" className="w-12 text-muted-foreground" numberOfLines={1}>
                 {coin.hang ?? '—'}
@@ -153,7 +165,7 @@ export default function CoinMarketList() {
               <Text size="sm" className={`w-[22%] text-right ${mauLaiLo(coin.phanTram24h)}`}>
                 {coin.phanTram24h === null ? '—' : formatPhanTramLai(coin.phanTram24h)}
               </Text>
-            </HStack>
+            </Pressable>
           ))
         )}
         {!!dsCoin.length && hasNextPage && (

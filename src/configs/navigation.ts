@@ -57,6 +57,7 @@ export type RootStackParamList = {
   };
   AssetPriceForm: { loaiTaiSan: TLoaiDauTu; maSanPham: string }; //Nhập giá tay cho 1 sản phẩm
   AssetImport: undefined; //Nhập giao dịch tiền số từ file sàn (Binance)
+  CoinDetail: { maCoin: string; tenNgan?: string }; //Chi tiết 1 coin (maCoin = id CoinGecko, tenNgan = tiêu đề tạm)
 };
 
 //Dùng cho hook useNavigation

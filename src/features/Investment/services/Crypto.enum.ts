@@ -61,3 +61,18 @@ export const CAU_HINH_TIEN_SO: ICauHinhDauTu = {
   ghiChuDinhGia:
     'Giá trị tiền số đang giữ tính theo giá thị trường hiện tại (CoinGecko, USDT), chưa trừ phí khi bán.',
 };
+
+/** Khung thời gian biểu đồ giá ở màn chi tiết coin (API công khai chỉ cho tối đa 365 ngày) */
+export enum EKHUNG_BIEU_DO {
+  NGAY = '1',
+  TUAN = '7',
+  THANG = '30',
+  NAM = '365',
+}
+
+export const DS_KHUNG_BIEU_DO: { ma: EKHUNG_BIEU_DO; nhan: string }[] = [
+  { ma: EKHUNG_BIEU_DO.NGAY, nhan: '24h' },
+  { ma: EKHUNG_BIEU_DO.TUAN, nhan: '7 ngày' },
+  { ma: EKHUNG_BIEU_DO.THANG, nhan: '30 ngày' },
+  { ma: EKHUNG_BIEU_DO.NAM, nhan: '1 năm' },
+];

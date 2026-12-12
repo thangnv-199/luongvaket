@@ -1,5 +1,6 @@
 import { RootScreenConfig, RootStackParamList, ScreenOptions } from 'src/configs/navigation';
 import { SCREENS_NAME } from 'src/constants';
+import CoinDetail from 'src/features/Investment/screens/CoinDetail';
 import ImportTransactions from 'src/features/Investment/screens/ImportTransactions';
 import Portfolio from 'src/features/Investment/screens/Portfolio';
 import PriceForm from 'src/features/Investment/screens/PriceForm';
@@ -48,5 +49,14 @@ export const INVESTMENT_SCREEN: RootScreenConfig[] = [
     name: SCREENS_NAME.ASSET_IMPORT,
     component: ImportTransactions,
     options: () => ({ headerTitle: 'Nhập CSV' }),
+  },
+  {
+    //Chi tiết 1 coin
+    name: SCREENS_NAME.COIN_DETAIL,
+    component: CoinDetail,
+    options: ({ route }: ScreenOptions) => ({
+      headerTitle: (route.params as RootStackParamList['CoinDetail']).tenNgan ?? 'Chi tiết coin',
+      headerRight: () => <ToggleSalaryButton />,
+    }),
   },
 ];

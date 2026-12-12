@@ -38,9 +38,13 @@ import {
 } from 'src/features/Investment/utils/common';
 import {
   chuanHoaTuKhoaCoin,
+  chuyenBieuDoGia,
+  chuyenChiTietCoin,
   chuyenGiaCoinGecko,
   chuyenKetQuaTimCoin,
   chuyenThiTruongCoin,
+  formatSoRutGon,
+  lamSachMoTa,
 } from 'src/features/Investment/utils/crypto';
 import { chuyenGiaPnj } from 'src/features/Investment/utils/gold';
 import { chuyenGiaPhuQuy, giaiMaHtml } from 'src/features/Investment/utils/silver';
@@ -483,5 +487,83 @@ describe('thứ tự danh mục', () => {
       'tien_so',
     ]);
     expect(chuanHoaThuTu(null)).toEqual(['vang', 'bac', 'tien_so']);
+  });
+
+  it('lamSachMoTa: bỏ thẻ HTML, giải mã ký tự, gộp dòng trống', () => {
+    expect(
+      lamSachMoTa('Pepe <a href="https://x">token</a> &amp; meme\r\n\r\n\r\nCo&#39;n <br/>Hết')
+    ).toBe("Pepe token & meme\n\nCo'n\nHết");
+    expect(lamSachMoTa(null)).toBe('');
+  });
+
+  it('chuyenChiTietCoin: giá USDT, % làm tròn, mô tả ưu tiên tiếng Việt, liên kết hợp lệ', () => {
+    const coin = chuyenChiTietCoin({
+      id: 'pepe',
+      symbol: 'pepe',
+      name: 'Pepe',
+      categories: ['Meme', null, ' '],
+      description: { en: '<b>English</b>', vi: '' },
+      links: {
+        homepage: ['', 'https://www.pepe.vip/'],
+        whitepaper: '',
+        blockchain_site: [' https://etherscan.io/token/0x1 '],
+      },
+      image: { large: 'https://img/large.png' },
+      market_cap_rank: 49,
+      market_data: {
+        current_price: { usd: 0.0000036512345, vnd: 0.095316 },
+        ath: { usd: 0.00002803 },
+        ath_change_percentage: { usd: -86.96338 },
+        ath_date: { usd: '2024-12-09T08:30:35.000Z' },
+        market_cap: { usd: 1537666888 },
+        price_change_percentage_24h: 0.79799,
+        price_change_percentage_7d: 31.12084,
+        circulating_supply: 420690000000000,
+        max_supply: null,
+      },
+    });
+    expect(coin.tenNgan).toBe('PEPE');
+    expect(coin.gia).toBe(0.00000365);
+    expect(coin.giaVnd).toBe(0.095316);
+    expect(coin.phanTram).toEqual({ ngay: 0.8, tuan: 31.12, thang: null, nam: null });
+    expect(coin.dinh).toEqual({
+      gia: 0.00002803,
+      phanTramSoVoiHienTai: -86.96,
+      ngay: '2024-12-09T08:30:35.000Z',
+    });
+    expect(coin.day).toBeNull();
+    expect(coin.cungToiDa).toBeNull();
+    expect(coin.dsDanhMuc).toEqual(['Meme']);
+    expect(coin.moTa).toBe('English');
+    expect(coin.moTaTiengViet).toBe(false);
+    expect(coin.website).toBe('https://www.pepe.vip/');
+    expect(coin.whitepaper).toBeNull();
+    expect(coin.explorer).toBe('https://etherscan.io/token/0x1');
+    expect(coin.logo).toBe('https://img/large.png');
+  });
+
+  it('chuyenBieuDoGia: bỏ điểm lỗi, xếp theo thời gian', () => {
+    expect(
+      chuyenBieuDoGia({
+        prices: [
+          [2000, 11],
+          [1000, 10],
+          [3000, 0],
+          [4000, NaN],
+        ],
+      })
+    ).toEqual([
+      { luc: 1000, gia: 10 },
+      { luc: 2000, gia: 11 },
+    ]);
+    expect(chuyenBieuDoGia({})).toEqual([]);
+  });
+
+  it('formatSoRutGon: số lớn kèm đơn vị tiếng Việt', () => {
+    expect(formatSoRutGon(1537666888)).toBe('1,54 tỷ');
+    expect(formatSoRutGon(236317315)).toBe('236 triệu');
+    expect(formatSoRutGon(420690000000000)).toBe('421 nghìn tỷ');
+    expect(formatSoRutGon(12500)).toBe('12,5 nghìn');
+    expect(formatSoRutGon(999.456)).toBe('999,46');
   });
 });

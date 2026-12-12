@@ -105,3 +105,102 @@ export interface IGiaTheGioiResponse {
   price: number; // USD/ounce
   updatedAt?: string; // ISO
 }
+
+/** Giá theo USD + VND của 1 trường market_data CoinGecko */
+interface IGiaUsdVnd {
+  usd?: number | null;
+  vnd?: number | null;
+}
+
+/** Body /coins/{id} của CoinGecko (phần dùng tới) */
+export interface IChiTietCoinResponse {
+  id: string;
+  symbol: string;
+  name: string;
+  categories?: (string | null)[] | null;
+  description?: { en?: string | null; vi?: string | null } | null;
+  links?: {
+    homepage?: (string | null)[] | null;
+    whitepaper?: string | null;
+    blockchain_site?: (string | null)[] | null;
+  } | null;
+  image?: { thumb?: string; small?: string; large?: string } | null;
+  genesis_date?: string | null;
+  market_cap_rank?: number | null;
+  market_data?: {
+    current_price?: IGiaUsdVnd;
+    ath?: IGiaUsdVnd;
+    ath_change_percentage?: IGiaUsdVnd;
+    ath_date?: { usd?: string | null };
+    atl?: IGiaUsdVnd;
+    atl_change_percentage?: IGiaUsdVnd;
+    atl_date?: { usd?: string | null };
+    market_cap?: IGiaUsdVnd;
+    fully_diluted_valuation?: IGiaUsdVnd;
+    total_volume?: IGiaUsdVnd;
+    high_24h?: IGiaUsdVnd;
+    low_24h?: IGiaUsdVnd;
+    price_change_percentage_24h?: number | null;
+    price_change_percentage_7d?: number | null;
+    price_change_percentage_30d?: number | null;
+    price_change_percentage_1y?: number | null;
+    circulating_supply?: number | null;
+    total_supply?: number | null;
+    max_supply?: number | null;
+    last_updated?: string | null;
+  } | null;
+  last_updated?: string | null;
+}
+
+/** Đỉnh / đáy mọi thời đại của 1 coin (giá USDT) */
+export interface IDinhDayCoin {
+  gia: number;
+  phanTramSoVoiHienTai: number | null; // giá hiện tại so với đỉnh / đáy (%)
+  ngay: string | null; // ISO
+}
+
+/** Chi tiết 1 coin (CoinGecko), giá theo USDT (coi 1 USD = 1 USDT). Thiếu số liệu => null */
+export interface IChiTietCoin {
+  ma: string;
+  ten: string;
+  tenNgan: string;
+  hang: number | null;
+  logo: string | null;
+  gia: number | null;
+  giaVnd: number | null;
+  phanTram: {
+    ngay: number | null; // 24h
+    tuan: number | null; // 7 ngày
+    thang: number | null; // 30 ngày
+    nam: number | null; // 1 năm
+  };
+  cao24h: number | null;
+  thap24h: number | null;
+  dinh: IDinhDayCoin | null;
+  day: IDinhDayCoin | null;
+  vonHoa: number | null;
+  vonHoaPhaLoangHoanToan: number | null;
+  khoiLuong24h: number | null;
+  cungLuuHanh: number | null;
+  tongCung: number | null;
+  cungToiDa: number | null;
+  dsDanhMuc: string[];
+  moTa: string; // chữ thường đã bỏ thẻ HTML, ưu tiên tiếng Việt; trống = không có
+  moTaTiengViet: boolean;
+  website: string | null;
+  whitepaper: string | null;
+  explorer: string | null;
+  ngayRaMat: string | null; // YYYY-MM-DD
+  capNhatLuc: string | null; // ISO
+}
+
+/** Body /coins/{id}/market_chart của CoinGecko: [thời điểm (ms), giá] */
+export interface IBieuDoGiaResponse {
+  prices?: [number, number][];
+}
+
+/** 1 điểm của biểu đồ giá */
+export interface IDiemGia {
+  luc: number; // ms
+  gia: number; // USDT
+}

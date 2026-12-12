@@ -9,12 +9,16 @@ import { IInfiniteQueryParams, IQueryParams } from 'src/services/types';
 import { chuanHoaTuKhoaCoin } from '../utils/crypto';
 import {
   capNhatGiaTienSo,
+  layBieuDoGia,
+  layBieuDoGiaKey,
+  layChiTietCoin,
+  layChiTietCoinKey,
   layThiTruongCoin,
   layThiTruongCoinKey,
   timCoin,
   timCoinKey,
 } from './Crypto.api';
-import { SO_COIN_MOI_TRANG } from './Crypto.enum';
+import { EKHUNG_BIEU_DO, SO_COIN_MOI_TRANG } from './Crypto.enum';
 import { capNhatGiaVang } from './Gold.api';
 import {
   getLanNhapGanNhat,
@@ -40,7 +44,9 @@ import {
 } from './Investment.api';
 import { ELOAI_TAI_SAN, THOI_GIAN_GIA_CU, TLoaiDauTu } from './Investment.enum';
 import {
+  IChiTietCoin,
   ICoinThiTruong,
+  IDiemGia,
   IGiaoDichDauTu,
   IGiaTaiSan,
   IKetQuaTimCoin,
@@ -155,6 +161,46 @@ export const useThiTruongCoin = ({ params, options }: IInfiniteQueryParams<strin
     initialPageParam: 1,
     getNextPageParam: (trangCuoi, dsTrang) =>
       !tim && trangCuoi.length >= SO_COIN_MOI_TRANG ? dsTrang.length + 1 : undefined,
+    staleTime: THOI_GIAN_GIA_CU,
+    gcTime: THOI_GIAN_GIA_CU,
+    retry: false,
+    ...options,
+  });
+};
+
+/**
+ * @query
+ * @description Chi tiết 1 coin (CoinGecko, params = id CoinGecko). Giữ THOI_GIAN_GIA_CU (CoinGecko
+ * giới hạn số lần gọi), chỉ xem không lưu SQLite
+ */
+export const useChiTietCoin = ({
+  params,
+  options,
+}: IQueryParams<string> & { params: string }): UseQueryResult<IChiTietCoin> => {
+  return useQuery({
+    queryKey: [layChiTietCoinKey, params],
+    queryFn: () => layChiTietCoin(params),
+    staleTime: THOI_GIAN_GIA_CU,
+    gcTime: THOI_GIAN_GIA_CU,
+    retry: false,
+    ...options,
+  });
+};
+
+/**
+ * @query
+ * @description Biểu đồ giá 1 coin theo khung thời gian (CoinGecko). Chỉ gọi khung đang chọn, giữ
+ * THOI_GIAN_GIA_CU để đổi qua lại không gọi lại
+ */
+export const useBieuDoGia = ({
+  params,
+  options,
+}: IQueryParams<{ ma: string; khung: EKHUNG_BIEU_DO }> & {
+  params: { ma: string; khung: EKHUNG_BIEU_DO };
+}): UseQueryResult<IDiemGia[]> => {
+  return useQuery({
+    queryKey: [layBieuDoGiaKey, params.ma, params.khung],
+    queryFn: () => layBieuDoGia(params),
     staleTime: THOI_GIAN_GIA_CU,
     gcTime: THOI_GIAN_GIA_CU,
     retry: false,

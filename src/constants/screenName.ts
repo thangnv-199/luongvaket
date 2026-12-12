@@ -30,3 +30,4 @@ export const ASSET_PORTFOLIO = 'AssetPortfolio'; //Danh mục 1 loại tài sả
 export const ASSET_TRANSACTION_FORM = 'AssetTransactionForm'; //Thêm/sửa giao dịch mua/bán vàng, bạc
 export const ASSET_PRICE_FORM = 'AssetPriceForm'; //Nhập giá tay vàng, bạc, tiền số
 export const ASSET_IMPORT = 'AssetImport'; //Nhập giao dịch tiền số từ file sàn (Binance)
+export const COIN_DETAIL = 'CoinDetail'; //Chi tiết 1 coin (CoinGecko) + phần nắm giữ của người dùng
