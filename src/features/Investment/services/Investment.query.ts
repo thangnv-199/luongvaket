@@ -43,6 +43,7 @@ import {
   getDanhSachGiaoDichKey,
   getGiaMoiNhat,
   getGiaMoiNhatKey,
+  getGiaTaiLuc,
   getGiaoDich,
   getGiaoDichKey,
   getSanPhamThem,
@@ -113,6 +114,22 @@ export const useGetGiaMoiNhat = ({
   return useQuery({
     queryKey: [getGiaMoiNhatKey, params],
     queryFn: () => getGiaMoiNhat(params),
+    ...options,
+  });
+};
+
+/**
+ * @query
+ * @description Giá đã lưu của từng sản phẩm cách đây 24 giờ (SQLite). Key con của getGiaMoiNhatKey
+ * => lấy giá mới xong (invalidate [getGiaMoiNhatKey, loai]) thì tính lại mốc 24h
+ */
+export const useGetGiaTruoc24h = ({
+  params,
+  options,
+}: IQueryParams<ELOAI_TAI_SAN> & { params: ELOAI_TAI_SAN }): UseQueryResult<IGiaTaiSan[]> => {
+  return useQuery({
+    queryKey: [getGiaMoiNhatKey, params, 'truoc24h'],
+    queryFn: () => getGiaTaiLuc(params, new Date(Date.now() - 24 * 3600 * 1000).toISOString()),
     ...options,
   });
 };

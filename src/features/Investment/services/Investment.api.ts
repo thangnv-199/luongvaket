@@ -101,6 +101,19 @@ export const getGiaMoiNhat = (loaiTaiSan: ELOAI_TAI_SAN): Promise<IGiaTaiSan[]> 
   );
 
 /**
+ * Giá của từng sản phẩm tại 1 thời điểm (ISO): dòng mới nhất bắt đầu từ trước lúc đó. Sản phẩm
+ * chưa có giá trước lúc đó => không có trong kết quả. Dùng tính biến động 24h ở Trang chủ
+ */
+export const getGiaTaiLuc = (loaiTaiSan: ELOAI_TAI_SAN, luc: string): Promise<IGiaTaiSan[]> =>
+  queryRows<IGiaTaiSan>(
+    `SELECT g.* FROM gia_tai_san g
+     JOIN (SELECT MAX(id) AS id FROM gia_tai_san WHERE loaiTaiSan = ? AND tuLuc <= ?
+           GROUP BY maSanPham) m
+       ON m.id = g.id`,
+    [loaiTaiSan, luc]
+  );
+
+/**
  * Thêm 1 mức giá, hoặc chỉ gia hạn denLuc nếu trùng giá + nguồn của dòng mới nhất (% 24h đổi theo
  * thời gian nên chỉ cập nhật, không tính là giá mới)
  */
