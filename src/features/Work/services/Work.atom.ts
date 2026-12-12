@@ -1,6 +1,8 @@
 import { atom, SetStateAction } from 'jotai';
 import { ASYNC_STORAGE_KEYS } from 'src/constants';
 import asyncStorage from 'src/utils/asyncStorage';
+import { chuanHoaNgayLuong } from '../utils/payday';
+import type { ICauHinhNgayLuong } from './Payday.enum';
 import { EVUNG_LUONG } from './SocialInsurance.enum';
 
 /** Cài đặt mặc định (lưu AsyncStorage). Chưa đọc xong / chưa cài => ẩn */
@@ -108,3 +110,27 @@ export const vanDeDaBoQuaAtom = atom(
   }
 );
 vanDeDaBoQuaAtom.debugLabel = 'vanDeDaBoQuaAtom';
+
+const ngayNhanLuongBaseAtom = atom<ICauHinhNgayLuong>(chuanHoaNgayLuong(undefined));
+ngayNhanLuongBaseAtom.onMount = (set) => {
+  asyncStorage
+    .get<unknown>(ASYNC_STORAGE_KEYS.NGAY_NHAN_LUONG)
+    .then((value) => set(chuanHoaNgayLuong(value)))
+    .catch(() => undefined);
+};
+
+/**
+ * @atom
+ * @description Ngày nhận lương hằng tháng + quy tắc khi rơi vào cuối tuần, đặt ở tab Tài khoản ›
+ * Tính toán (PaydaySetting), dùng đếm ngược ở Trang chủ. Mặc định chưa đặt, lưu AsyncStorage (có
+ * trong sao lưu nhóm Cài đặt)
+ */
+export const ngayNhanLuongAtom = atom(
+  (get) => get(ngayNhanLuongBaseAtom),
+  (_get, set, value: ICauHinhNgayLuong) => {
+    const cauHinh = chuanHoaNgayLuong(value);
+    set(ngayNhanLuongBaseAtom, cauHinh);
+    asyncStorage.set(ASYNC_STORAGE_KEYS.NGAY_NHAN_LUONG, cauHinh);
+  }
+);
+ngayNhanLuongAtom.debugLabel = 'ngayNhanLuongAtom';

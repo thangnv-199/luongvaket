@@ -25,3 +25,5 @@ export const DANH_MUC_DAU_TU = 'luongket_danh_muc_dau_tu';
 export const THU_TU_DANH_MUC_DAU_TU = 'luongket_thu_tu_danh_muc_dau_tu';
 // Bố cục Trang chủ: { thuTu, an } (ETHE_TRANG_CHU[], thứ tự đủ mọi thẻ + thẻ đang ẩn). Có trong file sao lưu
 export const TRANG_CHU = 'luongket_trang_chu';
+// Ngày nhận lương hằng tháng: { ngay, cuoiTuan } (ICauHinhNgayLuong, ngay 0 = cuối tháng, null = chưa đặt). Có trong file sao lưu
+export const NGAY_NHAN_LUONG = 'luongket_ngay_nhan_luong';

@@ -1,9 +1,12 @@
-import { useAtom } from 'jotai';
+import { useAtom, useAtomValue } from 'jotai';
 import { useState } from 'react';
 import SelectSheet from 'src/components/SelectSheet';
 import { useAppNavigation } from 'src/configs/navigation';
 import { SCREENS_NAME } from 'src/constants';
 import useNguoiPhuThuoc from 'src/features/Work/hooks/useNguoiPhuThuoc';
+import { kyNhanLuong, nhanNgayLuong } from 'src/features/Work/utils/payday';
+import { formatNgayDuong } from 'src/features/Home/utils/home';
+import PaydaySheet from '../PaydaySheet';
 import { Ionicon } from 'src/components/Icons';
 import { HStack } from 'src/components/ui/hstack';
 import { Pressable } from 'src/components/ui/pressable';
@@ -15,18 +18,23 @@ import {
   VUNG_LUONG_LABEL,
   VUNG_LUONG_MO_TA,
   vungLuongAtom,
+  ngayNhanLuongAtom,
 } from 'src/features/Work/services';
 
 /**
  * @component
  * @description Cài đặt dùng chung cho các phép tính ở tab Công việc: vùng lương tối thiểu chung
- * (nơi làm việc chưa chọn vùng, trần BHTN, trợ cấp thất nghiệp) và lối vào danh sách người phụ
+ * (nơi làm việc chưa chọn vùng, trần BHTN, trợ cấp thất nghiệp), ngày nhận lương (đếm ngược ở Trang
+ * chủ, PaydaySheet) và lối vào danh sách người phụ
  * thuộc giảm trừ gia cảnh (thuế TNCN, máy tính lương)
  */
 export default function CalculationSetting() {
   const theme = useAppTheme();
   const [vung, setVung] = useAtom(vungLuongAtom);
   const [moChonVung, setMoChonVung] = useState(false);
+  const ngayLuong = useAtomValue(ngayNhanLuongAtom);
+  const [moNgayLuong, setMoNgayLuong] = useState(false);
+  const ky = kyNhanLuong(ngayLuong);
   const navigation = useAppNavigation();
   const { ds, soNguoiThangNay } = useNguoiPhuThuoc();
   const moTaPhuThuoc = !ds.length
@@ -67,6 +75,28 @@ export default function CalculationSetting() {
         onChange={setVung}
         onClose={() => setMoChonVung(false)}
       />
+
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Ngày nhận lương: ${nhanNgayLuong(ngayLuong.ngay)}, bấm để đổi`}
+        onPress={() => setMoNgayLuong(true)}
+        className="border-t border-border pt-3 active:opacity-70"
+      >
+        <HStack className="items-center gap-3">
+          <Ionicon name="calendar-outline" size={22} color={theme.PRIMARY} />
+          <VStack className="flex-1">
+            <Text className="font-medium">Ngày nhận lương</Text>
+            <Text size="sm" className="text-muted-foreground">
+              {ky ? `Lần tới: ${formatNgayDuong(ky.toi)}` : 'Đặt để đếm ngược ở Trang chủ'}
+            </Text>
+          </VStack>
+          <Text size="sm" className="font-medium text-primary">
+            {nhanNgayLuong(ngayLuong.ngay)}
+          </Text>
+          <Ionicon name="chevron-down" size={18} color={theme.TEXT_TERNARY} />
+        </HStack>
+      </Pressable>
+      <PaydaySheet isOpen={moNgayLuong} onClose={() => setMoNgayLuong(false)} />
 
       <Pressable
         accessibilityRole="button"

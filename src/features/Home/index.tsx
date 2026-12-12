@@ -10,6 +10,7 @@ import { useAppNavigation } from 'src/configs/navigation';
 import { useAppTheme } from 'src/configs/theme';
 import { SCREENS_NAME } from 'src/constants';
 import { useGetThongTinCaNhan } from 'src/features/Account/services';
+import { ngayNhanLuongAtom } from 'src/features/Work/services';
 import useDuLieuThuNhap from 'src/features/Work/hooks/useDuLieuThuNhap';
 import useRefreshControl from 'src/hooks/useRefreshControl';
 import CareerCard from './components/CareerCard';
@@ -30,7 +31,7 @@ import { ETHE_TRANG_CHU } from './services/Home.enum';
  * @description Trang chủ (tab): tổng quan tài chính. Lời chào + ngày dương/âm (GreetingHeader) luôn ở
  * đầu, hướng dẫn bắt đầu (GettingStarted) khi chưa có thu nhập lẫn giao dịch, rồi các thẻ theo bố cục
  * người dùng chọn (cauHinhTrangChuAtom, màn HomeCustomize): danh mục đầu tư (InvestmentListCard, khi
- * có giao dịch), thu nhập tháng/năm (IncomeSummaryCard, khi có thu nhập), sự nghiệp (CareerCard, khi
+ * có giao dịch), thu nhập tháng/năm + đếm ngược ngày nhận lương (IncomeSummaryCard, khi có thu nhập hoặc đã đặt ngày nhận lương), sự nghiệp (CareerCard, khi
  * có nơi làm việc), hoạt động gần đây (RecentActivityCard), việc cần chú ý (ReminderList). Cuối trang: nút Tuỳ chỉnh trang chủ.
  * Chỉ đọc dữ liệu có sẵn của tab Công việc / Đầu tư; kéo xuống lấy lại giá danh mục đang hiện
  * @author thangnv
@@ -48,6 +49,8 @@ export default function Home() {
   const { thuTu, an } = useAtomValue(cauHinhTrangChuAtom);
 
   const coThuNhap = duLieu.dsNam.length > 0;
+  // Đã đặt ngày nhận lương => thẻ Thu nhập vẫn hiện (chỉ dòng đếm ngược) khi chưa có thu nhập
+  const coNgayLuong = useAtomValue(ngayNhanLuongAtom).ngay !== null;
   const coGiaoDich = taiSan.dsCoGiaoDich.length > 0;
   // Chưa đọc xong dữ liệu: không hiện hướng dẫn bắt đầu (tránh nháy với người đã có dữ liệu)
   const daTai = taiSan.daTai && !dangTaiThuNhap;
@@ -56,7 +59,9 @@ export default function Home() {
     [ETHE_TRANG_CHU.DAU_TU]: coGiaoDich && (
       <InvestmentListCard dsLoai={taiSan.dsCoGiaoDich} taiSan={taiSan} />
     ),
-    [ETHE_TRANG_CHU.THU_NHAP]: coThuNhap && <IncomeSummaryCard duLieu={duLieu} />,
+    [ETHE_TRANG_CHU.THU_NHAP]: (coThuNhap || coNgayLuong) && (
+      <IncomeSummaryCard duLieu={duLieu} coThuNhap={coThuNhap} />
+    ),
     [ETHE_TRANG_CHU.SU_NGHIEP]: dsNoiLamViec.length > 0 && <CareerCard />,
     [ETHE_TRANG_CHU.HOAT_DONG]: dsHoatDong.length > 0 && <RecentActivityCard ds={dsHoatDong} />,
     [ETHE_TRANG_CHU.VIEC_CAN_CHU_Y]: dsNhacViec.length > 0 && <ReminderList ds={dsNhacViec} />,

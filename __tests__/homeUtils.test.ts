@@ -7,6 +7,8 @@ import {
   chuanHoaCauHinhTrangChu,
   buoiTrongNgay,
   chuCaiAvatar,
+  formatThuNgayThang,
+  loiDemNguocLuong,
 } from '../src/features/Home/utils/home';
 
 describe('lời chào', () => {
@@ -16,6 +18,13 @@ describe('lời chào', () => {
     expect(loiChao(15)).toBe('Chào buổi chiều');
     expect(loiChao(22)).toBe('Chào buổi tối');
     expect(loiChao(3)).toBe('Chào buổi tối');
+  });
+
+  it('đếm ngược ngày nhận lương', () => {
+    expect(loiDemNguocLuong(0)).toBe('Hôm nay là ngày nhận lương 🎉');
+    expect(loiDemNguocLuong(1)).toBe('Ngày mai nhận lương');
+    expect(loiDemNguocLuong(5)).toBe('Còn 5 ngày nữa nhận lương');
+    expect(formatThuNgayThang(new Date(2026, 11, 15))).toBe('Thứ Ba, 15/12');
   });
 
   it('buổi + chữ cái avatar', () => {

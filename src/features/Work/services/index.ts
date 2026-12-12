@@ -28,3 +28,4 @@ export * from './Dependent.enum';
 export * from './Dependent.mutation';
 export * from './Dependent.query';
 export * from './Dependent.type';
+export * from './Payday.enum';

@@ -58,3 +58,17 @@ export const chuanHoaCauHinhTrangChu = (value: unknown): ICauHinhTrangChu => {
     an: DS_THE_TRANG_CHU.filter((the) => hopLe(obj.an).includes(the)),
   };
 };
+
+/** "Thứ Ba, 15/12" (không có năm) */
+export const formatThuNgayThang = (ngay: Date) =>
+  `${THU[ngay.getDay()]}, ${String(ngay.getDate()).padStart(2, '0')}/${String(
+    ngay.getMonth() + 1
+  ).padStart(2, '0')}`;
+
+/** Câu đếm ngược ngày nhận lương: 0 => hôm nay, 1 => ngày mai, còn lại "Còn N ngày" */
+export const loiDemNguocLuong = (conNgay: number) =>
+  conNgay <= 0
+    ? 'Hôm nay là ngày nhận lương 🎉'
+    : conNgay === 1
+    ? 'Ngày mai nhận lương'
+    : `Còn ${conNgay} ngày nữa nhận lương`;

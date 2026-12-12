@@ -18,6 +18,7 @@ import {
   thangHienTaiIso,
 } from 'src/features/Work/utils';
 import { namCuaChiSo, thongKeThuNhap } from 'src/features/Work/utils/income';
+import PaydayCountdown from '../PaydayCountdown';
 
 /** Màu % thay đổi: tăng xanh, giảm đỏ */
 const mauThayDoi = (phanTram: number) =>
@@ -37,9 +38,16 @@ interface IDongThuNhap {
  * @component
  * @description Thẻ "Thu nhập" ở Trang chủ, cùng khung với thẻ Đầu tư (InvestmentListCard): tiêu đề
  * section ngoài thẻ (như Việc cần chú ý) + mỗi kỳ 1 dòng (icon, kỳ, số tiền bên phải, % thay đổi): tháng này so với tháng trước, năm nay
- * so cùng kỳ năm trước. Chạm dòng => Thống kê thu nhập
+ * so cùng kỳ năm trước (chạm => Thống kê thu nhập); cuối thẻ: đếm ngược ngày nhận lương
+ * (PaydayCountdown, khi đã đặt ngày). Chưa có thu nhập => chỉ dòng đếm ngược
  */
-export default function IncomeSummaryCard({ duLieu }: { duLieu: IDuLieuThuNhap }) {
+export default function IncomeSummaryCard({
+  duLieu,
+  coThuNhap,
+}: {
+  duLieu: IDuLieuThuNhap;
+  coThuNhap: boolean;
+}) {
   const theme = useAppTheme();
   const navigation = useAppNavigation();
   const hien = useAtomValue(hienLuongAtom);
@@ -57,27 +65,29 @@ export default function IncomeSummaryCard({ duLieu }: { duLieu: IDuLieuThuNhap }
   // Bằng tháng trước (0%) => không hiện
   const soVoiThangTruoc = thangTruoc ? phanTramThayDoi(thangNay, thangTruoc) : 0;
 
-  const dsDong: IDongThuNhap[] = [
-    {
-      key: 'thang',
-      icon: 'calendar-outline',
-      tieuDe: `Tháng ${thang}`,
-      moTa: 'Lương + ngoài lương',
-      soTien: thangNay,
-      thayDoi: soVoiThangTruoc ? { phanTram: soVoiThangTruoc, nhan: 'so tháng trước' } : null,
-    },
-    {
-      key: 'nam',
-      icon: 'stats-chart-outline',
-      tieuDe: `Năm ${nam}`,
-      moTa: `Từ tháng 1 đến tháng ${thang}`,
-      soTien: thongKe.tong,
-      thayDoi:
-        thongKe.soVoiNamTruoc !== null
-          ? { phanTram: thongKe.soVoiNamTruoc, nhan: 'cùng kỳ' }
-          : null,
-    },
-  ];
+  const dsDong: IDongThuNhap[] = !coThuNhap
+    ? []
+    : [
+        {
+          key: 'thang',
+          icon: 'calendar-outline',
+          tieuDe: `Tháng ${thang}`,
+          moTa: 'Lương + ngoài lương',
+          soTien: thangNay,
+          thayDoi: soVoiThangTruoc ? { phanTram: soVoiThangTruoc, nhan: 'so tháng trước' } : null,
+        },
+        {
+          key: 'nam',
+          icon: 'stats-chart-outline',
+          tieuDe: `Năm ${nam}`,
+          moTa: `Từ tháng 1 đến tháng ${thang}`,
+          soTien: thongKe.tong,
+          thayDoi:
+            thongKe.soVoiNamTruoc !== null
+              ? { phanTram: thongKe.soVoiNamTruoc, nhan: 'cùng kỳ' }
+              : null,
+        },
+      ];
 
   return (
     <VStack className="gap-2">
@@ -118,6 +128,7 @@ export default function IncomeSummaryCard({ duLieu }: { duLieu: IDuLieuThuNhap }
             <Ionicon name="chevron-forward" size={16} color={theme.TEXT_TERNARY} />
           </Pressable>
         ))}
+        <PaydayCountdown coVachTren={dsDong.length > 0} />
       </VStack>
     </VStack>
   );

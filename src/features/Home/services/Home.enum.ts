@@ -29,7 +29,7 @@ export const CAU_HINH_THE_TRANG_CHU: Record<
   },
   [ETHE_TRANG_CHU.THU_NHAP]: {
     ten: 'Thu nhập',
-    moTa: 'Thu nhập tháng này và từ đầu năm',
+    moTa: 'Thu nhập tháng này, từ đầu năm và đếm ngược ngày nhận lương',
     icon: 'wallet-outline',
   },
   [ETHE_TRANG_CHU.SU_NGHIEP]: {
