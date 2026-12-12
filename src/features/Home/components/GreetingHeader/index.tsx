@@ -8,14 +8,17 @@ import { VStack } from 'src/components/ui/vstack';
 import { useAppTheme } from 'src/configs/theme';
 import { useGetThongTinCaNhan } from 'src/features/Account/services';
 import ToggleSalaryButton from 'src/features/Work/components/ToggleSalaryButton';
+import { useGetDanhSachNoiLamViec } from 'src/features/Work/services';
 import { canChiNam, canChiNgay, duongSangAm, formatNgayAm, ngayLeAm } from 'src/utils/amLich';
 import useHomNay from '../../hooks/useHomNay';
 import { formatGioPhut, formatNgayDuong, loiChao, tenGoi } from '../../utils/home';
+import { phanTichSuNghiep } from '../../utils/suNghiep';
 
 /**
  * @component
  * @description Đầu Trang chủ: lời chào theo giờ (kèm tên gọi nếu đã nhập họ tên), ngay dưới là giờ
- * phút + ngày dương, rồi ngày âm lịch + can chi ngày/năm, nhãn ngày lễ âm (Tết, rằm, mùng 1...). Nút mắt ẩn/hiện số tiền
+ * phút + ngày dương, rồi ngày âm lịch + can chi ngày/năm, nhãn ngày lễ âm (Tết, rằm, mùng 1...), lời
+ * chúc khi tháng này tròn mốc thâm niên / tròn năm ở công ty đang làm. Nút mắt ẩn/hiện số tiền
  */
 export default function GreetingHeader() {
   const theme = useAppTheme();
@@ -25,6 +28,13 @@ export default function GreetingHeader() {
 
   const ngayAm = useMemo(() => duongSangAm(homNay), [homNay]);
   const le = ngayLeAm(ngayAm);
+  const { data: dsNoiLamViec } = useGetDanhSachNoiLamViec();
+  // homNay đổi mỗi phút => tháng mới tự tính lại
+  const dsKyNiem = useMemo(
+    () => phanTichSuNghiep(dsNoiLamViec ?? []).dsKyNiem,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [dsNoiLamViec, homNay.getMonth()]
+  );
 
   return (
     <HStack className="mb-5 items-start justify-between gap-2">
@@ -57,6 +67,17 @@ export default function GreetingHeader() {
             </Box>
           )}
         </HStack>
+        {dsKyNiem.map((loiChuc) => (
+          <HStack
+            key={loiChuc}
+            className="mt-2 items-center gap-2 self-start rounded-full bg-primary-soft px-3 py-1"
+          >
+            <Ionicon name="sparkles" size={14} color={theme.PRIMARY} />
+            <Text size="xs" className="font-medium text-primary">
+              {loiChuc} 🎉
+            </Text>
+          </HStack>
+        ))}
       </VStack>
       <ToggleSalaryButton />
     </HStack>

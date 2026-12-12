@@ -28,6 +28,10 @@ const ICON_TU_THEM: Record<ELOAI_MOC_TU_THEM, IoniconProps['name']> = {
   [ELOAI_MOC_TU_THEM.KHAC]: 'star-outline',
 };
 
+/** Icon của 1 mốc (mốc tự thêm theo loại tự thêm), dùng chung với thẻ Sự nghiệp ở Trang chủ */
+export const iconMocSuNghiep = (moc: IMocSuNghiep) =>
+  moc.loaiTuThem ? ICON_TU_THEM[moc.loaiTuThem] : ICON_LOAI[moc.loai];
+
 interface ICareerMilestoneItemProps {
   moc: IMocSuNghiep;
   isLast: boolean;
@@ -48,7 +52,7 @@ export default function CareerMilestoneItem({
 }: ICareerMilestoneItemProps) {
   const theme = useAppTheme();
   const khoangNghi = moc.loai === ELOAI_MOC_SU_NGHIEP.KHOANG_NGHI;
-  const icon = moc.loaiTuThem ? ICON_TU_THEM[moc.loaiTuThem] : ICON_LOAI[moc.loai];
+  const icon = iconMocSuNghiep(moc);
 
   return (
     <Pressable

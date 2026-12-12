@@ -10,7 +10,7 @@ import { HStack } from 'src/components/ui/hstack';
 import { AddIcon } from 'src/components/ui/icon';
 import { Pressable } from 'src/components/ui/pressable';
 import { Text } from 'src/components/ui/text';
-import { useAppNavigation } from 'src/configs/navigation';
+import { useAppNavigation, useAppRoute } from 'src/configs/navigation';
 import { SCREENS_NAME } from 'src/constants';
 import CareerTimelineSection from '../../components/CareerTimelineSection';
 import CompanyTimelineItem from '../../components/CompanyTimelineItem';
@@ -44,7 +44,8 @@ const DS_TAB: { key: ITab; nhan: string }[] = [
 export default function WorkplaceList() {
   const navigation = useAppNavigation();
   const insets = useSafeAreaInsets();
-  const [tab, setTab] = useState<ITab>('congTy');
+  const { params } = useAppRoute<'WorkplaceList'>();
+  const [tab, setTab] = useState<ITab>(params?.tab ?? 'congTy');
 
   const hienLuong = useAtomValue(hienLuongAtom);
   const { data: danhSach, isLoading } = useGetDanhSachNoiLamViec();

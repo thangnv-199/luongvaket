@@ -1,6 +1,4 @@
 // Hàm thuần của Trang chủ (không kéo theo SQLite) để test được: __tests__/homeUtils.test.ts
-import { ETIEN_TE } from 'src/features/Investment/services/Investment.enum';
-import type { TLoaiDauTu } from 'src/features/Investment/services/Investment.enum';
 
 const THU = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
 
@@ -58,70 +56,12 @@ export const bienDong24h = (dsSanPham: ISanPhamBienDong[]): number | null => {
   return coSo ? tong : null;
 };
 
-/** Số liệu 1 danh mục (tiền tệ của danh mục) để cộng vào tổng tài sản */
-export interface IDanhMucTong {
-  loai: TLoaiDauTu;
-  tienTe: ETIEN_TE;
-  giaTri: number;
-  tongVon: number;
-  laiDaChot: number;
-  bienDong24h: number | null;
-}
-
-export interface ITongTaiSan {
-  /** Tổng giá trị đang giữ (đồng) */
-  giaTri: number;
-  tongVon: number;
-  laiTamTinh: number;
-  phanTram: number;
-  laiDaChot: number;
-  bienDong24h: number | null;
-  /** % biến động 24h so với giá trị 24h trước */
-  phanTram24h: number | null;
-  /** Tỷ trọng từng danh mục (giá trị > 0), lớn trước */
-  phanBo: { loai: TLoaiDauTu; giaTri: number; phanTram: number }[];
-  /** Danh mục chưa quy ra đồng được (tiền số chưa có tỷ giá USDT) => không cộng vào tổng */
-  dsThieuTyGia: TLoaiDauTu[];
-}
-
 /**
- * Cộng các danh mục ra đồng: danh mục USDT nhân tỷ giá USDT/VND, chưa có tỷ giá thì bỏ ra khỏi tổng
- * và ghi vào dsThieuTyGia
+ * % biến động 24h so với giá trị 24h trước (giá trị hiện tại - biến động). Không có biến động / giá
+ * trị trước <= 0 => null
  */
-export const tongTaiSan = (dsDanhMuc: IDanhMucTong[], tyGiaUsdt: number | null): ITongTaiSan => {
-  let giaTri = 0;
-  let tongVon = 0;
-  let laiDaChot = 0;
-  let bienDong: number | null = null;
-  const theoLoai: ITongTaiSan['phanBo'] = [];
-  const dsThieuTyGia: TLoaiDauTu[] = [];
-
-  dsDanhMuc.forEach((dm) => {
-    const heSo = dm.tienTe === ETIEN_TE.USDT ? tyGiaUsdt : 1;
-    if (!heSo) {
-      dsThieuTyGia.push(dm.loai);
-      return;
-    }
-    giaTri += dm.giaTri * heSo;
-    tongVon += dm.tongVon * heSo;
-    laiDaChot += dm.laiDaChot * heSo;
-    if (dm.bienDong24h !== null) bienDong = (bienDong ?? 0) + dm.bienDong24h * heSo;
-    if (dm.giaTri > 0) theoLoai.push({ loai: dm.loai, giaTri: dm.giaTri * heSo, phanTram: 0 });
-  });
-
-  const laiTamTinh = giaTri - tongVon;
-  const giaTriTruoc = bienDong !== null ? giaTri - bienDong : 0;
-  return {
-    giaTri,
-    tongVon,
-    laiTamTinh,
-    phanTram: tongVon ? (laiTamTinh / tongVon) * 100 : 0,
-    laiDaChot,
-    bienDong24h: bienDong,
-    phanTram24h: bienDong !== null && giaTriTruoc > 0 ? (bienDong / giaTriTruoc) * 100 : null,
-    phanBo: theoLoai
-      .map((item) => ({ ...item, phanTram: giaTri ? (item.giaTri / giaTri) * 100 : 0 }))
-      .sort((a, b) => b.giaTri - a.giaTri),
-    dsThieuTyGia,
-  };
+export const phanTramBienDong = (bienDong: number | null, giaTri: number): number | null => {
+  if (bienDong === null) return null;
+  const truoc = giaTri - bienDong;
+  return truoc > 0 ? (bienDong / truoc) * 100 : null;
 };

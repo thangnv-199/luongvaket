@@ -4,9 +4,8 @@ import {
   formatNgayDuong,
   loiChao,
   tenGoi,
-  tongTaiSan,
+  phanTramBienDong,
 } from '../src/features/Home/utils/home';
-import { ELOAI_TAI_SAN, ETIEN_TE } from '../src/features/Investment/services/Investment.enum';
 
 describe('lời chào', () => {
   it('theo giờ', () => {
@@ -51,48 +50,15 @@ describe('bienDong24h', () => {
   });
 });
 
-describe('tongTaiSan', () => {
-  const vang = {
-    loai: ELOAI_TAI_SAN.VANG as const,
-    tienTe: ETIEN_TE.VND,
-    giaTri: 30_000_000,
-    tongVon: 25_000_000,
-    laiDaChot: 1_000_000,
-    bienDong24h: 200_000,
-  };
-  const tienSo = {
-    loai: ELOAI_TAI_SAN.TIEN_SO as const,
-    tienTe: ETIEN_TE.USDT,
-    giaTri: 400,
-    tongVon: 500,
-    laiDaChot: 0,
-    bienDong24h: -10,
-  };
-
-  it('quy USDT ra đồng, phân bổ lớn trước', () => {
-    const tong = tongTaiSan([tienSo, vang], 25_000);
-    expect(tong.giaTri).toBe(40_000_000);
-    expect(tong.tongVon).toBe(37_500_000);
-    expect(tong.laiTamTinh).toBe(2_500_000);
-    expect(tong.bienDong24h).toBe(-50_000);
-    expect(tong.phanTram24h).toBeCloseTo((-50_000 / 40_050_000) * 100);
-    expect(tong.phanBo.map((item) => item.loai)).toEqual([
-      ELOAI_TAI_SAN.VANG,
-      ELOAI_TAI_SAN.TIEN_SO,
-    ]);
-    expect(tong.phanBo[0].phanTram).toBeCloseTo(75);
-    expect(tong.dsThieuTyGia).toEqual([]);
+describe('phanTramBienDong', () => {
+  it('so với giá trị 24h trước', () => {
+    // Bây giờ 110, tăng 10 => trước 100 => +10%
+    expect(phanTramBienDong(10, 110)).toBeCloseTo(10);
+    expect(phanTramBienDong(-5, 95)).toBeCloseTo(-5);
   });
 
-  it('chưa có tỷ giá USDT => bỏ tiền số ra khỏi tổng', () => {
-    const tong = tongTaiSan([vang, tienSo], null);
-    expect(tong.giaTri).toBe(30_000_000);
-    expect(tong.dsThieuTyGia).toEqual([ELOAI_TAI_SAN.TIEN_SO]);
-  });
-
-  it('không có biến động => null', () => {
-    const tong = tongTaiSan([{ ...vang, bienDong24h: null }], null);
-    expect(tong.bienDong24h).toBeNull();
-    expect(tong.phanTram24h).toBeNull();
+  it('không có biến động / giá trị trước <= 0 => null', () => {
+    expect(phanTramBienDong(null, 100)).toBeNull();
+    expect(phanTramBienDong(100, 100)).toBeNull();
   });
 });

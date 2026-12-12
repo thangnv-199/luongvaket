@@ -25,7 +25,7 @@ export type RootStackParamList = {
   PersonalInfo: undefined; //Thông tin cá nhân
   BackupRestore: undefined; //Sao lưu & khôi phục dữ liệu
   DataManagement: undefined; //Quản lý dữ liệu & thông tin app
-  WorkplaceList: undefined; //Nơi làm việc
+  WorkplaceList: { tab?: 'congTy' | 'cotMoc' } | undefined; //Nơi làm việc (tab mở lần đầu)
   WorkplaceForm: { noiLamViecId?: number } | undefined; //Thêm (không có id) / sửa nơi làm việc
   SalaryForm: { noiLamViecId: number; mucLuongId?: number }; //Thêm (không có mucLuongId) / sửa mức lương
   SocialInsurance: { tab?: 'tongQuan' | 'kiemTra' } | undefined; //Bảo hiểm xã hội, tab mở sẵn (mặc định Tổng quan)

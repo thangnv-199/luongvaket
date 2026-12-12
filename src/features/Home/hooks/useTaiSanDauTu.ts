@@ -1,45 +1,19 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback } from 'react';
 import useDanhMuc from 'src/features/Investment/hooks/useDanhMuc';
 import useDanhMucHienThi from 'src/features/Investment/hooks/useDanhMucHienThi';
 import {
   ELOAI_TAI_SAN,
-  EMA_THE_GIOI,
   IGiaTaiSan,
   TLoaiDauTu,
-  useGetGiaMoiNhat,
   useGetGiaTruoc24h,
 } from 'src/features/Investment/services';
-import { bienDong24h, IDanhMucTong, tongTaiSan } from '../utils/home';
-
-/** Danh mục 1 loại + giá 24h trước => số liệu cộng tổng */
-const soLieuDanhMuc = (
-  loai: TLoaiDauTu,
-  danhMuc: ReturnType<typeof useDanhMuc>,
-  dsGiaTruoc: IGiaTaiSan[] | undefined
-): IDanhMucTong => {
-  const giaTruoc = new Map((dsGiaTruoc ?? []).map((item) => [item.maSanPham, item.giaMuaVao]));
-  return {
-    loai,
-    tienTe: danhMuc.cauHinh.tienTe,
-    giaTri: danhMuc.tong.giaTri,
-    tongVon: danhMuc.tong.tongVon,
-    laiDaChot: danhMuc.tong.laiDaChot,
-    bienDong24h: bienDong24h(
-      danhMuc.dsDangGiu.map((item) => ({
-        soLuong: item.soLuong,
-        giaHienTai: item.gia?.giaMuaVao ?? null,
-        phanTram24h: item.gia?.phanTram24h ?? null,
-        giaTruoc: giaTruoc.get(item.maSanPham) ?? null,
-      }))
-    ),
-  };
-};
+import { bienDong24h } from '../utils/home';
 
 /**
  * @hook
- * @description Tài sản đầu tư cho Trang chủ: danh mục vàng, bạc, tiền số (như tab Đầu tư, chỉ lấy
- * giá danh mục đang hiện) + tổng quy ra đồng (tiền số nhân tỷ giá USDT/VND, chưa có thì USD
- * Vietcombank) + biến động 24h. Danh mục có giao dịch mới cộng vào tổng
+ * @description Danh mục đầu tư cho Trang chủ: vàng, bạc, tiền số như tab Đầu tư (chỉ lấy giá danh
+ * mục đang hiện), kèm biến động 24h của từng danh mục theo tiền tệ của danh mục (không quy đổi):
+ * tiền số theo % 24h CoinGecko, vàng/bạc theo giá đã lưu cách đây 24h
  */
 const useTaiSanDauTu = () => {
   const { dsHien, dsCoGiaoDich, daTai } = useDanhMucHienThi();
@@ -54,14 +28,6 @@ const useTaiSanDauTu = () => {
     params: ELOAI_TAI_SAN.BAC,
     options: { enabled: dsCoGiaoDich.includes(ELOAI_TAI_SAN.BAC) },
   });
-  const { data: dsTheGioi } = useGetGiaMoiNhat({ params: ELOAI_TAI_SAN.THE_GIOI });
-
-  const tyGiaUsdt = useMemo(() => {
-    const usdt = dsTheGioi?.find((item) => item.maSanPham === EMA_THE_GIOI.USDT_VND);
-    if (usdt) return usdt.giaMuaVao;
-    const usd = dsTheGioi?.find((item) => item.maSanPham === EMA_THE_GIOI.USD_VND);
-    return usd ? usd.giaBanRa ?? usd.giaMuaVao : null;
-  }, [dsTheGioi]);
 
   const theoLoai: Record<TLoaiDauTu, ReturnType<typeof useDanhMuc>> = {
     [ELOAI_TAI_SAN.VANG]: vang,
@@ -75,10 +41,20 @@ const useTaiSanDauTu = () => {
     [ELOAI_TAI_SAN.TIEN_SO]: undefined,
   };
 
-  const tong = tongTaiSan(
-    dsCoGiaoDich.map((loai) => soLieuDanhMuc(loai, theoLoai[loai], truocTheoLoai[loai])),
-    tyGiaUsdt
-  );
+  /** Biến động 24h của 1 danh mục (tiền tệ của danh mục), không tính được => null */
+  const layBienDong24h = (loai: TLoaiDauTu) => {
+    const giaTruoc = new Map(
+      (truocTheoLoai[loai] ?? []).map((item) => [item.maSanPham, item.giaMuaVao])
+    );
+    return bienDong24h(
+      theoLoai[loai].dsDangGiu.map((item) => ({
+        soLuong: item.soLuong,
+        giaHienTai: item.gia?.giaMuaVao ?? null,
+        phanTram24h: item.gia?.phanTram24h ?? null,
+        giaTruoc: giaTruoc.get(item.maSanPham) ?? null,
+      }))
+    );
+  };
 
   const { lamMoi: lamMoiVang } = vang;
   const { lamMoi: lamMoiBac } = bac;
@@ -93,8 +69,7 @@ const useTaiSanDauTu = () => {
     dsHien,
     dsCoGiaoDich,
     theoLoai,
-    tong,
-    dangCapNhat: dsHien.some((loai) => theoLoai[loai].dangCapNhat),
+    layBienDong24h,
     lamMoi,
   };
 };
