@@ -1,7 +1,8 @@
 import { useAtomValue } from 'jotai';
 import moment from 'moment';
 import { ReactNode, useCallback, useLayoutEffect, useState } from 'react';
-import { ActivityIndicator, Image, Linking, RefreshControl, ScrollView } from 'react-native';
+import { ActivityIndicator, Image, Linking } from 'react-native';
+import { RefreshControl, ScrollView } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicon, IoniconProps } from 'src/components/Icons';
 import { Button, ButtonSpinner, ButtonText } from 'src/components/ui/button';
@@ -16,7 +17,7 @@ import { DATE_FORMAT, SCREENS_NAME } from 'src/constants';
 import ToggleSalaryButton from 'src/features/Work/components/ToggleSalaryButton';
 import { hienLuongAtom } from 'src/features/Work/services';
 import useRefreshControl from 'src/hooks/useRefreshControl';
-import PriceLineChart from '../../components/PriceLineChart';
+import PriceLineChart, { useChamBieuDo } from '../../components/PriceLineChart';
 import TransactionItem from '../../components/TransactionItem';
 import WatchStarButton from '../../components/WatchStarButton';
 import useDanhMuc from '../../hooks/useDanhMuc';
@@ -134,6 +135,7 @@ export default function CoinDetail() {
   const bieuDo = useBieuDoGia({ params: { ma: maCoin, khung } });
   // Nến cho popup khi chạm biểu đồ, lỗi thì popup chỉ thiếu mở / đóng / cao / thấp
   const nenGia = useNenGia({ params: { ma: maCoin, khung } });
+  const chamBieuDo = useChamBieuDo();
   // Không gọi lại nguồn giá cả danh mục: giá hiện tại lấy từ chi tiết coin
   const { cauHinh, dsNamGiu, dsGiaoDich, giaTheoMa } = useDanhMuc(ELOAI_TAI_SAN.TIEN_SO, false);
   const { mutate: themSanPham, isPending: dangThemCoin } = useThemSanPham();
@@ -196,12 +198,16 @@ export default function CoinDetail() {
   const phanTram24h = coin?.phanTram.ngay ?? null;
 
   return (
+    // ScrollView / RefreshControl của gesture-handler: chờ cử chỉ trên biểu đồ kết thúc mới cuộn /
+    // kéo-để-tải-lại (className không áp cho component này nên dùng style)
     <ScrollView
-      className="flex-1 bg-background"
+      style={{ flex: 1, backgroundColor: theme.BACKGROUND_PRIMARY }}
       contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 16 }}
       showsVerticalScrollIndicator={false}
+      requireToFail={chamBieuDo.gesture}
       refreshControl={
         <RefreshControl
+          requireToFail={chamBieuDo.gesture}
           refreshing={refreshing}
           onRefresh={handleRefresh}
           colors={[theme.PRIMARY]}
@@ -302,7 +308,12 @@ export default function CoinDetail() {
               Không lấy được biểu đồ. Kéo xuống để thử lại.
             </Text>
           ) : (
-            <PriceLineChart dsDiem={bieuDo.data ?? []} dsNen={nenGia.data} khung={khung} />
+            <PriceLineChart
+              dsDiem={bieuDo.data ?? []}
+              dsNen={nenGia.data}
+              khung={khung}
+              cham={chamBieuDo}
+            />
           )}
         </VStack>
 

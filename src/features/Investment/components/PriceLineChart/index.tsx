@@ -1,6 +1,7 @@
 import moment from 'moment';
-import { useMemo, useState } from 'react';
-import { GestureResponderEvent, View } from 'react-native';
+import { RefObject, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { View } from 'react-native';
+import { GestureDetector, PanGesture, usePanGesture } from 'react-native-gesture-handler';
 import Svg, { Circle, Defs, Line, LinearGradient, Path, Stop } from 'react-native-svg';
 import { HStack } from 'src/components/ui/hstack';
 import { Text } from 'src/components/ui/text';
@@ -10,8 +11,41 @@ import { EKHUNG_BIEU_DO, ETIEN_TE, IDiemGia, INenGia } from '../../services';
 import { formatGia, formatPhanTramLai, formatSoThapPhan, mauLaiLo } from '../../utils/common';
 import { timNenTheoLuc } from '../../utils/crypto';
 
+/** Xử lý chạm của biểu đồ, biểu đồ gắn vào khi render */
+interface IXuLyCham {
+  cham: (x: number) => void;
+  tha: () => void;
+}
+
+/** Cử chỉ chạm / kéo trên biểu đồ (tạo ở màn chứa bằng useChamBieuDo) */
+export interface IChamBieuDo {
+  gesture: PanGesture;
+  xuLyRef: RefObject<IXuLyCham | null>;
+}
+
+/**
+ * @hook
+ * @description Cử chỉ chạm / kéo trên biểu đồ giá (react-native-gesture-handler). Tạo ở màn chứa để
+ * truyền cho ScrollView / RefreshControl của gesture-handler qua `requireToFail`: đang chạm biểu đồ thì
+ * màn không cuộn, không kéo-để-tải-lại (responder của JS không chặn được cử chỉ native). Callback
+ * đọc qua ref nên cử chỉ không đổi giữa các lần render
+ */
+export const useChamBieuDo = (): IChamBieuDo => {
+  const xuLyRef = useRef<IXuLyCham | null>(null);
+  const gesture = usePanGesture({
+    minDistance: 0,
+    runOnJS: true,
+    onBegin: (event) => xuLyRef.current?.cham(event.x),
+    onUpdate: (event) => xuLyRef.current?.cham(event.x),
+    onFinalize: () => xuLyRef.current?.tha(),
+  });
+  return { gesture, xuLyRef };
+};
+
 interface IPriceLineChartProps {
   dsDiem: IDiemGia[];
+  /** Cử chỉ chạm từ useChamBieuDo của màn chứa */
+  cham: IChamBieuDo;
   /** Nến OHLC của khung (CoinGecko /ohlc) cho popup khi chạm. Chưa có => popup chỉ có giá tại mốc */
   dsNen?: INenGia[];
   khung: EKHUNG_BIEU_DO;
@@ -58,10 +92,11 @@ const DongPopup = ({
  * @description Biểu đồ đường giá 1 coin (USDT) theo khung thời gian: màu xanh khi tăng, đỏ khi giảm
  * so với đầu khung. Chạm / kéo ngang để xem giá + thời điểm của mốc, kèm popup nến chứa mốc đó: mở,
  * đóng, cao, thấp, % tăng / giảm (đóng so với mở), % biên độ (cao so với thấp). Nến sau nến cuối của
- * CoinGecko là nến tạm tính từ điểm giá (timNenTheoLuc). Thả tay => về điểm cuối. Vẽ bằng
+ * CoinGecko là nến tạm tính từ điểm giá (timNenTheoLuc). Thả tay => về điểm cuối. Cử chỉ chạm qua
+ * useChamBieuDo (không lẫn với cuộn / kéo-để-tải-lại của màn). Vẽ bằng
  * react-native-svg, rộng theo khung chứa (onLayout)
  */
-export default function PriceLineChart({ dsDiem, dsNen = [], khung }: IPriceLineChartProps) {
+export default function PriceLineChart({ dsDiem, dsNen = [], khung, cham }: IPriceLineChartProps) {
   const theme = useAppTheme();
   const [rong, setRong] = useState(0);
   const [chon, setChon] = useState<number | null>(null);
@@ -97,6 +132,26 @@ export default function PriceLineChart({ dsDiem, dsNen = [], khung }: IPriceLine
     };
   }, [dsDiem, rong]);
 
+  /** Chạm ở toạ độ x => điểm gần nhất theo trục ngang */
+  const chonTheoX = useCallback(
+    (x: number) => {
+      if (!toaDo.length) return;
+      let gan = 0;
+      for (let i = 1; i < toaDo.length; i++) {
+        if (Math.abs(toaDo[i].x - x) < Math.abs(toaDo[gan].x - x)) gan = i;
+      }
+      setChon(gan);
+    },
+    [toaDo]
+  );
+  useEffect(() => {
+    const { xuLyRef } = cham;
+    xuLyRef.current = { cham: chonTheoX, tha: () => setChon(null) };
+    return () => {
+      xuLyRef.current = null;
+    };
+  }, [cham, chonTheoX]);
+
   if (dsDiem.length < 2) {
     return (
       <Text size="sm" className="py-10 text-center text-muted-foreground">
@@ -115,17 +170,6 @@ export default function PriceLineChart({ dsDiem, dsNen = [], khung }: IPriceLine
   const xChon = chon !== null ? toaDo[chon]?.x ?? 0 : 0;
   const popupBenTrai = xChon > rong / 2;
 
-  /** Chạm ở toạ độ x => điểm gần nhất theo trục ngang */
-  const chonTheoX = (event: GestureResponderEvent) => {
-    if (!toaDo.length) return;
-    const x = event.nativeEvent.locationX;
-    let gan = 0;
-    for (let i = 1; i < toaDo.length; i++) {
-      if (Math.abs(toaDo[i].x - x) < Math.abs(toaDo[gan].x - x)) gan = i;
-    }
-    setChon(gan);
-  };
-
   return (
     <VStack space="xs">
       <Text size="sm" className="font-medium">
@@ -136,94 +180,88 @@ export default function PriceLineChart({ dsDiem, dsNen = [], khung }: IPriceLine
         {chon === null ? ' · chạm biểu đồ để xem từng mốc' : ''}
       </Text>
 
-      <View
-        style={{ height: CHIEU_CAO }}
-        onLayout={(event) => setRong(event.nativeEvent.layout.width)}
-        onStartShouldSetResponder={() => true}
-        onMoveShouldSetResponder={() => true}
-        // Đang kéo trên biểu đồ thì không nhường cho ScrollView
-        onResponderTerminationRequest={() => false}
-        onResponderGrant={chonTheoX}
-        onResponderMove={chonTheoX}
-        onResponderRelease={() => setChon(null)}
-        onResponderTerminate={() => setChon(null)}
-        accessibilityLabel="Biểu đồ giá, chạm hoặc kéo để xem giá từng mốc"
-      >
-        {!!rong && (
-          <Svg width={rong} height={CHIEU_CAO} pointerEvents="none">
-            <Defs>
-              <LinearGradient id="nenBieuDo" x1="0" y1="0" x2="0" y2="1">
-                <Stop offset="0" stopColor={mau} stopOpacity={0.25} />
-                <Stop offset="1" stopColor={mau} stopOpacity={0} />
-              </LinearGradient>
-            </Defs>
-            <Path d={vung} fill="url(#nenBieuDo)" />
-            <Path d={duong} stroke={mau} strokeWidth={2} fill="none" strokeLinejoin="round" />
-            {chon !== null && toaDo[chon] && (
-              <>
-                <Line
-                  x1={toaDo[chon].x}
-                  x2={toaDo[chon].x}
-                  y1={0}
-                  y2={CHIEU_CAO}
-                  stroke={theme.TEXT_TERNARY}
-                  strokeWidth={1}
-                  strokeDasharray="4 4"
-                />
-                <Circle
-                  cx={toaDo[chon].x}
-                  cy={toaDo[chon].y}
-                  r={5}
-                  fill={mau}
-                  stroke={theme.BACKGROUND_PRIMARY}
-                  strokeWidth={2}
-                />
-              </>
-            )}
-          </Svg>
-        )}
+      <GestureDetector gesture={cham.gesture}>
+        <View
+          style={{ height: CHIEU_CAO }}
+          onLayout={(event) => setRong(event.nativeEvent.layout.width)}
+          accessibilityLabel="Biểu đồ giá, chạm hoặc kéo để xem giá từng mốc"
+        >
+          {!!rong && (
+            <Svg width={rong} height={CHIEU_CAO} pointerEvents="none">
+              <Defs>
+                <LinearGradient id="nenBieuDo" x1="0" y1="0" x2="0" y2="1">
+                  <Stop offset="0" stopColor={mau} stopOpacity={0.25} />
+                  <Stop offset="1" stopColor={mau} stopOpacity={0} />
+                </LinearGradient>
+              </Defs>
+              <Path d={vung} fill="url(#nenBieuDo)" />
+              <Path d={duong} stroke={mau} strokeWidth={2} fill="none" strokeLinejoin="round" />
+              {chon !== null && toaDo[chon] && (
+                <>
+                  <Line
+                    x1={toaDo[chon].x}
+                    x2={toaDo[chon].x}
+                    y1={0}
+                    y2={CHIEU_CAO}
+                    stroke={theme.TEXT_TERNARY}
+                    strokeWidth={1}
+                    strokeDasharray="4 4"
+                  />
+                  <Circle
+                    cx={toaDo[chon].x}
+                    cy={toaDo[chon].y}
+                    r={5}
+                    fill={mau}
+                    stroke={theme.BACKGROUND_PRIMARY}
+                    strokeWidth={2}
+                  />
+                </>
+              )}
+            </Svg>
+          )}
 
-        {nen && (
-          <VStack
-            pointerEvents="none"
-            className="absolute top-0 gap-0.5 rounded-xl border border-border bg-background px-3 py-2"
-            style={[
-              { width: RONG_POPUP },
-              popupBenTrai ? { left: 0 } : { right: 0 },
-              {
-                shadowColor: theme.BLACK,
-                shadowOpacity: 0.12,
-                shadowRadius: 6,
-                shadowOffset: { width: 0, height: 2 },
-                elevation: 4,
-              },
-            ]}
-          >
-            <Text size="xs" className="font-semibold">
-              {nen.tamTinh ? 'Nến đang chạy (tạm tính)' : khoangNen(nen, khung)}
-            </Text>
-            {nen.tamTinh && (
-              <Text size="xs" className="text-muted-foreground">
-                {khoangNen(nen, khung)}
+          {nen && (
+            <VStack
+              pointerEvents="none"
+              className="absolute top-0 gap-0.5 rounded-xl border border-border bg-background px-3 py-2"
+              style={[
+                { width: RONG_POPUP },
+                popupBenTrai ? { left: 0 } : { right: 0 },
+                {
+                  shadowColor: theme.BLACK,
+                  shadowOpacity: 0.12,
+                  shadowRadius: 6,
+                  shadowOffset: { width: 0, height: 2 },
+                  elevation: 4,
+                },
+              ]}
+            >
+              <Text size="xs" className="font-semibold">
+                {nen.tamTinh ? 'Nến đang chạy (tạm tính)' : khoangNen(nen, khung)}
               </Text>
-            )}
-            <DongPopup nhan="Giá mở" giaTri={usdt(nen.mo)} />
-            <DongPopup nhan="Giá đóng" giaTri={usdt(nen.dong)} />
-            <DongPopup nhan="Cao nhất" giaTri={usdt(nen.cao)} />
-            <DongPopup nhan="Thấp nhất" giaTri={usdt(nen.thap)} />
-            {phanTramNen !== null && (
-              <DongPopup
-                nhan="Tăng/giảm"
-                giaTri={formatPhanTramLai(Math.round(phanTramNen * 100) / 100)}
-                className={mauLaiLo(phanTramNen)}
-              />
-            )}
-            {bienDoNen !== null && (
-              <DongPopup nhan="Biên độ" giaTri={`${formatSoThapPhan(bienDoNen, 2)}%`} />
-            )}
-          </VStack>
-        )}
-      </View>
+              {nen.tamTinh && (
+                <Text size="xs" className="text-muted-foreground">
+                  {khoangNen(nen, khung)}
+                </Text>
+              )}
+              <DongPopup nhan="Giá mở" giaTri={usdt(nen.mo)} />
+              <DongPopup nhan="Giá đóng" giaTri={usdt(nen.dong)} />
+              <DongPopup nhan="Cao nhất" giaTri={usdt(nen.cao)} />
+              <DongPopup nhan="Thấp nhất" giaTri={usdt(nen.thap)} />
+              {phanTramNen !== null && (
+                <DongPopup
+                  nhan="Tăng/giảm"
+                  giaTri={formatPhanTramLai(Math.round(phanTramNen * 100) / 100)}
+                  className={mauLaiLo(phanTramNen)}
+                />
+              )}
+              {bienDoNen !== null && (
+                <DongPopup nhan="Biên độ" giaTri={`${formatSoThapPhan(bienDoNen, 2)}%`} />
+              )}
+            </VStack>
+          )}
+        </View>
+      </GestureDetector>
 
       <HStack className="justify-between">
         <Text size="xs" className="text-muted-foreground">
