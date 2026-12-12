@@ -2,6 +2,7 @@ import axios from 'axios';
 import {
   chuyenBieuDoGia,
   chuyenChiTietCoin,
+  chuyenGiaCoinTheoDoi,
   chuyenGiaCoinGecko,
   chuyenKetQuaTimCoin,
   chuyenNenGia,
@@ -20,6 +21,8 @@ import {
   IBieuDoGiaResponse,
   IChiTietCoin,
   IChiTietCoinResponse,
+  ICoinTheoDoiResponse,
+  IGiaCoinTheoDoi,
   IDiemGia,
   ICoinThiTruong,
   INenGia,
@@ -165,4 +168,26 @@ export const layNenGia = async ({
     { params: { vs_currency: 'usd', days: khung }, timeout: 15000 }
   );
   return chuyenNenGia(data);
+};
+
+/**
+ * Giá các coin theo dõi trong 1 lần gọi (CoinGecko /coins/markets?ids=), kèm % 24h, % 7 ngày và giá 7
+ * ngày cho đồ thị nhỏ. Chỉ xem, không lưu SQLite
+ */
+export const layGiaCoinTheoDoiKey = 'layGiaCoinTheoDoi';
+export const layGiaCoinTheoDoi = async (
+  dsMa: string[]
+): Promise<Record<string, IGiaCoinTheoDoi>> => {
+  if (!dsMa.length) return {};
+  const { data } = await axios.get<ICoinTheoDoiResponse[]>(`${URL_COINGECKO}/coins/markets`, {
+    params: {
+      vs_currency: 'usd',
+      ids: dsMa.join(','),
+      per_page: 250,
+      sparkline: true,
+      price_change_percentage: '24h,7d',
+    },
+    timeout: 15000,
+  });
+  return chuyenGiaCoinTheoDoi(data);
 };

@@ -1,12 +1,16 @@
 import { QueryClient, useMutation, useQueryClient } from '@tanstack/react-query';
 import Toast from 'react-native-toast-message';
 import {
+  boCoinTheoDoi,
+  doiThuTuCoinTheoDoi,
+  getCoinTheoDoiKey,
   getDanhSachGiaoDichKey,
   getGiaMoiNhatKey,
   getGiaoDichKey,
   luuGiaoDich,
   getSanPhamThemKey,
   nhapGiaTay,
+  themCoinTheoDoi,
   themSanPham,
   xoaGiaoDich,
 } from './Investment.api';
@@ -123,5 +127,50 @@ export const useHoanTacLanNhap = () => {
     onError: (error) => {
       Toast.show({ type: 'error', text1: 'Không hoàn tác được', text2: String(error) });
     },
+  });
+};
+
+/**
+ * @mutation
+ * @description Thêm coin vào danh sách theo dõi
+ */
+export const useThemCoinTheoDoi = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: themCoinTheoDoi,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: [getCoinTheoDoiKey] }),
+    onError: (error) => {
+      Toast.show({ type: 'error', text1: 'Không thêm được vào theo dõi', text2: String(error) });
+    },
+  });
+};
+
+/**
+ * @mutation
+ * @description Bỏ coin khỏi danh sách theo dõi
+ */
+export const useBoCoinTheoDoi = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: boCoinTheoDoi,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: [getCoinTheoDoiKey] }),
+    onError: (error) => {
+      Toast.show({ type: 'error', text1: 'Không bỏ theo dõi được', text2: String(error) });
+    },
+  });
+};
+
+/**
+ * @mutation
+ * @description Đổi chỗ 1 coin theo dõi lên / xuống 1 bậc
+ */
+export const useDoiThuTuCoinTheoDoi = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: doiThuTuCoinTheoDoi,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: [getCoinTheoDoiKey] }),
   });
 };

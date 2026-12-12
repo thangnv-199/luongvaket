@@ -40,11 +40,13 @@ import {
   chuyenBieuDoGia,
   chuyenChiTietCoin,
   chuyenGiaCoinGecko,
+  chuyenGiaCoinTheoDoi,
   chuyenKetQuaTimCoin,
   chuyenNenGia,
   chuyenThiTruongCoin,
   formatSoRutGon,
   lamSachMoTa,
+  rutGonDiem,
   timNenTheoLuc,
 } from 'src/features/Investment/utils/crypto';
 import { chuyenGiaPnj } from 'src/features/Investment/utils/gold';
@@ -217,7 +219,6 @@ describe('định giá', () => {
     expect(tong.laiTamTinh).toBe(-1_300_000);
     expect(tong.thieuGia).toBe(true);
   });
-
 });
 
 describe('chuyenGiaPhuQuy', () => {
@@ -594,5 +595,48 @@ describe('thứ tự danh mục', () => {
     });
     expect(timNenTheoLuc(dsNen, dsDiem, 0)).toBeNull();
     expect(timNenTheoLuc([], dsDiem, 150)).toBeNull();
+  });
+
+  it('rutGonDiem: lấy đều, giữ điểm đầu và cuối', () => {
+    const ds = Array.from({ length: 169 }, (_, i) => i);
+    const kq = rutGonDiem(ds, 42);
+    expect(kq).toHaveLength(42);
+    expect(kq[0]).toBe(0);
+    expect(kq[41]).toBe(168);
+    expect(rutGonDiem([1, 2, 3], 42)).toEqual([1, 2, 3]);
+  });
+
+  it('chuyenGiaCoinTheoDoi: theo mã, % làm tròn, bỏ giá lỗi trong sparkline', () => {
+    const kq = chuyenGiaCoinTheoDoi([
+      {
+        id: 'pepe',
+        image: 'https://img/pepe.png',
+        current_price: 0.0000036412345,
+        market_cap_rank: 49,
+        price_change_percentage_24h_in_currency: 1.81888,
+        price_change_percentage_7d_in_currency: 31.2442,
+        sparkline_in_7d: { price: [0.0000035, NaN, 0, 0.0000036] },
+      },
+      { id: 'coin-moi', current_price: null, market_cap_rank: null },
+    ]);
+    expect(kq.pepe).toEqual({
+      ma: 'pepe',
+      logo: 'https://img/pepe.png',
+      gia: 0.00000364,
+      hang: 49,
+      phanTram24h: 1.82,
+      phanTram7d: 31.24,
+      dsGia7d: [0.0000035, 0.0000036],
+    });
+    expect(kq['coin-moi']).toEqual({
+      ma: 'coin-moi',
+      logo: null,
+      gia: null,
+      hang: null,
+      phanTram24h: null,
+      phanTram7d: null,
+      dsGia7d: [],
+    });
+    expect(chuyenGiaCoinTheoDoi(null as never)).toEqual({});
   });
 });

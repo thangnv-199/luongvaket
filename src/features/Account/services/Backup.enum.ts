@@ -35,6 +35,7 @@ export const NHAN_BANG: Record<string, string> = {
   san_pham_dau_tu: 'Coin tự thêm',
   lan_nhap_giao_dich: 'Lần nhập giao dịch từ sàn',
   lenh_da_nhap: 'Lệnh sàn đã nhập',
+  coin_theo_doi: 'Coin theo dõi',
 };
 
 /** Bảng có dữ liệu do người dùng nhập (để biết đã có gì cần sao lưu chưa) */

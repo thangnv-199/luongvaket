@@ -6,7 +6,9 @@ import type {
   IChiTietCoinResponse,
   IDiemGia,
   IDinhDayCoin,
+  ICoinTheoDoiResponse,
   ICoinThiTruong,
+  IGiaCoinTheoDoi,
   INenGia,
   TNenGiaResponse,
   ICoinThiTruongResponse,
@@ -273,3 +275,34 @@ export const timNenTheoLuc = (
     tamTinh: true,
   };
 };
+
+/** Rút gọn dãy số còn tối đa `toiDa` điểm (lấy đều, giữ điểm đầu và cuối) cho đồ thị nhỏ */
+export const rutGonDiem = (ds: number[], toiDa = 42) => {
+  if (ds.length <= toiDa) return ds;
+  const buoc = (ds.length - 1) / (toiDa - 1);
+  return Array.from({ length: toiDa }, (_, i) => ds[Math.round(i * buoc)]);
+};
+
+/**
+ * Body /coins/markets (ids, sparkline, % 24h + 7d) => giá coin theo dõi theo mã. Coin CoinGecko không
+ * trả về (bị gỡ, sai id) thì không có trong kết quả
+ */
+export const chuyenGiaCoinTheoDoi = (
+  body: ICoinTheoDoiResponse[]
+): Record<string, IGiaCoinTheoDoi> =>
+  Object.fromEntries(
+    (Array.isArray(body) ? body : []).map((item) => [
+      item.id,
+      {
+        ma: item.id,
+        logo: item.image || null,
+        gia: giaUsdt(item.current_price),
+        hang: soHopLe(item.market_cap_rank),
+        phanTram24h: phanTram(item.price_change_percentage_24h_in_currency),
+        phanTram7d: phanTram(item.price_change_percentage_7d_in_currency),
+        dsGia7d: rutGonDiem(
+          (item.sparkline_in_7d?.price ?? []).filter((gia) => Number.isFinite(gia) && gia > 0)
+        ),
+      },
+    ])
+  );

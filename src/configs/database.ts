@@ -214,6 +214,16 @@ const MIGRATIONS: string[][] = [
     'CREATE INDEX idx_lenh_da_nhap_giao_dich ON lenh_da_nhap (giaoDichId)',
     'CREATE INDEX idx_lenh_da_nhap_lan_nhap ON lenh_da_nhap (lanNhapId)',
   ],
+  // 4: danh sách coin theo dõi (tab Giá tiền số), không cần có giao dịch
+  [
+    `CREATE TABLE coin_theo_doi (
+      ma TEXT PRIMARY KEY,           -- id CoinGecko
+      ten TEXT NOT NULL,
+      tenNgan TEXT NOT NULL,         -- ký hiệu (BTC)
+      thuTu INTEGER NOT NULL,        -- thứ tự người dùng xếp, nhỏ trước
+      taoLuc TEXT NOT NULL DEFAULT (datetime('now'))
+    )`,
+  ],
 ];
 
 /** Version dữ liệu hiện tại của app (= số migration), ghi vào file sao lưu */

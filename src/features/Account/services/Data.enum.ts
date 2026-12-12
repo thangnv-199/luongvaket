@@ -41,8 +41,14 @@ export const NHOM_DU_LIEU: Record<ENHOM_DU_LIEU, INhomDuLieu> = {
   },
   [ENHOM_DU_LIEU.DAU_TU]: {
     ten: 'Đầu tư',
-    moTa: 'Giao dịch vàng, bạc, tiền số, coin tự thêm, lịch sử nhập từ sàn, danh mục đã chọn',
-    dsBang: ['giao_dich_dau_tu', 'san_pham_dau_tu', 'lan_nhap_giao_dich', 'lenh_da_nhap'],
+    moTa: 'Giao dịch vàng, bạc, tiền số, coin tự thêm, coin theo dõi, lịch sử nhập từ sàn, danh mục đã chọn',
+    dsBang: [
+      'giao_dich_dau_tu',
+      'san_pham_dau_tu',
+      'lan_nhap_giao_dich',
+      'lenh_da_nhap',
+      'coin_theo_doi',
+    ],
     dsKey: [ASYNC_STORAGE_KEYS.DANH_MUC_DAU_TU, ASYNC_STORAGE_KEYS.THU_TU_DANH_MUC_DAU_TU],
   },
   [ENHOM_DU_LIEU.LICH_SU_GIA]: {

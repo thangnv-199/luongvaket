@@ -58,7 +58,7 @@ export const QUYEN_RIENG_TU: IMucRiengTu[] = [
     icon: 'globe-outline',
     tieuDe: 'Kết nối mạng chỉ để lấy giá',
     noiDung:
-      'App chỉ dùng mạng để lấy giá vàng, bạc, tiền số và tỷ giá từ các nguồn công khai, cùng với tìm coin và xem chi tiết coin trên CoinGecko (chỉ gửi tên / ký hiệu / mã coin, nội dung file từ sàn đọc trên máy). Các yêu cầu này không kèm dữ liệu cá nhân. Không dùng mạng thì mọi tính năng khác vẫn chạy bình thường.',
+      'App chỉ dùng mạng để lấy giá vàng, bạc, tiền số và tỷ giá từ các nguồn công khai, cùng với tìm coin, xem chi tiết coin và giá coin theo dõi trên CoinGecko (chỉ gửi tên / ký hiệu / mã coin, nội dung file từ sàn đọc trên máy). Các yêu cầu này không kèm dữ liệu cá nhân. Không dùng mạng thì mọi tính năng khác vẫn chạy bình thường.',
   },
   {
     icon: 'eye-off-outline',

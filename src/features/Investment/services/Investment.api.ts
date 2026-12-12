@@ -15,6 +15,7 @@ import {
   URL_TY_GIA_VIETCOMBANK,
 } from './Investment.enum';
 import {
+  ICoinTheoDoi,
   IGiaoDichDauTu,
   IGiaTaiSan,
   IGiaTheGioiResponse,
@@ -233,4 +234,40 @@ export const xuatCsvGiaoDich = async (
     'text/csv'
   );
   return tenFile ? { tenFile, soGiaoDich: dsGiaoDich.length } : null;
+};
+
+//Danh sách coin theo dõi, theo thứ tự người dùng xếp
+export const getCoinTheoDoiKey = 'getCoinTheoDoi';
+export const getCoinTheoDoi = (): Promise<ICoinTheoDoi[]> =>
+  queryRows<ICoinTheoDoi>(
+    'SELECT ma, ten, tenNgan, thuTu FROM coin_theo_doi ORDER BY thuTu, taoLuc'
+  );
+
+//Thêm coin vào cuối danh sách theo dõi (đã có thì chỉ cập nhật tên)
+export const themCoinTheoDoi = async (coin: Pick<ICoinTheoDoi, 'ma' | 'ten' | 'tenNgan'>) => {
+  await db.execute(
+    `INSERT INTO coin_theo_doi (ma, ten, tenNgan, thuTu)
+     VALUES (?, ?, ?, (SELECT COALESCE(MAX(thuTu), 0) + 1 FROM coin_theo_doi))
+     ON CONFLICT (ma) DO UPDATE SET ten = excluded.ten, tenNgan = excluded.tenNgan`,
+    [coin.ma, coin.ten, coin.tenNgan]
+  );
+};
+
+//Bỏ coin khỏi danh sách theo dõi
+export const boCoinTheoDoi = async (ma: string) => {
+  await db.execute('DELETE FROM coin_theo_doi WHERE ma = ?', [ma]);
+};
+
+/** Đổi chỗ coin với coin liền trên (huong -1) / liền dưới (1), đánh lại thứ tự 1..n */
+export const doiThuTuCoinTheoDoi = async ({ ma, huong }: { ma: string; huong: -1 | 1 }) => {
+  const ds = await getCoinTheoDoi();
+  const viTri = ds.findIndex((item) => item.ma === ma);
+  const viTriMoi = viTri + huong;
+  if (viTri < 0 || viTriMoi < 0 || viTriMoi >= ds.length) return;
+  [ds[viTri], ds[viTriMoi]] = [ds[viTriMoi], ds[viTri]];
+  await db.transaction(async (tx) => {
+    for (const [index, item] of ds.entries()) {
+      await tx.execute('UPDATE coin_theo_doi SET thuTu = ? WHERE ma = ?', [index + 1, item.ma]);
+    }
+  });
 };

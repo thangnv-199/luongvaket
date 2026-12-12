@@ -49,6 +49,7 @@ const DongSanPham = ({
       onPress={() =>
         navigation.navigate(SCREENS_NAME.COIN_DETAIL, {
           maCoin: maSanPham,
+          ten: cauHinh.dsSanPham.find((item) => item.ma === maSanPham)?.ten,
           tenNgan: tenSanPham(cauHinh, maSanPham),
         })
       }

@@ -13,6 +13,8 @@ import {
   layBieuDoGiaKey,
   layChiTietCoin,
   layChiTietCoinKey,
+  layGiaCoinTheoDoi,
+  layGiaCoinTheoDoiKey,
   layNenGia,
   layNenGiaKey,
   layThiTruongCoin,
@@ -35,6 +37,8 @@ import type { ILanNhap } from './Import.type';
 import {
   capNhatGiaTheGioi,
   capNhatGiaTheGioiKey,
+  getCoinTheoDoi,
+  getCoinTheoDoiKey,
   getDanhSachGiaoDich,
   getDanhSachGiaoDichKey,
   getGiaMoiNhat,
@@ -47,8 +51,10 @@ import {
 import { ELOAI_TAI_SAN, THOI_GIAN_GIA_CU, TLoaiDauTu } from './Investment.enum';
 import {
   IChiTietCoin,
+  ICoinTheoDoi,
   ICoinThiTruong,
   IDiemGia,
+  IGiaCoinTheoDoi,
   IGiaoDichDauTu,
   INenGia,
   IGiaTaiSan,
@@ -325,6 +331,43 @@ export const useTimCoinTheoKyHieu = ({
     queryKey: [timCoinTheoKyHieuKey, dsKyHieu.join(',')],
     queryFn: () => timCoinTheoKyHieu(dsKyHieu),
     enabled: dsKyHieu.length > 0,
+    retry: false,
+    ...options,
+  });
+};
+
+/**
+ * @query
+ * @description Danh sách coin theo dõi (SQLite), theo thứ tự người dùng xếp
+ */
+export const useGetCoinTheoDoi = ({ options }: IQueryParams = {}): UseQueryResult<
+  ICoinTheoDoi[]
+> => {
+  return useQuery({
+    queryKey: [getCoinTheoDoiKey],
+    queryFn: getCoinTheoDoi,
+    ...options,
+  });
+};
+
+/**
+ * @query
+ * @description Giá các coin theo dõi (CoinGecko, 1 lần gọi cho cả danh sách). Khoá theo danh sách mã
+ * đã sắp xếp: đổi thứ tự không gọi lại, thêm / bỏ coin mới gọi lại. Giữ THOI_GIAN_GIA_CU
+ */
+export const useGiaCoinTheoDoi = ({
+  params,
+  options,
+}: IQueryParams<string[]> & { params: string[] }): UseQueryResult<
+  Record<string, IGiaCoinTheoDoi>
+> => {
+  const dsMa = [...params].sort();
+  return useQuery({
+    queryKey: [layGiaCoinTheoDoiKey, dsMa.join(',')],
+    queryFn: () => layGiaCoinTheoDoi(dsMa),
+    enabled: dsMa.length > 0,
+    staleTime: THOI_GIAN_GIA_CU,
+    gcTime: THOI_GIAN_GIA_CU,
     retry: false,
     ...options,
   });

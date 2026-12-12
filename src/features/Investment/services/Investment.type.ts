@@ -219,3 +219,34 @@ export interface INenGia {
   /** Nến đang chạy dựng từ điểm giá của biểu đồ (sau nến cuối của CoinGecko), cao / thấp gần đúng */
   tamTinh?: boolean;
 }
+
+/** 1 coin trong danh sách theo dõi (bảng coin_theo_doi) */
+export interface ICoinTheoDoi {
+  ma: string; // id CoinGecko
+  ten: string;
+  tenNgan: string;
+  thuTu: number;
+}
+
+/** Body /coins/markets của CoinGecko kèm sparkline + % 7 ngày (phần dùng tới) */
+export interface ICoinTheoDoiResponse {
+  id: string;
+  image?: string | null;
+  current_price: number | null;
+  market_cap_rank: number | null;
+  price_change_percentage_24h_in_currency?: number | null;
+  price_change_percentage_7d_in_currency?: number | null;
+  sparkline_in_7d?: { price?: number[] | null } | null;
+}
+
+/** Giá 1 coin theo dõi (USDT, coi 1 USD = 1 USDT) */
+export interface IGiaCoinTheoDoi {
+  ma: string;
+  logo: string | null;
+  gia: number | null;
+  hang: number | null;
+  phanTram24h: number | null;
+  phanTram7d: number | null;
+  /** Giá 7 ngày gần nhất (đã rút gọn số điểm) cho đồ thị nhỏ, cũ trước */
+  dsGia7d: number[];
+}

@@ -17,7 +17,7 @@ import { useAppTheme } from 'src/configs/theme';
 import { SCREENS_NAME } from 'src/constants';
 import { hienLuongAtom } from 'src/features/Work/services';
 import useRefreshControl from 'src/hooks/useRefreshControl';
-import CoinMarketList from '../../components/CoinMarketList';
+import CoinPriceSection from '../../components/CoinPriceSection';
 import HoldingBreakdown from '../../components/HoldingBreakdown';
 import ManualPriceList from '../../components/ManualPriceList';
 import PortfolioSummary from '../../components/PortfolioSummary';
@@ -136,7 +136,7 @@ export default function Portfolio() {
           {tab === 'gia' ? (
             <VStack space="xl">
               <WorldPrice loaiTaiSan={loaiTaiSan} />
-              {motGia ? <CoinMarketList /> : <PriceTable loaiTaiSan={loaiTaiSan} />}
+              {motGia ? <CoinPriceSection /> : <PriceTable loaiTaiSan={loaiTaiSan} />}
               <ManualPriceList cauHinh={cauHinh} dsDangGiu={dsDangGiu} />
             </VStack>
           ) : (

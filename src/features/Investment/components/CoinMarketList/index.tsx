@@ -15,17 +15,20 @@ import { DATE_TIME_FORMAT, SCREENS_NAME } from 'src/constants';
 import useDebounce from 'src/hooks/useDebounce';
 import { ETIEN_TE, layThiTruongCoinKey, SO_LE_GIA_USDT, useThiTruongCoin } from '../../services';
 import { formatGia, formatPhanTramLai, mauLaiLo } from '../../utils/common';
+import useCoinTheoDoi from '../../hooks/useCoinTheoDoi';
 import { chuanHoaTuKhoaCoin } from '../../utils/crypto';
 
 /**
  * @component
  * @description Bảng giá thị trường tiền số (tab Giá tiền số): coin theo vốn hoá giảm dần (CoinGecko,
  * mỗi trang 50 coin, nút tải thêm vì nằm trong ScrollView của màn), giá USDT + % 24h, ô tìm theo mã
- * hoặc tên coin. Chạm 1 dòng => màn chi tiết coin (CoinDetail, có nút mua / bán)
+ * hoặc tên coin. Chạm 1 dòng => màn chi tiết coin (CoinDetail, có nút mua / bán); nhấn giữ => bật /
+ * tắt theo dõi (coin đang theo dõi có sao cạnh tên)
  */
 export default function CoinMarketList() {
   const theme = useAppTheme();
   const navigation = useAppNavigation();
+  const { dangTheoDoi, batTat } = useCoinTheoDoi();
   const queryClient = useQueryClient();
   const debounce = useDebounce(500);
   const [nhap, setNhap] = useState('');
@@ -131,13 +134,15 @@ export default function CoinMarketList() {
             <Pressable
               key={coin.ma}
               accessibilityRole="button"
-              accessibilityHint="Xem chi tiết coin"
+              accessibilityHint="Xem chi tiết coin, nhấn giữ để theo dõi hoặc bỏ theo dõi"
               onPress={() =>
                 navigation.navigate(SCREENS_NAME.COIN_DETAIL, {
                   maCoin: coin.ma,
+                  ten: coin.ten,
                   tenNgan: coin.tenNgan,
                 })
               }
+              onLongPress={() => batTat({ ma: coin.ma, ten: coin.ten, tenNgan: coin.tenNgan })}
               className={`flex-row items-center py-2.5 active:opacity-60 ${
                 index ? 'border-t border-border' : ''
               }`}
@@ -146,6 +151,8 @@ export default function CoinMarketList() {
                 {coin.hang ?? '—'}
               </Text>
               <Text size="sm" className="flex-1 pr-2" numberOfLines={1}>
+                {dangTheoDoi(coin.ma) && <Ionicon name="star" size={12} color={theme.PRIMARY} />}
+                {dangTheoDoi(coin.ma) ? ' ' : ''}
                 {coin.tenNgan}
                 {coin.ten !== coin.tenNgan && (
                   <Text size="xs" className="text-muted-foreground">
@@ -191,7 +198,8 @@ export default function CoinMarketList() {
         {dataUpdatedAt && dsCoin.length
           ? ` · cập nhật lúc ${moment(dataUpdatedAt).format(DATE_TIME_FORMAT)}`
           : ''}
-        . Xếp theo vốn hoá, giá USD trung bình các sàn, tính 1 USD = 1 USDT.
+        . Xếp theo vốn hoá, giá USD trung bình các sàn, tính 1 USD = 1 USDT. Nhấn giữ 1 dòng để theo
+        dõi.
         {dangTim
           ? ' Tìm tối đa 20 coin khớp mã hoặc tên; nhiều coin trùng mã nên xem kỹ tên và hạng vốn hoá.'
           : ''}

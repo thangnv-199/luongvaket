@@ -13,10 +13,12 @@ import { VStack } from 'src/components/ui/vstack';
 import { useAppNavigation, useAppRoute } from 'src/configs/navigation';
 import { useAppTheme } from 'src/configs/theme';
 import { DATE_FORMAT, SCREENS_NAME } from 'src/constants';
+import ToggleSalaryButton from 'src/features/Work/components/ToggleSalaryButton';
 import { hienLuongAtom } from 'src/features/Work/services';
 import useRefreshControl from 'src/hooks/useRefreshControl';
 import PriceLineChart from '../../components/PriceLineChart';
 import TransactionItem from '../../components/TransactionItem';
+import WatchStarButton from '../../components/WatchStarButton';
 import useDanhMuc from '../../hooks/useDanhMuc';
 import {
   DS_KHUNG_BIEU_DO,
@@ -114,7 +116,7 @@ const LienKet = ({
  * @description Chi tiết 1 coin (mở từ bảng giá tiền số hoặc danh sách coin đang giữ): giá USDT +
  * quy ra đồng, biểu đồ giá theo khung (24h / 7 ngày / 30 ngày / 1 năm), phần của bạn (đang giữ, vốn,
  * lãi/lỗ theo giá hiện tại, giao dịch gần đây, nút mua / bán), thống kê thị trường, giới thiệu +
- * liên kết. Dữ liệu thị trường từ CoinGecko, chỉ xem không lưu SQLite; phần của bạn từ SQLite
+ * liên kết. Nút sao trên header: theo dõi / bỏ theo dõi coin. Dữ liệu thị trường từ CoinGecko, chỉ xem không lưu SQLite; phần của bạn từ SQLite
  * @author thangnv
  * @createdAt 12/12/2026
  */
@@ -147,9 +149,20 @@ export default function CoinDetail() {
   const { refreshing, handleRefresh } = useRefreshControl(lamMoi);
 
   // Mở từ nơi không có ký hiệu => đặt tiêu đề khi tải xong
+  // Tên cho nút theo dõi: ưu tiên dữ liệu CoinGecko, chưa tải xong thì theo param
+  const tenCoin = coin?.ten ?? params.ten ?? params.tenNgan ?? maCoin;
+  const kyHieuCoin = coin?.tenNgan ?? params.tenNgan ?? maCoin;
   useLayoutEffect(() => {
-    if (!params.tenNgan && coin) navigation.setOptions({ headerTitle: coin.tenNgan });
-  }, [navigation, params.tenNgan, coin]);
+    navigation.setOptions({
+      ...(!params.tenNgan && coin ? { headerTitle: coin.tenNgan } : {}),
+      headerRight: () => (
+        <HStack className="items-center">
+          <WatchStarButton coin={{ ma: maCoin, ten: tenCoin, tenNgan: kyHieuCoin }} />
+          <ToggleSalaryButton />
+        </HStack>
+      ),
+    });
+  }, [navigation, params.tenNgan, coin, maCoin, tenCoin, kyHieuCoin]);
 
   const namGiu = dsNamGiu.find((item) => item.maSanPham === maCoin);
   const giaHienTai = coin?.gia ?? giaTheoMa[maCoin]?.giaMuaVao ?? null;
